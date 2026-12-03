@@ -1,6 +1,31 @@
 {
   "runs": [
     {
+      "at": "2026-12-03T10:26:29Z",
+      "added": [
+        {
+          "title": "Safety evaluation of certain food additives and contaminants: prepared by the one hundred and second meeting of the Joint FAO/WHO Expert Committee on Food Additives (JECFA) (WHO)",
+          "url": "https://iris.who.int/items/f23b1c6d-1b6a-4b80-9ead-f91d841e2d70",
+          "source": "WHO IRIS"
+        }
+      ],
+      "sources": {
+        "WHO IRIS": {
+          "found": 12,
+          "added": 1
+        },
+        "FAO Open Knowledge": {
+          "found": 0,
+          "added": 0,
+          "error": "HTTP 403"
+        },
+        "NCBI Bookshelf": {
+          "found": 13,
+          "added": 0
+        }
+      }
+    },
+    {
       "at": "2026-12-02T05:58:07Z",
       "added": [
         {
@@ -597,28 +622,8 @@
           "added": 0
         }
       }
-    },
-    {
-      "at": "2026-11-16T06:54:50Z",
-      "added": [],
-      "sources": {
-        "WHO IRIS": {
-          "found": 0,
-          "added": 0,
-          "error": "fetch failed"
-        },
-        "FAO Open Knowledge": {
-          "found": 0,
-          "added": 0,
-          "error": "HTTP 403"
-        },
-        "NCBI Bookshelf": {
-          "found": 13,
-          "added": 0
-        }
-      }
     }
   ],
-  "last_run": "2026-12-02T05:58:07Z",
-  "total_books": 1512
+  "last_run": "2026-12-03T10:26:29Z",
+  "total_books": 1513
 }
