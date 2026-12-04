@@ -20,7 +20,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     if (!host || document.getElementById('radar45')) return;
     const sec = document.createElement('div');
     sec.id = 'radar45';
-    sec.innerHTML = '<h3>📡 رادار الأبحاث — مؤشر الجاهزية الترجمية VTRI</h3>' +
+    sec.innerHTML = '<img class="v7-sec-banner" src="assets/photos/sec-radar.webp" alt="باحثة تعمل على حاسوب" loading="lazy" decoding="async">' +
+      '<h3>📡 رادار الأبحاث — مؤشر الجاهزية الترجمية VTRI</h3>' +
       '<p>إطار الدكتور محجوبي عبدالناصر المنشور (2026): خمسة مجالات تُقيَّم 0–3 (المجموع /15) مع علم أداء واقعي RWP. ' +
       'درجات الفئات أدناه هي <b>أحكام المؤلف المنشورة</b> في مخطوطته («أحكام خبرة أولية قابلة للتحقق») — ليست قياسات آلية.</p>' +
       '<div id="radar45Classes">جارٍ التحميل…</div>' +

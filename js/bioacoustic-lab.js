@@ -144,7 +144,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     if (!view || document.getElementById('biolab45')) return;
     const sec = document.createElement('section');
     sec.id = 'biolab45';
-    sec.innerHTML = '<h3>🔬 مختبر المنطق الصوتي الحيوي (v45)</h3>' +
+    sec.innerHTML = '<img class="v7-sec-banner" src="assets/photos/sec-bioacoustic.webp" alt="كلب يعوي" loading="lazy" decoding="async">' +
+      '<h3>🔬 مختبر المنطق الصوتي الحيوي (v45)</h3>' +
       '<p>ارفع تسجيلًا صوتيًا لحيوانك أو سجّل من الميكروفون: يُحلَّل الصوت <b>على جهازك بالكامل</b> (لا يُرسل ولا يُحفظ) — وحدات صوتية، تردد أساسي، انسجام توافقي — ثم تُقارَن القياسات رقميًا بمديات موصوفة في أدبيات علم الصوتيات الحيوية مع مصادرها. <b>هذا تشابه قياسي مع مديات منشورة، وليس تشخيصًا لمشاعر أو ألم أو حالة صحية.</b></p>' +
       '<input type="file" id="blFile" accept="audio/*"> ' +
       '<button type="button" id="blMic">🎙️ تسجيل من الميكروفون</button> ' +

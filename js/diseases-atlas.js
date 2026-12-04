@@ -102,6 +102,7 @@
         '</div></div>';
 
     // species chips
+    var DZIMG = { dogs: 'dog', cats: 'cat', cattle: 'cow', 'small-ruminants': 'sheep', rabbits: 'rabbit', horses: 'horse', poultry: 'hen' };
     var wrap = $('dz-species');
     SPECIES.forEach(function (sp) {
       var b = document.createElement('button');
@@ -109,7 +110,9 @@
       b.className = 'dz-chip' + (sp.key === state.species ? ' active' : '');
       b.dataset.sp = sp.key;
       b.setAttribute('role', 'tab');
-      b.innerHTML = sp.icon + ' ' + esc(sp.ar) + ' <span class="dz-chip-n" data-n="' + sp.key + '"></span>';
+      var th = (window.AIMG && DZIMG[sp.key] && window.AIMG[DZIMG[sp.key]])
+        ? '<img class="dz-th" src="' + window.AIMG[DZIMG[sp.key]] + '" alt="" loading="lazy" decoding="async">' : '';
+      b.innerHTML = th + sp.icon + ' ' + esc(sp.ar) + ' <span class="dz-chip-n" data-n="' + sp.key + '"></span>';
       b.addEventListener('click', function () { selectSpecies(sp.key); });
       wrap.appendChild(b);
     });

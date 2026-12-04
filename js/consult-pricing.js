@@ -77,6 +77,13 @@
 
   function buildCard(tier) {
     var card = el('div', 'cp-card' + (tier.featured ? ' cp-featured' : ''));
+    var CPIMG = { written: 'price-written', video: 'price-video', followup: 'price-followup' };
+    var im = document.createElement('img');
+    im.className = 'cp-photo';
+    im.src = 'assets/photos/' + CPIMG[tier.id] + '.webp';
+    im.alt = tier.name; im.loading = 'lazy'; im.decoding = 'async';
+    im.onerror = function () { im.remove(); };
+    card.appendChild(im);
     if (tier.featured) card.appendChild(el('div', 'cp-badge', 'الأكثر طلبًا'));
     card.appendChild(el('h3', 'cp-name', tier.name));
     var price = el('div', 'cp-price');
