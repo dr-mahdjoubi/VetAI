@@ -12,7 +12,8 @@
     { key: 'cattle',          ar: 'الأبقار',        en: 'Cattle',          icon: '🐄', file: 'json/diseases/cattle.json' },
     { key: 'small-ruminants', ar: 'الأغنام والماعز', en: 'Sheep & Goats',   icon: '🐐', file: 'json/diseases/small-ruminants.json' },
     { key: 'rabbits',         ar: 'الأرانب',        en: 'Rabbits',         icon: '🐰', file: 'json/diseases/rabbits.json' },
-    { key: 'horses',          ar: 'الخيول',         en: 'Horses',          icon: '🐴', file: 'json/diseases/horses.json' }
+    { key: 'horses',          ar: 'الخيول',         en: 'Horses',          icon: '🐴', file: 'json/diseases/horses.json' },
+    { key: 'poultry',         ar: 'الدواجن',        en: 'Poultry',         icon: '🐔', file: 'json/diseases/poultry.json' }
   ];
   var BATCH = 60;
 
