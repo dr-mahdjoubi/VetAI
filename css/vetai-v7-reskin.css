@@ -78,6 +78,13 @@ html body .tool.v7-has-photo .v7-photo,html body #uni-end .glass-panel.v7-has-ph
 html body .tool.v7-has-photo>*:not(.v7-photo){margin-inline:16px}
 html body .tool.v7-has-photo>*:last-child{margin-bottom:16px}
 html body .tool.v7-has-photo:hover .v7-photo img{transform:scale(1.06)}
+/* حزمة الصور الحقيقية 2026-12-03: خدمات/معرفة/ألعاب/أسعار/أقسام/أطلس */
+#services .card .v7-photo{height:110px}
+.my .know .v7-photo{height:110px}
+.card.game .v7-photo{height:64px}
+.cp-photo{display:block;width:100%;height:96px;object-fit:cover;border-radius:12px 12px 0 0}
+.v7-sec-banner{display:block;width:100%;height:180px;object-fit:cover;border-radius:14px;margin-bottom:14px}
+.dz-chip img.dz-th{width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:-8px;margin-inline-end:6px}
 /* احترام تقليل الحركة */
 @media (prefers-reduced-motion:reduce){
   .v7-photo img{transition:none}
