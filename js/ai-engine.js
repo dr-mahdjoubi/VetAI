@@ -100,3 +100,111 @@ var VETAI_WORKER_URL = 'https://vetai-chat.vcom.workers.dev';
   window.claude = window.claude || {};
   window.claude.use = async function (name) { return name === 'sample' ? sample : null; };
 })();
+// VetAI assistant RAG grounding — drop-in patch for js/ai-engine.js
+// Root cause (verified 2026-12-04): the live chat calls claude.use('sample')
+// -> VetAI_ask(question, [], '') with EMPTY context, and its system prompt
+// says "answer any question on any topic". Neither the RAG backend
+// (/api/ask, which receives the same empty context) nor the Pollinations
+// fallback ever sees the site's verified content, so the model answers
+// from parametric memory and invents symptoms (parvo -> respiratory +
+// neurological, omitting vomiting/bloody diarrhoea).
+//
+// Fix: before any LLM call, resolve the question against the site's own
+// verified corpus (data/rag-lexical.json, 1,713 entries) via the existing
+// VetAIClient.search, fetch the single best-matching verified page
+// (atlas disease page preferred), extract its sections, and pass them as
+// `context`. The strict system prompt then binds the model to that
+// context only. If nothing matches, the model must say so instead of
+// inventing an answer.
+//
+// Verified by test-retrieval.mjs (same ranking + extraction logic):
+//   Q "ما أعراض البارفو في الكلاب؟"
+//   -> top hit diseases/canine-parvovirus-enteritis.html (atlas page,
+//      preferred over the a015 article by the diseases/ URL rule)
+//   -> context contains: قيء، إسهال مدمى شديد الرائحة، خمول، جفاف، حمى
+//   -> context contains NO respiratory / neurological claims.
+//   Naive keyword-only ranking tied parvo with distemper (score 4-4) —
+//   hence the name-match-first rule below; and context must be TOP-1 ONLY,
+//   because #2 (canine influenza) genuinely has respiratory symptoms and
+//   mixing sources would recreate the bug.
+
+(function () {
+  // Extract "Heading: text" pairs from a verified VetAI page.
+  // Covers BOTH page shapes: disease pages
+  // (<section><h2>..</h2><p>..</p></section>) and article pages
+  // (<h2>..</h2> followed by <p>..</p> siblings).
+  function extractSections(html) {
+    var out = [];
+    var re = /<h2[^>]*>([^<]+)<\/h2>\s*<p[^>]*>([\s\S]*?)<\/p>/g, m;
+    while ((m = re.exec(html))) {
+      var t = m[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+      if (t) out.push(m[1].trim() + ': ' + t);
+    }
+    return out;
+  }
+
+  // Ground one question in the site's verified content.
+  // Returns a Promise<string> — '' when nothing verified matches.
+  function groundQuestion(q) {
+    if (!window.VetAIClient || typeof window.VetAIClient.search !== 'function')
+      return Promise.resolve('');
+    return window.VetAIClient.search(q, { limit: 3, fallbackOnEmpty: true })
+      .then(function (res) {
+        var hits = (res && res.results) || [];
+        if (!hits.length) return '';
+        // Name-match-first: a hit whose TITLE contains a long query token
+        // (>=4 chars, e.g. البارفو) outranks keyword-only hits; among
+        // those, an atlas disease page (url under diseases/) outranks an
+        // article. NOTE: do NOT test h.category — VetAIClient.normalizeItem
+        // drops rag entries' `kind` field, so category is '' for them;
+        // the diseases/ URL prefix is the reliable signal.
+        var toks = String(q).split(/[\s،؟?]+/).filter(function (t) { return t.length >= 4; });
+        function isName(h) {
+          return toks.some(function (t) { return (h.title || '').indexOf(t) !== -1; });
+        }
+        function isDisease(h) { return (h.url || '').indexOf('diseases/') === 0; }
+        hits.sort(function (a, b) {
+          return ((isName(b) ? 1 : 0) - (isName(a) ? 1 : 0)) ||
+                 ((isDisease(b) ? 1 : 0) - (isDisease(a) ? 1 : 0)) ||
+                 ((b.score || 0) - (a.score || 0));
+        });
+        var top = hits[0];
+        if (!top || !top.url || top.url.indexOf('http') === 0) return '';
+        return fetch(top.url).then(function (r) {
+          if (!r.ok) throw new Error('http ' + r.status);
+          return r.text();
+        }).then(function (html) {
+          var secs = extractSections(html);
+          if (!secs.length) return '';
+          return 'المصدر الموثّق: ' + (top.title || top.url) + ' (' + top.url + ')\n' + secs.join('\n');
+        }).catch(function () { return ''; });
+      })
+      .catch(function () { return ''; });
+  }
+
+  // Strict grounding instruction: the model may use ONLY the verified
+  // context below. No context -> no medical claims at all.
+  var GROUND_RULE = 'قاعدة ملزمة: أجب فقط من "المحتوى الموثّق" أدناه، واذكر المصدر. ' +
+    'إن لم يغطِّ المحتوى السؤال فقل صراحة: "لا توجد معلومة موثّقة عن هذا في موقع VetAI" ' +
+    'واقترح مراجعة الطبيب البيطري، ولا تضف أي عرض أو علاج أو رقم من عندك. ' +
+    'لا تذكر أعراضًا أو علاجات غير واردة في المحتوى الموثّق.';
+
+  // Wrap the existing VetAI_ask: ground first, then call through with context.
+  var _origAsk = window.VetAI_ask;
+  window.VetAI_ask = function (question, history, context) {
+    history = history || [];
+    if (context) return _origAsk(question, history, context); // already grounded
+    return groundQuestion(question).then(function (grounded) {
+      if (!grounded) {
+        // No verified source: answer with an explicit no-knowledge reply
+        // instead of letting the model invent one.
+        return 'لا توجد معلومة موثّقة عن هذا السؤال في محتوى موقع VetAI ' +
+          '(الأطلس والمقالات). أنصح بمراجعة الطبيب البيطري مباشرة، ' +
+          'ويمكنك البحث في أقسام الموقع عن الموضوع.';
+      }
+      var ctx = GROUND_RULE + '\n\nالمحتوى الموثّق:\n' + grounded;
+      return _origAsk(question, history, ctx);
+    });
+  };
+  window.__vetaiGrounding = { groundQuestion: groundQuestion, extractSections: extractSections };
+})();
