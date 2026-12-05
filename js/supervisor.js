@@ -319,3 +319,127 @@
     legacy: legacyAsk, providers: providerById
   };
 })();
+
+
+// VetAI assistant RAG grounding v3 — appended to js/supervisor.js
+// Why here (verified 2026-12-04): supervisor.js loads AFTER ai-engine.js
+// and replaces window.VetAI_ask with its own managedAsk, which routes
+// through its own providers and NEVER calls the ai-engine function — so
+// the v1/v2 wrappers in ai-engine.js were dead code in the live page.
+// The supervisor's first provider (rag-api -> VetAIClient.ask) also
+// ignores `context` at the Worker (documented in vetai-ai-client.js),
+// while its Pollinations providers DO inject the context into the
+// prompt. v3 therefore:
+// 1. Wraps the supervisor's managedAsk (the live window.VetAI_ask).
+// 2. Grounds the question in the site's verified corpus first
+//    (distinctive-token rule: species/question words are stoplisted; a
+//    source counts only if a distinctive token appears in the page
+//    title AND in the fetched page itself). No verified source ->
+//    explicit "لا توجد معلومة موثّقة" reply, no model call at all.
+// 3. During a grounded call, temporarily opens the rag-api circuit
+//    breaker so the supervisor routes to its context-using Pollinations
+//    providers; the breaker is restored when the call settles.
+
+(function () {
+  function extractSections(html) {
+    var out = [];
+    var re = /<h2[^>]*>([^<]+)<\/h2>\s*<p[^>]*>([\s\S]*?)<\/p>/g, m;
+    while ((m = re.exec(html))) {
+      var t = m[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+      if (t) out.push(m[1].trim() + ': ' + t);
+    }
+    return out;
+  }
+
+  var STOP = ['الكلاب', 'الكلب', 'القطط', 'القط', 'الخيول', 'الحصان', 'الأبقار', 'الأغنام', 'الماعز',
+    'الدواجن', 'الأرانب', 'الجمال', 'الحيوان', 'الحيوانات', 'أعراض', 'اعراض', 'علاج', 'أسباب', 'اسباب',
+    'الوقاية', 'التشخيص', 'التطعيم', 'اللقاح', 'مرض', 'المرض', 'يصيب', 'عند', 'لدى', 'في', 'ما', 'هي', 'هو'];
+  function distinctiveTokens(q) {
+    return String(q).split(/[\s،؟?.,!؛:]+/).filter(function (t) {
+      return t.length >= 4 && STOP.indexOf(t) === -1;
+    });
+  }
+
+  function groundQuestion(q) {
+    if (!window.VetAIClient || typeof window.VetAIClient.search !== 'function')
+      return Promise.resolve('');
+    var toks = distinctiveTokens(q);
+    if (!toks.length) return Promise.resolve('');
+    return window.VetAIClient.search(q, { limit: 5, fallbackOnEmpty: true })
+      .then(function (res) {
+        var hits = ((res && res.results) || []).filter(function (h) {
+          return h && h.url && h.url.indexOf('http') !== 0;
+        });
+        if (!hits.length) return '';
+        function nameHit(h) {
+          return toks.some(function (t) { return (h.title || '').indexOf(t) !== -1; });
+        }
+        function isDisease(h) { return (h.url || '').indexOf('diseases/') === 0; }
+        var cands = hits.filter(nameHit);
+        if (!cands.length) return '';
+        cands.sort(function (a, b) {
+          return ((isDisease(b) ? 1 : 0) - (isDisease(a) ? 1 : 0)) ||
+                 ((b.score || 0) - (a.score || 0));
+        });
+        var top = cands[0];
+        return fetch(top.url).then(function (r) {
+          if (!r.ok) throw new Error('http ' + r.status);
+          return r.text();
+        }).then(function (html) {
+          var secs = extractSections(html);
+          if (!secs.length) return '';
+          var body = secs.join('\n');
+          var inPage = toks.some(function (t) { return body.indexOf(t) !== -1 || html.indexOf(t) !== -1; });
+          if (!inPage) return '';
+          return 'المصدر الموثّق: ' + (top.title || top.url) + ' (' + top.url + ')\n' + body;
+        }).catch(function () { return ''; });
+      })
+      .catch(function () { return ''; });
+  }
+
+  var GROUND_RULE = 'قاعدة ملزمة: أجب فقط من "المحتوى الموثّق" أدناه، واذكر المصدر. ' +
+    'إن لم يغطِّ المحتوى السؤال فقل صراحة: "لا توجد معلومة موثّقة عن هذا في موقع VetAI" ' +
+    'واقترح مراجعة الطبيب البيطري، ولا تضف أي عرض أو علاج أو رقم من عندك. ' +
+    'لا تذكر أعراضًا أو علاجات غير واردة في المحتوى الموثّق.';
+
+  var NO_SOURCE_REPLY = 'لا توجد معلومة موثّقة عن هذا السؤال في محتوى موقع VetAI ' +
+    '(الأطلس والمقالات). أنصح بمراجعة الطبيب البيطري مباشرة، ' +
+    'ويمكنك البحث في أقسام الموقع عن الموضوع.';
+
+  function ragProvider() {
+    try {
+      var s = window.VetAI_supervisor;
+      return (s && typeof s.providers === 'function') ? s.providers('rag-api') : null;
+    } catch (e) { return null; }
+  }
+
+  var _managedAsk = window.VetAI_ask;
+  window.VetAI_ask = function (question, history, context) {
+    history = history || [];
+    if (context) return _managedAsk(question, history, context); // already grounded
+    return groundQuestion(question).then(function (grounded) {
+      if (!grounded) return NO_SOURCE_REPLY;
+      var ctx = GROUND_RULE + '\n\nالمحتوى الموثّق:\n' + grounded;
+      var p = ragProvider();
+      var prevState = null, prevOpenedAt = 0, timer = null;
+      if (p) {
+        prevState = p.state; prevOpenedAt = p.openedAt || 0;
+        p.state = 'open'; p.openedAt = Date.now(); p.probeInFlight = true;
+        // Keep the breaker open past the 20s half-open window during long calls.
+        timer = setInterval(function () { p.openedAt = Date.now(); }, 10000);
+      }
+      function restore() {
+        if (timer) { clearInterval(timer); timer = null; }
+        if (p && prevState !== null) { p.state = prevState; p.openedAt = prevOpenedAt; p.probeInFlight = false; }
+      }
+      return _managedAsk(question, history, ctx).then(function (ans) {
+        restore();
+        return ans;
+      }, function (err) {
+        restore();
+        throw err;
+      });
+    });
+  };
+  window.__vetaiGrounding = { groundQuestion: groundQuestion, extractSections: extractSections, version: 3, layer: 'supervisor' };
+})();
