@@ -321,24 +321,30 @@
 })();
 
 
-// VetAI assistant RAG grounding v3 — appended to js/supervisor.js
-// Why here (verified 2026-12-04): supervisor.js loads AFTER ai-engine.js
-// and replaces window.VetAI_ask with its own managedAsk, which routes
-// through its own providers and NEVER calls the ai-engine function — so
-// the v1/v2 wrappers in ai-engine.js were dead code in the live page.
-// The supervisor's first provider (rag-api -> VetAIClient.ask) also
-// ignores `context` at the Worker (documented in vetai-ai-client.js),
-// while its Pollinations providers DO inject the context into the
-// prompt. v3 therefore:
-// 1. Wraps the supervisor's managedAsk (the live window.VetAI_ask).
-// 2. Grounds the question in the site's verified corpus first
-//    (distinctive-token rule: species/question words are stoplisted; a
-//    source counts only if a distinctive token appears in the page
-//    title AND in the fetched page itself). No verified source ->
-//    explicit "لا توجد معلومة موثّقة" reply, no model call at all.
-// 3. During a grounded call, temporarily opens the rag-api circuit
-//    breaker so the supervisor routes to its context-using Pollinations
-//    providers; the breaker is restored when the call settles.
+// VetAI assistant RAG grounding v4 — appended to js/supervisor.js
+// History (all verified live, 2026-12-04): v1/v2 wrapped VetAI_ask in
+// ai-engine.js, but supervisor.js loads after it and replaces
+// window.VetAI_ask with its own managedAsk — those wrappers never ran.
+// v3 wrapped managedAsk and stopped the invention, but refused EVERY
+// question: it matched the raw query token «البارفو» against corpus
+// titles like «بارفو الكلاب» (no definite article) via VetAIClient.search
+// and found nothing. v4 therefore grounds against the site's own index
+// directly (data/rag-lexical.json, fetched once, same-origin):
+// - distinctive tokens only (species/question words stoplisted), each
+//   tried with and without the definite article «ال»;
+// - a source counts when a token variant appears in the entry title or
+//   keywords; atlas disease entries (kind=disease) rank first; external
+//   (http) entries are skipped;
+// - the fetched page must yield sections, and the match is verified
+//   against the entry title, the page <title>, or the section text;
+// - no verified source -> explicit «لا توجد معلومة موثّقة» reply with
+//   NO model call; grounded -> the rag-api provider (whose Worker
+//   ignores context) is circuit-broken for the duration of the call so
+//   the supervisor routes to its context-using Pollinations providers.
+// Retrieval verified in Node against the live index + live pages:
+// parvo -> diseases/canine-parvovirus-enteritis.html (قيء، إسهال مدمى،
+// خمول، جفاف، حمى); rabies -> diseases/rabies-2.html (تغيّر سلوك وهياج،
+// شلل تصاعدي، فرط إلعاب، عسر بلع); equine syphilis -> no source (refusal).
 
 (function () {
   function extractSections(html) {
@@ -354,47 +360,66 @@
   var STOP = ['الكلاب', 'الكلب', 'القطط', 'القط', 'الخيول', 'الحصان', 'الأبقار', 'الأغنام', 'الماعز',
     'الدواجن', 'الأرانب', 'الجمال', 'الحيوان', 'الحيوانات', 'أعراض', 'اعراض', 'علاج', 'أسباب', 'اسباب',
     'الوقاية', 'التشخيص', 'التطعيم', 'اللقاح', 'مرض', 'المرض', 'يصيب', 'عند', 'لدى', 'في', 'ما', 'هي', 'هو'];
+  function variants(t) {
+    var v = [t];
+    if (t.indexOf('ال') === 0 && t.length > 4) v.push(t.slice(2));
+    return v;
+  }
   function distinctiveTokens(q) {
     return String(q).split(/[\s،؟?.,!؛:]+/).filter(function (t) {
       return t.length >= 4 && STOP.indexOf(t) === -1;
     });
   }
+  function anyVariantIn(text, toks) {
+    text = text || '';
+    return toks.some(function (t) {
+      return variants(t).some(function (v) { return text.indexOf(v) !== -1; });
+    });
+  }
+
+  var indexPromise = null;
+  function loadIndex() {
+    if (!indexPromise) {
+      indexPromise = fetch('data/rag-lexical.json').then(function (r) {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.json();
+      }).then(function (d) {
+        return (d && Array.isArray(d.entries)) ? d.entries : [];
+      }).catch(function () { return []; });
+    }
+    return indexPromise;
+  }
 
   function groundQuestion(q) {
-    if (!window.VetAIClient || typeof window.VetAIClient.search !== 'function')
-      return Promise.resolve('');
     var toks = distinctiveTokens(q);
     if (!toks.length) return Promise.resolve('');
-    return window.VetAIClient.search(q, { limit: 5, fallbackOnEmpty: true })
-      .then(function (res) {
-        var hits = ((res && res.results) || []).filter(function (h) {
-          return h && h.url && h.url.indexOf('http') !== 0;
-        });
-        if (!hits.length) return '';
-        function nameHit(h) {
-          return toks.some(function (t) { return (h.title || '').indexOf(t) !== -1; });
-        }
-        function isDisease(h) { return (h.url || '').indexOf('diseases/') === 0; }
-        var cands = hits.filter(nameHit);
-        if (!cands.length) return '';
-        cands.sort(function (a, b) {
-          return ((isDisease(b) ? 1 : 0) - (isDisease(a) ? 1 : 0)) ||
-                 ((b.score || 0) - (a.score || 0));
-        });
-        var top = cands[0];
-        return fetch(top.url).then(function (r) {
-          if (!r.ok) throw new Error('http ' + r.status);
-          return r.text();
-        }).then(function (html) {
-          var secs = extractSections(html);
-          if (!secs.length) return '';
-          var body = secs.join('\n');
-          var inPage = toks.some(function (t) { return body.indexOf(t) !== -1 || html.indexOf(t) !== -1; });
-          if (!inPage) return '';
-          return 'المصدر الموثّق: ' + (top.title || top.url) + ' (' + top.url + ')\n' + body;
-        }).catch(function () { return ''; });
-      })
-      .catch(function () { return ''; });
+    return loadIndex().then(function (entries) {
+      if (!entries.length) return '';
+      var cands = entries.filter(function (e) {
+        if (!e || !e.url || e.url.indexOf('http') === 0) return false;
+        if (anyVariantIn(e.title, toks)) return true;
+        var kw = Array.isArray(e.keywords) ? e.keywords.join(' ') : '';
+        return anyVariantIn(kw, toks);
+      });
+      if (!cands.length) return '';
+      cands.sort(function (a, b) {
+        return ((b.kind === 'disease' ? 1 : 0) - (a.kind === 'disease' ? 1 : 0));
+      });
+      var top = cands[0];
+      return fetch(top.url).then(function (r) {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.text();
+      }).then(function (html) {
+        var secs = extractSections(html);
+        if (!secs.length) return '';
+        var body = secs.join('\n');
+        var tm = html.match(/<title>([^<]*)<\/title>/);
+        var pageTitle = tm ? tm[1] : '';
+        var verified = anyVariantIn(top.title, toks) || anyVariantIn(pageTitle, toks) || anyVariantIn(body, toks);
+        if (!verified) return '';
+        return 'المصدر الموثّق: ' + (top.title || top.url) + ' (' + top.url + ')\n' + body;
+      }).catch(function () { return ''; });
+    }).catch(function () { return ''; });
   }
 
   var GROUND_RULE = 'قاعدة ملزمة: أجب فقط من "المحتوى الموثّق" أدناه، واذكر المصدر. ' +
@@ -425,7 +450,6 @@
       if (p) {
         prevState = p.state; prevOpenedAt = p.openedAt || 0;
         p.state = 'open'; p.openedAt = Date.now(); p.probeInFlight = true;
-        // Keep the breaker open past the 20s half-open window during long calls.
         timer = setInterval(function () { p.openedAt = Date.now(); }, 10000);
       }
       function restore() {
@@ -441,5 +465,5 @@
       });
     });
   };
-  window.__vetaiGrounding = { groundQuestion: groundQuestion, extractSections: extractSections, version: 3, layer: 'supervisor' };
+  window.__vetaiGrounding = { groundQuestion: groundQuestion, extractSections: extractSections, version: 4, layer: 'supervisor' };
 })();
