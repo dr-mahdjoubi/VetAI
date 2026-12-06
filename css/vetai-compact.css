@@ -84,7 +84,12 @@ body{padding-bottom:118px!important}
 .un-btn{height:36px!important;padding:0 12px!important;font-size:12.5px!important}
 #up{bottom:calc(60px + env(safe-area-inset-bottom,0px))!important}
 
-/* ---------- 10) سطح المكتب: صفّ واحد كامل ---------- */
+/* ---------- 10) بطاقات الجامعات: شارة الدولة لا تغطي اسم الجامعة ---------- */
+/* الشارة مطلقة التموضع أعلى يمين صورة البطاقة المصغّرة فتغطي آخر حروف الاسم الإنجليزي؛
+   تُنقل إلى أسفل الصورة حيث لا يوجد نصّ */
+#uni-end .uni-mini>div:first-child>span{top:auto!important;bottom:6px}
+
+/* ---------- 11) سطح المكتب: صفّ واحد كامل ---------- */
 @media (min-width:1024px){
   body{padding-bottom:72px!important}
   .vg-cine-stage{height:230px!important}
