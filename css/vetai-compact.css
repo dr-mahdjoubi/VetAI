@@ -1,0 +1,94 @@
+/* ============================================================
+   VetAI Compact Layer — طبقة الكثافة المضغوطة (Redesign Prototype)
+   تُحمَّل أخيرًا فتتقدّم على الأنماط السابقة دون حذف أي نمط أو وظيفة.
+   الهدف: ترويسة مدمجة، مركز بحث موحّد، أبطال مضغوطة، رصيف سفلي
+   للأزرار العائمة (لا تراكب)، وصور بطاقات لا تُقصّ رؤوس الحيوانات.
+   ============================================================ */
+
+/* ---------- 1) الشريط العلوي: سطر واحد نحيف ---------- */
+#topline{padding:calc(4px + env(safe-area-inset-top,0px)) 10px 0!important}
+#topline .bsm2{font-size:13.5px!important;padding:0!important;line-height:1.5!important}
+#topline .stt{justify-content:center;padding:0 0 2px!important;font-size:11px!important;gap:2px 10px}
+
+/* ---------- 2) الترويسة: صفّ واحد + تبويبات منزلقة بلا قصّ ---------- */
+#gnav{padding:8px 10px!important;border-radius:18px!important}
+#gnav .isl{gap:8px!important}
+#gnav .logo .g{font-size:20px!important}
+#gtop{gap:6px!important}
+#gtop .cta{padding:7px 14px!important;font-size:13px!important}
+#gnav .ic{width:34px!important;height:34px!important;flex:0 0 auto}
+/* التبويبات الحقيقية: أزرار .gt داخل #gtop — التفاف كامل بلا قصّ */
+#gtop{flex-wrap:wrap!important;row-gap:6px!important}
+#gtop .gt{flex:0 1 auto;white-space:nowrap;padding:6px 11px!important;font-size:12.5px!important;height:auto!important}
+
+/* ---------- 3) شريط الأخبار: رفيع ---------- */
+.mq.news-strip{padding:4px 10px!important;border-radius:12px!important;margin-top:8px!important}
+.mq.news-strip .news-label{font-size:12px!important}
+.mq.news-strip .news-track{font-size:12px!important}
+
+/* ---------- 4) مركز البحث الموحّد: صفّ واحد مدمج ---------- */
+.toolrow{margin-top:8px!important;padding:8px!important;border-radius:16px!important}
+.toolrow .tr{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch;gap:8px!important;padding:0 4px!important}
+.toolrow .srch{flex:1 1 180px!important;min-width:0}
+.toolrow .inp{height:42px!important;font-size:14px!important;padding:0 12px!important}
+#vxi-open{flex:0 0 auto;width:auto!important;height:42px;padding:0 12px!important;
+  font-size:12.5px!important;border-radius:12px!important;white-space:nowrap;margin:0!important}
+
+/* ---------- 5) البحث داخل الفقرات: نفس الشبكة الأصلية، أبعاد أصغر ---------- */
+.paragraph-finder{padding:8px 10px!important;gap:8px!important;border-radius:16px!important;margin:8px auto 4px!important}
+.paragraph-finder .pf-icon{width:32px!important;height:32px!important;font-size:16px!important;border-radius:10px!important}
+.paragraph-finder .pf-copy strong{font-size:12px!important}
+.paragraph-finder .pf-copy span{font-size:10.5px!important;line-height:1.35!important}
+.paragraph-finder #paragraphQuery{height:38px!important;font-size:13.5px!important}
+.paragraph-finder .pf-count{font-size:11px!important;white-space:nowrap}
+.paragraph-finder .pf-actions button{padding:6px 9px!important;font-size:11px!important}
+
+/* ---------- 6) شريط الفروع: حبوب مضغوطة ---------- */
+.branch-explorer{padding:8px 10px!important;margin-top:8px!important;border-radius:16px!important;gap:6px!important;flex-wrap:wrap!important;overflow:visible!important}
+.branch-explorer .branch-title{font-size:12px!important;margin:0 0 2px!important}
+.branch-explorer .branch-link{padding:6px 11px!important;font-size:12.5px!important;flex:0 0 auto}
+
+/* ---------- 7) ضغط أقسام الصفحة الرئيسية ---------- */
+#view-home{--tw-space-y-reverse:0}
+#view-home>*+*{margin-top:1.1rem!important}
+.vg-global-intro{padding:14px 16px 12px!important;border-radius:20px!important}
+.vg-global-intro h2{font-size:clamp(1.45rem,5.6vw,2.3rem)!important;margin:6px 0 4px!important}
+.vg-cine-stage{height:190px!important;min-height:0!important}
+.vg-cine-metric{padding:6px 10px!important}
+.vg-cine-footer{margin-top:8px!important;gap:8px!important}
+.vh{padding:18px 14px!important;border-radius:20px!important}
+.vh h1,.vh .vh-title{font-size:clamp(1.5rem,6vw,2.4rem)!important;line-height:1.25!important}
+.hsearch{gap:8px!important}
+.hsearch .inp,#hs{height:44px!important}
+.hchips{gap:6px!important;margin-top:8px!important}
+.hchips .hsc{padding:5px 10px!important;font-size:12px!important}
+.stats{gap:8px!important}
+.stats>*{padding:10px!important}
+
+/* ---------- 8) صور البطاقات: لا رؤوس مقصوصة ---------- */
+.v7-photo{height:118px!important}
+.v7-photo img{object-position:center 30%}
+.v7-photo img[src*="1576201836106"]{object-position:center 18%}  /* جرو الفحص: الرأس أعلى الكادر */
+.v7-photo img[src*="1552053831"]{object-position:center 22%}     /* جولدن رأسي */
+.v7-photo img[src*="1585110396000"]{object-position:center 25%}  /* أرنب رأسي */
+.v7-photo img[src*="1552728089"]{object-position:center 20%}     /* ببغاء رأسي */
+
+/* ---------- 9) الرصيف السفلي: الأزرار العائمة في مسار واحد محجوز ---------- */
+body{padding-bottom:118px!important}
+.pa-fab{bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;height:42px!important;
+  box-shadow:0 6px 18px rgba(14,165,183,.35)!important}
+#svc{bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;height:42px!important}
+.un-stack{bottom:calc(60px + env(safe-area-inset-bottom,0px))!important;gap:6px!important}
+.un-btn{height:36px!important;padding:0 12px!important;font-size:12.5px!important}
+#up{bottom:calc(60px + env(safe-area-inset-bottom,0px))!important}
+
+/* ---------- 10) سطح المكتب: صفّ واحد كامل ---------- */
+@media (min-width:1024px){
+  body{padding-bottom:72px!important}
+  .vg-cine-stage{height:230px!important}
+  .un-stack{bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+    left:50%!important;right:auto!important;transform:translateX(-50%);
+    flex-direction:row!important}
+  #topline .bsm2{font-size:14px!important}
+  .tabs{justify-content:flex-start}
+}
