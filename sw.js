@@ -1,5 +1,5 @@
 // غيّر هذا الرقم عند كل نشر جديد
-const CACHE = 'vetai-v65';
+const CACHE = 'vetai-v66';
 
 self.addEventListener('install', () => self.skipWaiting());
 
