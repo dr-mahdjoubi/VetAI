@@ -1,6 +1,32 @@
 {
   "runs": [
     {
+      "at": "2026-12-08T05:15:12Z",
+      "added": [
+        {
+          "title": "Operational readiness toolkit for filovirus disease outbreaks, including Bundibugyo, Ebola and Marburg (WHO)",
+          "url": "https://iris.who.int/items/bc857a31-0acc-415d-b55f-84956675c0fb",
+          "source": "WHO IRIS"
+        },
+        {
+          "title": "Implementation guidance for public health and social measures for health emergency preparedness and response: module 1: decision navigator series (WHO)",
+          "url": "https://iris.who.int/items/f08485f8-ae68-44c4-8911-035633466c63",
+          "source": "WHO IRIS"
+        },
+        {
+          "title": "Everything you always wanted to know about European Union health policies but were afraid to ask (WHO)",
+          "url": "https://iris.who.int/items/cd0c46cd-6719-4afd-8bef-c9b11a35eb07",
+          "source": "WHO IRIS"
+        }
+      ],
+      "sources": {
+        "WHO IRIS": {
+          "found": 15,
+          "added": 3
+        }
+      }
+    },
+    {
       "at": "2026-12-07T08:41:07Z",
       "added": [
         {
@@ -587,38 +613,8 @@
           "added": 0
         }
       }
-    },
-    {
-      "at": "2026-11-20T07:33:38Z",
-      "added": [
-        {
-          "title": "Guidance for national and global assessment of the healthiness of diets (WHO)",
-          "url": "https://iris.who.int/items/588f8431-c58e-44c1-a33d-e8ed2a0ad0d3",
-          "source": "WHO IRIS"
-        },
-        {
-          "title": "Análise da situação da resistência aos antimicrobianos em Angola no contexto “Uma Só Saúde” (WHO)",
-          "url": "https://iris.who.int/items/1a689cf9-bb85-4a29-a6bc-aa0e6e6e13b3",
-          "source": "WHO IRIS"
-        }
-      ],
-      "sources": {
-        "WHO IRIS": {
-          "found": 16,
-          "added": 2
-        },
-        "FAO Open Knowledge": {
-          "found": 0,
-          "added": 0,
-          "error": "HTTP 403"
-        },
-        "NCBI Bookshelf": {
-          "found": 13,
-          "added": 0
-        }
-      }
     }
   ],
-  "last_run": "2026-12-07T08:41:07Z",
-  "total_books": 2068
+  "last_run": "2026-12-08T05:15:12Z",
+  "total_books": 2071
 }
