@@ -1,17 +1,17 @@
 {
- "at": "2026-12-07T16:57:15.399Z",
+ "at": "2026-12-08T16:40:25.923Z",
  "base": "https://drvet.onrender.com",
  "probes": [
   {
    "provider": "pollinations/openai-fast",
    "ok": true,
-   "ms": 589,
+   "ms": 438,
    "note": "answer received"
   },
   {
    "provider": "pollinations/openai",
    "ok": true,
-   "ms": 319,
+   "ms": 504,
    "note": "answer received"
   },
   {
@@ -20,7 +20,7 @@
    "ok": true,
    "httpStatus": 200,
    "cors": "allowed",
-   "ms": 2128
+   "ms": 1062
   },
   {
    "provider": "worker",
@@ -28,7 +28,7 @@
    "ok": true,
    "httpStatus": 200,
    "cors": "allowed",
-   "ms": 1067
+   "ms": 925
   },
   {
    "provider": "worker",
@@ -36,14 +36,14 @@
    "ok": true,
    "httpStatus": 200,
    "cors": "allowed",
-   "ms": 1163
+   "ms": 1208
   }
  ],
  "integrity": {
   "books": {
-   "count": 2068,
+   "count": 2071,
    "duplicates": 0,
-   "incomplete": 3
+   "incomplete": 6
   },
   "articles": {
    "count": 228
@@ -52,14 +52,14 @@
  "index": {
   "path": "js/search-index.json",
   "action": "rebuilt (source changed or corrupt)",
-  "docs": 2296,
-  "tokens": 7866,
-  "srcHash": "dab486ad13e0203d",
-  "bytes": 615653
+  "docs": 2299,
+  "tokens": 7881,
+  "srcHash": "5026ef46a45e88cd",
+  "bytes": 616688
  },
  "hard": [],
  "warn": [
-  "3 book entries missing title/url/desc"
+  "6 book entries missing title/url/desc"
  ],
  "verdict": "DEGRADED"
 }
