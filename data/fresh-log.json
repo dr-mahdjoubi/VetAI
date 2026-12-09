@@ -1,6 +1,31 @@
 {
   "runs": [
     {
+      "at": "2026-12-09T11:46:32Z",
+      "added": [
+        {
+          "title": "Spain: health system summary, 2026 (WHO)",
+          "url": "https://iris.who.int/items/23ec849c-d31d-4ccf-a438-729237a235b5",
+          "source": "WHO IRIS"
+        }
+      ],
+      "sources": {
+        "WHO IRIS": {
+          "found": 16,
+          "added": 1
+        },
+        "FAO Open Knowledge": {
+          "found": 0,
+          "added": 0,
+          "error": "HTTP 403"
+        },
+        "NCBI Bookshelf": {
+          "found": 13,
+          "added": 0
+        }
+      }
+    },
+    {
       "at": "2026-12-08T20:39:38Z",
       "added": [],
       "sources": {
@@ -588,33 +613,8 @@
           "added": 0
         }
       }
-    },
-    {
-      "at": "2026-11-21T07:29:12Z",
-      "added": [
-        {
-          "title": "Western Pacific Regional Antimicrobial Consumption Surveillance System manual on the surveillance of antimicrobial consumption in hospitals (WHO)",
-          "url": "https://iris.who.int/items/b17aba5d-4748-40ec-b9fd-393e9209cf96",
-          "source": "WHO IRIS"
-        }
-      ],
-      "sources": {
-        "WHO IRIS": {
-          "found": 16,
-          "added": 1
-        },
-        "FAO Open Knowledge": {
-          "found": 0,
-          "added": 0,
-          "error": "HTTP 403"
-        },
-        "NCBI Bookshelf": {
-          "found": 13,
-          "added": 0
-        }
-      }
     }
   ],
-  "last_run": "2026-12-08T20:39:38Z",
-  "total_books": 2071
+  "last_run": "2026-12-09T11:46:32Z",
+  "total_books": 2072
 }
