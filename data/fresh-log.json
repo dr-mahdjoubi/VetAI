@@ -1,6 +1,25 @@
 {
   "runs": [
     {
+      "at": "2026-12-10T06:20:04Z",
+      "added": [],
+      "sources": {
+        "WHO IRIS": {
+          "found": 16,
+          "added": 0
+        },
+        "FAO Open Knowledge": {
+          "found": 0,
+          "added": 0,
+          "error": "HTTP 403"
+        },
+        "NCBI Bookshelf": {
+          "found": 13,
+          "added": 0
+        }
+      }
+    },
+    {
       "at": "2026-12-09T11:46:32Z",
       "added": [
         {
@@ -594,27 +613,8 @@
           "added": 0
         }
       }
-    },
-    {
-      "at": "2026-11-21T16:16:12Z",
-      "added": [],
-      "sources": {
-        "WHO IRIS": {
-          "found": 16,
-          "added": 0
-        },
-        "FAO Open Knowledge": {
-          "found": 0,
-          "added": 0,
-          "error": "HTTP 403"
-        },
-        "NCBI Bookshelf": {
-          "found": 13,
-          "added": 0
-        }
-      }
     }
   ],
-  "last_run": "2026-12-09T11:46:32Z",
+  "last_run": "2026-12-10T06:20:04Z",
   "total_books": 2072
 }
