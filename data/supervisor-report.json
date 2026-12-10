@@ -1,18 +1,18 @@
 {
- "at": "2026-12-09T18:56:15.077Z",
+ "at": "2026-12-10T20:51:08.201Z",
  "base": "https://drvet.onrender.com",
  "probes": [
   {
    "provider": "pollinations/openai-fast",
    "ok": true,
-   "ms": 528,
+   "ms": 5904,
    "note": "answer received"
   },
   {
    "provider": "pollinations/openai",
-   "ok": true,
-   "ms": 291,
-   "note": "answer received"
+   "ok": false,
+   "ms": 243,
+   "note": "status 402"
   },
   {
    "provider": "worker",
@@ -20,7 +20,7 @@
    "ok": true,
    "httpStatus": 200,
    "cors": "allowed",
-   "ms": 2278
+   "ms": 1338
   },
   {
    "provider": "worker",
@@ -28,7 +28,7 @@
    "ok": true,
    "httpStatus": 200,
    "cors": "allowed",
-   "ms": 630
+   "ms": 902
   },
   {
    "provider": "worker",
@@ -36,7 +36,7 @@
    "ok": true,
    "httpStatus": 200,
    "cors": "allowed",
-   "ms": 593
+   "ms": 581
   }
  ],
  "integrity": {
@@ -51,14 +51,14 @@
  },
  "index": {
   "path": "js/search-index.json",
-  "action": "rebuilt (source changed or corrupt)",
+  "action": "verified-fresh",
   "docs": 2300,
   "tokens": 7882,
-  "srcHash": "156360e3d3e64032",
-  "bytes": 616858
+  "srcHash": "156360e3d3e64032"
  },
  "hard": [],
  "warn": [
+  "one Pollinations model down (fast=true, full=false)",
   "7 book entries missing title/url/desc"
  ],
  "verdict": "DEGRADED"
