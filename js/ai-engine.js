@@ -93,6 +93,13 @@ var VETAI_WORKER_URL = 'https://vetai-chat.vcom.workers.dev';
   }
   async function sample(prompt, opts) {
     var q = trim(toText(prompt));
+    // Legacy chat wraps the user question in an instruction blob ending
+    // with «السؤال: <question>». Grounding must see ONLY the bare
+    // question: blob words (الحالات، الطبيب، جرعات...) otherwise match
+    // unrelated index entries and the assistant refuses everything
+    // (root cause of the 2026-12-11 «assistant does not work» report).
+    var marker = q.lastIndexOf('السؤال:');
+    if (marker !== -1) q = q.slice(marker + 'السؤال:'.length).trim();
     var text = await window.VetAI_ask(q, [], '');
     if (opts && typeof opts.onText === 'function') { try { opts.onText({ text: text }); } catch (e) {} }
     return { text: text };
