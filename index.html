@@ -1546,6 +1546,7 @@ html.perf-idle body #cv{display:none!important}
 <link rel="stylesheet" href="css/vetai-ios-tools.css">
 <link rel="stylesheet" href="css/vetai-v7-reskin.css">
 <link rel="stylesheet" href="css/vetai-compact.css">
+<link rel="stylesheet" href="css/vetai-desktop.css">
 </head>
 <body class="min-h-screen flex flex-col antialiased">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -4793,7 +4794,7 @@ $('bx-t1').onclick=function(){tab(1)};$('bx-t2').onclick=function(){tab(2)};tab(
  q&&q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(last===(q.value||'').trim().toLocaleLowerCase()&&hits.length)go(idx+1);else search();}});
  q&&q.addEventListener('change',search);prev&&prev.addEventListener('click',()=>go(idx-1));next&&next.addEventListener('click',()=>go(idx+1));clear&&clear.addEventListener('click',()=>{q.value='';search();q.focus()});
  let timer; q&&q.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(search,180)});
- document.querySelectorAll('[data-branch]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-branch]').forEach(x=>x.classList.toggle('active',x===b));const id=b.dataset.branch;if(id==='research'){const el=document.getElementById('research');if(el){el.scrollIntoView({behavior:'smooth',block:'start'});return}}if(typeof window.switchTab==='function')window.switchTab(id);else{const el=document.getElementById('view-'+id)||document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}}));
+ document.querySelectorAll('[data-branch]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-branch]').forEach(x=>x.classList.toggle('active',x===b));const id=b.dataset.branch;if(id==='research'){if(typeof window.switchTab==='function')window.switchTab('knowledge');setTimeout(()=>{const el=document.getElementById('research');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},150);return}if(typeof window.switchTab==='function')window.switchTab(id);else{const el=document.getElementById('view-'+id)||document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}}));
  document.addEventListener('click',e=>{const b=e.target.closest('#gtop [data-g],#gsub [data-t]');if(!b)return;setTimeout(()=>{const id=b.dataset.g||b.dataset.t;document.querySelectorAll('[data-branch]').forEach(x=>x.classList.toggle('active',x.dataset.branch===id));},0)});
 })();
 </script>
@@ -6334,7 +6335,8 @@ arm();
 <script src="js/vetai-v7-photos.js" defer></script>
 <script src="js/vetai-counts.js" defer></script>
 <script src="js/vetai-router.js" defer></script>
-<script src="js/games-extra4.js" defer></script>
+<script src="js/games-extra4.js" defer>
+<script src="js/research-center.js" defer></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"MedicalWebPage","@id":"https://drvet.onrender.com/#medicalwebpage","url":"https://drvet.onrender.com/","name":"VetAI Global","description":"منصة معرفية عالمية تجمع الطب البيطري والذكاء الاصطناعي والأبحاث والتعليم والبيانات — لتمنح الأطباء والطلاب والباحثين أدوات أوضح، ومسارات تعلّم أعمق، وقرارات أكثر مسؤولية.","inLanguage":"ar","publisher":{"@id":"https://drvet.onrender.com/#org"}}
 </script>
