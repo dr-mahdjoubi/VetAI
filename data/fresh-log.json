@@ -1,6 +1,31 @@
 {
   "runs": [
     {
+      "at": "2026-12-12T01:42:46Z",
+      "added": [
+        {
+          "title": "WHO Expert Committee on Biological Standardization: eighty-second report (WHO)",
+          "url": "https://iris.who.int/items/a91b5a50-5be5-4833-94fb-77eaa6602b10",
+          "source": "WHO IRIS"
+        }
+      ],
+      "sources": {
+        "WHO IRIS": {
+          "found": 17,
+          "added": 1
+        },
+        "FAO Open Knowledge": {
+          "found": 0,
+          "added": 0,
+          "error": "HTTP 403"
+        },
+        "NCBI Bookshelf": {
+          "found": 13,
+          "added": 0
+        }
+      }
+    },
+    {
       "at": "2026-12-11T01:44:52Z",
       "added": [],
       "sources": {
@@ -594,27 +619,8 @@
           "added": 0
         }
       }
-    },
-    {
-      "at": "2026-11-22T07:10:06Z",
-      "added": [],
-      "sources": {
-        "WHO IRIS": {
-          "found": 16,
-          "added": 0
-        },
-        "FAO Open Knowledge": {
-          "found": 0,
-          "added": 0,
-          "error": "HTTP 403"
-        },
-        "NCBI Bookshelf": {
-          "found": 13,
-          "added": 0
-        }
-      }
     }
   ],
-  "last_run": "2026-12-11T01:44:52Z",
-  "total_books": 2072
+  "last_run": "2026-12-12T01:42:46Z",
+  "total_books": 2073
 }
