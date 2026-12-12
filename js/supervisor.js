@@ -359,16 +359,24 @@
 
   var STOP = ['الكلاب', 'الكلب', 'القطط', 'القط', 'الخيول', 'الحصان', 'الأبقار', 'الأغنام', 'الماعز',
     'الدواجن', 'الأرانب', 'الجمال', 'الحيوان', 'الحيوانات', 'أعراض', 'اعراض', 'علاج', 'أسباب', 'اسباب',
-    'الوقاية', 'التشخيص', 'التطعيم', 'اللقاح', 'مرض', 'المرض', 'يصيب', 'عند', 'لدى', 'في', 'ما', 'هي', 'هو'];
+    'الوقاية', 'التشخيص', 'مرض', 'المرض', 'الجرو', 'الجراء', 'الهريرة', 'الصغير', 'الصغار', 'يصيب', 'عند', 'لدى', 'في', 'ما', 'هي', 'هو',
+    // v5 (2026-12-11): instruction-blob words must never count as topic
+    // tokens — «الحالات» alone matched 44 entries and outranked rabies.
+    'مساعد', 'بيطري', 'تعليمي', 'باللغة', 'العربية', 'موقع', 'الدكتور', 'محجوبي', 'عبدالناصر',
+    'بإيجاز', 'ووضوح', 'جرعات', 'علاجية', 'محددة', 'وانصح', 'بزيارة', 'الطبيب', 'الحالات',
+    'الخطيرة', 'الطارئة', 'السؤال', 'أجب', 'اشرح', 'باختصار', 'كيف', 'متى', 'لماذا', 'هل'];
   function variants(t) {
     var v = [t];
     if (t.indexOf('ال') === 0 && t.length > 4) v.push(t.slice(2));
     return v;
   }
+  var SYN = { 'أطعم': 'تطعيم', 'اطعم': 'تطعيم', 'ألقح': 'لقاح', 'القح': 'لقاح' };
   function distinctiveTokens(q) {
-    return String(q).split(/[\s،؟?.,!؛:]+/).filter(function (t) {
-      return t.length >= 4 && STOP.indexOf(t) === -1;
-    });
+    return String(q).replace(/[\u064B-\u0652]/g, '').split(/[\s،؟?.,!؛:]+/)
+      .map(function (t) { return SYN[t] || t; })
+      .filter(function (t) {
+        return t.length >= 4 && STOP.indexOf(t) === -1;
+      });
   }
   function anyVariantIn(text, toks) {
     text = text || '';
@@ -402,23 +410,37 @@
         return anyVariantIn(kw, toks);
       });
       if (!cands.length) return '';
-      cands.sort(function (a, b) {
-        return ((b.kind === 'disease' ? 1 : 0) - (a.kind === 'disease' ? 1 : 0));
-      });
-      var top = cands[0];
-      return fetch(top.url).then(function (r) {
-        if (!r.ok) throw new Error('http ' + r.status);
-        return r.text();
-      }).then(function (html) {
-        var secs = extractSections(html);
-        if (!secs.length) return '';
-        var body = secs.join('\n');
-        var tm = html.match(/<title>([^<]*)<\/title>/);
-        var pageTitle = tm ? tm[1] : '';
-        var verified = anyVariantIn(top.title, toks) || anyVariantIn(pageTitle, toks) || anyVariantIn(body, toks);
-        if (!verified) return '';
-        return 'المصدر الموثّق: ' + (top.title || top.url) + ' (' + top.url + ')\n' + body;
-      }).catch(function () { return ''; });
+      // v5: score by match quality (title hit >> keyword hit), disease
+      // bonus; try the best few candidates until one verifies, instead
+      // of betting everything on index order.
+      function score(e) {
+        var sc = (e.kind === 'disease') ? 2 : 0;
+        toks.forEach(function (t) {
+          if (anyVariantIn(e.title, [t])) sc += 10;
+          else if (anyVariantIn((e.keywords || []).join(' '), [t])) sc += 3;
+        });
+        return sc;
+      }
+      cands.sort(function (a, b) { return score(b) - score(a); });
+      var queue = cands.slice(0, 4);
+      function tryNext(i) {
+        if (i >= queue.length) return Promise.resolve('');
+        var top = queue[i];
+        return fetch(top.url).then(function (r) {
+          if (!r.ok) throw new Error('http ' + r.status);
+          return r.text();
+        }).then(function (html) {
+          var secs = extractSections(html);
+          if (!secs.length) return tryNext(i + 1);
+          var body = secs.join('\n');
+          var tm = html.match(/<title>([^<]*)<\/title>/);
+          var pageTitle = tm ? tm[1] : '';
+          var verified = anyVariantIn(top.title, toks) || anyVariantIn(pageTitle, toks) || anyVariantIn(body, toks);
+          if (!verified) return tryNext(i + 1);
+          return 'المصدر الموثّق: ' + (top.title || top.url) + ' (' + top.url + ')\n' + body;
+        }).catch(function () { return tryNext(i + 1); });
+      }
+      return tryNext(0);
     }).catch(function () { return ''; });
   }
 
@@ -456,14 +478,21 @@
         if (timer) { clearInterval(timer); timer = null; }
         if (p && prevState !== null) { p.state = prevState; p.openedAt = prevOpenedAt; p.probeInFlight = false; }
       }
+      // v5 never-stop guarantee: if every provider fails, or the model
+      // refuses despite a verified source, answer with the documented
+      // content itself (sourced, verbatim) instead of dead-ending.
+      var docAnswer = grounded.replace(/^المصدر الموثّق: /, 'من موسوعة VetAI — ') +
+        '\n\n(محتوى تعليمي موثّق من الموقع، ولا يغني عن فحص الطبيب البيطري.)';
       return _managedAsk(question, history, ctx).then(function (ans) {
         restore();
+        var a = String(ans || '').trim();
+        if (!a || a.indexOf('لا توجد معلومة موثّقة') !== -1) return docAnswer;
         return ans;
       }, function (err) {
         restore();
-        throw err;
+        return docAnswer;
       });
     });
   };
-  window.__vetaiGrounding = { groundQuestion: groundQuestion, extractSections: extractSections, version: 4, layer: 'supervisor' };
+  window.__vetaiGrounding = { groundQuestion: groundQuestion, extractSections: extractSections, version: 5, layer: 'supervisor' };
 })();
