@@ -73,13 +73,24 @@
     box.querySelector('#rc-search').addEventListener('input', function (e) { draw(e.target.value); });
   }
 
+  var cachedItems = null;
+  function ensure() {
+    if (cachedItems && !document.getElementById('rc-box')) render(cachedItems);
+  }
   function load() {
-    fetch('json/research.json', { credentials: 'same-origin' })
+    fetch('json/research.json', { credentials: 'same-origin', cache: 'no-cache' })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         var items = Array.isArray(d) ? d : (d.items || d.research || []);
         items = items.filter(function (it) { return it && it.title_ar && it.summary_ar; });
-        if (items.length) render(items);
+        if (items.length) {
+          cachedItems = items;
+          render(items);
+          /* بعض سكربتات الصفحة تعيد بناء القسم بعد التحميل فتمحو القائمة؛
+             نعيد إدراجها عند الحاجة دون تكرار */
+          setInterval(ensure, 1500);
+          document.addEventListener('click', function () { setTimeout(ensure, 400); }, true);
+        }
       })
       .catch(function () { /* القسم القائم يبقى كما هو عند أي فشل */ });
   }
