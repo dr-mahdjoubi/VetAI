@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T20:42:22.863Z",
+  "generatedAt": "2026-12-13T19:54:46.010Z",
   "generator": "tools/site-guard.mjs",
   "base": "https://vetai.vcom.workers.dev",
   "overall": "fail",
@@ -18,25 +18,25 @@
       "id": "mirror",
       "label": "مرآة Cloudflare — الرئيسي",
       "status": "ok",
-      "detail": "HTTP 200 · 307ms · العنوان سليم"
+      "detail": "HTTP 200 · 229ms · العنوان سليم"
     },
     {
       "id": "mirror",
       "label": "مرآة Render — drvet",
       "status": "ok",
-      "detail": "HTTP 200 · 396ms · العنوان سليم"
+      "detail": "HTTP 200 · 245ms · العنوان سليم"
     },
     {
       "id": "mirror",
       "label": "مرآة Vercel",
       "status": "ok",
-      "detail": "HTTP 200 · 503ms · العنوان سليم"
+      "detail": "HTTP 200 · 90ms · العنوان سليم"
     },
     {
       "id": "mirror",
       "label": "مرآة GitHub Pages",
       "status": "ok",
-      "detail": "HTTP 200 · 241ms · العنوان سليم"
+      "detail": "HTTP 200 · 183ms · العنوان سليم"
     },
     {
       "id": "data",
@@ -78,7 +78,7 @@
       "id": "perf",
       "label": "أداء الصفحة الرئيسية",
       "status": "ok",
-      "detail": "1222KB · 81ms"
+      "detail": "1222KB · 109ms"
     },
     {
       "id": "links",
