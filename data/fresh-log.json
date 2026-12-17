@@ -1,6 +1,32 @@
 {
   "runs": [
     {
+      "at": "2026-12-17T06:15:44Z",
+      "added": [
+        {
+          "title": "Guide pratique sur les exercices de simulation et examens a posteriori pour les rassemblements de masse (WHO)",
+          "url": "https://iris.who.int/items/2a04cad7-48b3-4c69-9e91-e4577d12407c",
+          "source": "WHO IRIS"
+        },
+        {
+          "title": "Plan de préparation et de riposte à la maladie à virus Bundibugyo pour le continent africain, novembre 2026–mai 2027 : appropriation, anticipation et responsabilisation (WHO)",
+          "url": "https://iris.who.int/items/c1b42b03-1bdb-4996-a28b-d47858bf15f0",
+          "source": "WHO IRIS"
+        },
+        {
+          "title": "Caregiver skills training for families of children with developmental delays or disabilities: caregivers of children who have little or no spoken language: facilitators’ and participants’ guides (WHO)",
+          "url": "https://iris.who.int/items/3939e8dc-6284-4610-a641-43a4312aa3bc",
+          "source": "WHO IRIS"
+        }
+      ],
+      "sources": {
+        "WHO IRIS": {
+          "found": 16,
+          "added": 3
+        }
+      }
+    },
+    {
       "at": "2026-12-16T19:01:13Z",
       "added": [
         {
@@ -617,27 +643,8 @@
           "added": 0
         }
       }
-    },
-    {
-      "at": "2026-11-26T08:40:33Z",
-      "added": [],
-      "sources": {
-        "WHO IRIS": {
-          "found": 16,
-          "added": 0
-        },
-        "FAO Open Knowledge": {
-          "found": 0,
-          "added": 0,
-          "error": "HTTP 403"
-        },
-        "NCBI Bookshelf": {
-          "found": 13,
-          "added": 0
-        }
-      }
     }
   ],
-  "last_run": "2026-12-16T19:01:13Z",
-  "total_books": 2077
+  "last_run": "2026-12-17T06:15:44Z",
+  "total_books": 2080
 }
