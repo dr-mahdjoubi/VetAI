@@ -1,6 +1,25 @@
 {
   "runs": [
     {
+      "at": "2026-12-19T19:54:48Z",
+      "added": [],
+      "sources": {
+        "WHO IRIS": {
+          "found": 15,
+          "added": 0
+        },
+        "FAO Open Knowledge": {
+          "found": 0,
+          "added": 0,
+          "error": "HTTP 403"
+        },
+        "NCBI Bookshelf": {
+          "found": 14,
+          "added": 0
+        }
+      }
+    },
+    {
       "at": "2026-12-19T14:25:16Z",
       "added": [],
       "sources": {
@@ -636,33 +655,8 @@
           "added": 0
         }
       }
-    },
-    {
-      "at": "2026-12-01T07:07:07Z",
-      "added": [
-        {
-          "title": "Nineteenth Biregional Meeting of National Influenza Centres and Influenza Surveillance in the WHO South-East Asia and Western Pacific Regions, virtual, 25-27 August 2026: meeting reports (WHO)",
-          "url": "https://iris.who.int/items/21e89b89-fc35-4af1-a00f-0d87079229fe",
-          "source": "WHO IRIS"
-        }
-      ],
-      "sources": {
-        "WHO IRIS": {
-          "found": 14,
-          "added": 1
-        },
-        "FAO Open Knowledge": {
-          "found": 0,
-          "added": 0,
-          "error": "HTTP 403"
-        },
-        "NCBI Bookshelf": {
-          "found": 13,
-          "added": 0
-        }
-      }
     }
   ],
-  "last_run": "2026-12-19T14:25:16Z",
+  "last_run": "2026-12-19T19:54:48Z",
   "total_books": 2083
 }
