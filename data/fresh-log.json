@@ -1,6 +1,25 @@
 {
   "runs": [
     {
+      "at": "2026-12-20T05:25:11Z",
+      "added": [],
+      "sources": {
+        "WHO IRIS": {
+          "found": 15,
+          "added": 0
+        },
+        "FAO Open Knowledge": {
+          "found": 0,
+          "added": 0,
+          "error": "HTTP 403"
+        },
+        "NCBI Bookshelf": {
+          "found": 14,
+          "added": 0
+        }
+      }
+    },
+    {
       "at": "2026-12-19T19:54:48Z",
       "added": [],
       "sources": {
@@ -630,33 +649,8 @@
           "added": 0
         }
       }
-    },
-    {
-      "at": "2026-12-02T05:58:07Z",
-      "added": [
-        {
-          "title": "SCORE for health data technical package: essential interventions (WHO)",
-          "url": "https://iris.who.int/items/a09e527e-ad8f-4991-9e0a-682f05c21ea2",
-          "source": "WHO IRIS"
-        }
-      ],
-      "sources": {
-        "WHO IRIS": {
-          "found": 14,
-          "added": 1
-        },
-        "FAO Open Knowledge": {
-          "found": 0,
-          "added": 0,
-          "error": "HTTP 403"
-        },
-        "NCBI Bookshelf": {
-          "found": 13,
-          "added": 0
-        }
-      }
     }
   ],
-  "last_run": "2026-12-19T19:54:48Z",
+  "last_run": "2026-12-20T05:25:11Z",
   "total_books": 2083
 }
