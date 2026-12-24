@@ -27,11 +27,23 @@
 
 services:
   - type: web
-    name: vetai-global
+    name: drvet
     env: static
     buildCommand: "echo 'static site: no build step'"
     staticPublishPath: .
     headers:
+      - path: /*
+        name: X-Frame-Options
+        value: "DENY"
+      - path: /*
+        name: Referrer-Policy
+        value: "strict-origin-when-cross-origin"
+      - path: /*
+        name: Permissions-Policy
+        value: "camera=(), geolocation=(), payment=()"
+      - path: /*
+        name: X-Content-Type-Options
+        value: "nosniff"
       - path: /
         name: Cache-Control
         value: "public, max-age=0, must-revalidate"
