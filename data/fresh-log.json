@@ -1,6 +1,32 @@
 {
   "runs": [
     {
+      "at": "2026-12-24T06:29:32Z",
+      "added": [
+        {
+          "title": "Joint external evaluation of the International Health Regulations (2005) core capacities of Mauritius: mission report, 10–14 November 2025 (WHO)",
+          "url": "https://iris.who.int/items/5a349639-7783-4e1b-8c69-2c51249dbb11",
+          "source": "WHO IRIS"
+        },
+        {
+          "title": "Epidemiological Bulletin WHO Health Emergencies Programme WHO Regional Office for South-East Asia 25 th (2026), 17 December 2026 Reporting period: 30 November to 13 December 2026 (WHO)",
+          "url": "https://iris.who.int/items/fe224493-c420-468c-a8b6-98a82c44665e",
+          "source": "WHO IRIS"
+        },
+        {
+          "title": "Monitoring progress towards the healthy islands vision in the Pacific: third progress report 2025 (WHO)",
+          "url": "https://iris.who.int/items/2dccf23d-3d45-45fd-adc9-149806a7dfd5",
+          "source": "WHO IRIS"
+        }
+      ],
+      "sources": {
+        "WHO IRIS": {
+          "found": 20,
+          "added": 3
+        }
+      }
+    },
+    {
       "at": "2026-12-23T21:25:20Z",
       "added": [],
       "sources": {
@@ -627,33 +653,8 @@
           "added": 0
         }
       }
-    },
-    {
-      "at": "2026-12-09T11:46:32Z",
-      "added": [
-        {
-          "title": "Spain: health system summary, 2026 (WHO)",
-          "url": "https://iris.who.int/items/23ec849c-d31d-4ccf-a438-729237a235b5",
-          "source": "WHO IRIS"
-        }
-      ],
-      "sources": {
-        "WHO IRIS": {
-          "found": 16,
-          "added": 1
-        },
-        "FAO Open Knowledge": {
-          "found": 0,
-          "added": 0,
-          "error": "HTTP 403"
-        },
-        "NCBI Bookshelf": {
-          "found": 13,
-          "added": 0
-        }
-      }
     }
   ],
-  "last_run": "2026-12-23T21:25:20Z",
-  "total_books": 2087
+  "last_run": "2026-12-24T06:29:32Z",
+  "total_books": 2090
 }
