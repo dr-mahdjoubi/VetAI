@@ -39,9 +39,7 @@
   if (window.VetAI3DFix) return;
 
   var CDNS = [
-    'https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js',
-    'https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js',
-    'https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js'
+    'js/vendor/model-viewer.min.js'
   ];
   var TIMEOUT = 9000;
   var POSTERS = { // صور محلية قائمة على الموقع نفسه (assets/animals/)

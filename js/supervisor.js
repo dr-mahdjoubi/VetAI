@@ -126,9 +126,8 @@
   }
 
   var providers = [
-    new Provider('rag-api', 20000, ragCall),
     new Provider('pol-fast', 30000, polCall('openai-fast')),
-    new Provider('pol-full', 45000, polCall('openai')),
+    new Provider('rag-api', 20000, ragCall),
     new Provider('worker', 12000, workerCall)
   ];
   function providerById(id) { for (var i = 0; i < providers.length; i++) if (providers[i].id === id) return providers[i]; return null; }

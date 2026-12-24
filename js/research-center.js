@@ -84,7 +84,7 @@
     if (items.length) {
       cachedItems = items;
       render(items);
-      setInterval(ensure, 1500);
+      setInterval(ensure, 4000);
       document.addEventListener('click', function () { setTimeout(ensure, 400); }, true);
     }
   }
