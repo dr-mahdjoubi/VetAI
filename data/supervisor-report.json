@@ -1,17 +1,17 @@
 {
- "at": "2026-12-23T12:16:17.130Z",
+ "at": "2026-12-24T12:24:35.314Z",
  "base": "https://drvet.onrender.com",
  "probes": [
   {
    "provider": "pollinations/openai-fast",
    "ok": true,
-   "ms": 598,
+   "ms": 407,
    "note": "answer received"
   },
   {
    "provider": "pollinations/openai",
    "ok": true,
-   "ms": 398,
+   "ms": 301,
    "note": "answer received"
   },
   {
@@ -20,7 +20,7 @@
    "ok": true,
    "httpStatus": 200,
    "cors": "allowed",
-   "ms": 1131
+   "ms": 1821
   },
   {
    "provider": "worker",
@@ -36,14 +36,14 @@
    "ok": true,
    "httpStatus": 200,
    "cors": "allowed",
-   "ms": 880
+   "ms": 1200
   }
  ],
  "integrity": {
   "books": {
-   "count": 2087,
+   "count": 2090,
    "duplicates": 0,
-   "incomplete": 22
+   "incomplete": 25
   },
   "articles": {
    "count": 240
@@ -52,14 +52,14 @@
  "index": {
   "path": "js/search-index.json",
   "action": "rebuilt (source changed or corrupt)",
-  "docs": 2327,
-  "tokens": 7981,
-  "srcHash": "d0f2263c6aad26fb",
-  "bytes": 624293
+  "docs": 2330,
+  "tokens": 7991,
+  "srcHash": "884d219a708ea7b3",
+  "bytes": 625391
  },
  "hard": [],
  "warn": [
-  "22 book entries missing title/url/desc"
+  "25 book entries missing title/url/desc"
  ],
  "verdict": "DEGRADED"
 }
