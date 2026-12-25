@@ -80,16 +80,18 @@
     return h;
   }
 
+  var NAV = [[/الأمراض/, 'ref'], [/الجديد/, 'knowledge'], [/الأعراض الظاهرة/, 'ai-diagnostics'], [/الإسعافات/, 'services'], [/الوقاية والتغذية/, 'knowledge'], [/علامات الخطر/, 'chat'], [/أسئلة شائعة/, 'chat'], [/Etiology|Pathogenesis/, 'ref'], [/Clinical|Lab Diagnostics|DDx/, 'dxlab'], [/Treatment/, 'drugs'], [/الأسماء العلمية/, 'knowledge'], [/الجرعات|التداخلات|فترات السحب/, 'drugs'], [/الضبط الوبائي/, 'knowledge'], [/المراجع/, 'library']];
+  function navFor(title) { for (var i = 0; i < NAV.length; i++) if (NAV[i][0].test(title)) return NAV[i][1]; return null; }
   var order = ['breeder', 'student', 'researcher'], cur = 'breeder', tab = 0, opener = null, ov;
   function build() {
     ov = document.createElement('div'); ov.className = 'aud-ov'; ov.hidden = true;
-    ov.innerHTML = '<div class="aud-dlg" role="dialog" aria-modal="true" aria-labelledby="aud-ttl"><div class="aud-hd"><div class="aud-seg" role="tablist"></div><button type="button" class="aud-x" aria-label="إغلاق">✕</button></div><h3 id="aud-ttl"></h3><div class="aud-sub" role="tablist"></div><div class="aud-body" tabindex="0"></div></div>';
+    ov.innerHTML = '<div class="aud-dlg" role="dialog" aria-modal="true" aria-labelledby="aud-ttl"><div class="aud-hd"><div class="aud-seg" role="tablist"></div><button type="button" class="aud-x" aria-label="إغلاق">✕</button></div><h3 id="aud-ttl"></h3><p class="aud-hint">انقر أي موضوع للانتقال إلى صفحته مباشرة ›</p><div class="aud-sub" role="tablist"></div><div class="aud-body" tabindex="0"></div></div>';
     document.body.appendChild(ov);
     ov.addEventListener('click', function (e) { if (e.target === ov || e.target.closest('.aud-x')) close(); });
     $('.aud-seg', ov).innerHTML = order.map(function (k) { return '<button type="button" role="tab" data-k="' + k + '">' + D[k].icon + ' ' + D[k].name + '</button>'; }).join('');
     $('.aud-seg', ov).onclick = function (e) { var b = e.target.closest('button'); if (b) show(b.dataset.k, 0); };
     ov.addEventListener('click', function (e) { var c = e.target.closest('.aud-chip'); if (c) { dsel = +c.dataset.d; show(cur, tab); } });
-    $('.aud-sub', ov).onclick = function (e) { var b = e.target.closest('button'); if (b) show(cur, +b.dataset.i); };
+    $('.aud-sub', ov).onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var t = D[cur].tabs[+b.dataset.i][0]; var dest = navFor(t); if (dest && typeof window.switchTab === 'function') { close(); setTimeout(function () { window.switchTab(dest); window.scrollTo({ top: 0, behavior: 'smooth' }); }, 240); } else show(cur, +b.dataset.i); };
     document.addEventListener('keydown', function (e) {
       if (ov.hidden) return;
       if (e.key === 'Escape') close();
