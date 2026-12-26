@@ -1597,7 +1597,7 @@ html.perf-idle body #cv{display:none!important}
 <div id="setpanel" class="setpanel" hidden role="dialog" aria-label="إعدادات الواجهة">
 <div class="setrow"><span class="setlab">المظهر</span><div class="seg" id="thm"><button data-t="calm" title="مريح للعين">مريح</button><button data-t="dark">داكن</button><button data-t="light">فاتح</button></div></div>
 <div class="setrow"><span class="setlab">نمط العرض</span><div class="seg"><button id="aud-pro">مهني</button><button id="aud-pub">جمهور</button></div></div>
-<div class="setrow"><span class="setlab">اللغة</span><select id="lsel" class="inp sm" title="Language"><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option></select></div>
+<div class="setrow"><span class="setlab">اللغة</span><select id="lsel" class="inp sm" title="Language"><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="zh">中文</option></select></div>
 </div>
 </div><div id="gsub" class="gsub hidden"></div><div class="mq news-strip" aria-label="شريط الأخبار"><span class="news-label"><span class="news-pulse"></span> موجز VetAI</span><button type="button" id="newsPause" class="news-pause" aria-label="إيقاف حركة شريط الأخبار" title="إيقاف/تشغيل الأخبار">Ⅱ</button><div class="news-track"><div id="tkt"></div></div></div></div>
 
@@ -5307,7 +5307,7 @@ const ANIMALS=[
   }
   function fetchFeed(f){
     var enc=encodeURIComponent(f.u);
-    var urls=[
+    var urls=[f.u,
       'https://api.rss2json.com/v1/api.json?rss_url='+enc,
       'https://api.codetabs.com/v1/proxy?quest='+enc];
     function attempt(i){
