@@ -5307,7 +5307,7 @@ const ANIMALS=[
   }
   function fetchFeed(f){
     var enc=encodeURIComponent(f.u);
-    var urls=[f.u,
+    var urls=[
       'https://api.rss2json.com/v1/api.json?rss_url='+enc,
       'https://api.codetabs.com/v1/proxy?quest='+enc];
     function attempt(i){
