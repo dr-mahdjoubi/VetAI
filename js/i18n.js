@@ -95,16 +95,17 @@
 
   /* ---------- translation lookup ---------- */
   function lookup(key) { return DICT[lang][key] || MT[lang][key] || null; }
-  function tr(src) {
+  function tr(src, vis) {
     if (lang === 'ar' || !AR.test(src)) return src;
     var key = src.trim(), r = lookup(key);
     if (r) return src.replace(key, function () { return r; });
-    if (!queue[key]) { queue[key] = 1; schedule(); }
+    if (!queue[key] || (vis && queue[key] < 2)) { queue[key] = vis ? 2 : 1; schedule(); }
     return src;
   }
+  function isVis(el) { try { return !!(el && el.getClientRects && el.getClientRects().length); } catch (e) { return false; } }
 
   /* ---------- machine-translation fallback (MyMemory, cached, throttled) ---------- */
-  function schedule() { clearTimeout(qTimer); qTimer = setTimeout(drain, 350); }
+  function schedule() { clearTimeout(qTimer); qTimer = setTimeout(next, 350); }
   function pieces(t) {
     if (t.length <= 450) return [t];
     var out = [], cur = '';
@@ -169,43 +170,45 @@
     el.textContent = '🤖 ' + (lang === 'ar' ? '' : 'AI translating… ') + n;
   }
   function drain() {
-    if (Date.now() < mtDown || lang === 'ar') return;
-    var l = lang, all = Object.keys(queue), keys = [], chars = 0;
-    for (var i = 0; i < all.length && keys.length < 24; i++) {
-      if (keys.length && chars + all[i].length > 3500) break;
+    if (Date.now() < mtDown || lang === 'ar') { active = Math.max(0, active - 1); return; }
+    var l = lang, all = Object.keys(queue).sort(function (a, b) { return queue[b] - queue[a]; }), keys = [], chars = 0;
+    for (var i = 0; i < all.length && keys.length < 40; i++) {
+      if (keys.length && chars + all[i].length > 5000) break;
       keys.push(all[i]); chars += all[i].length;
     }
-    if (!keys.length) { toast(0); return; }
+    if (!keys.length) { toast(0); active = Math.max(0, active - 1); return; }
     keys.forEach(function (k) { delete queue[k]; });
     toast(Object.keys(queue).length + keys.length);
     aiBatch(keys, l).then(function (arr) {
       keys.forEach(function (k, i) { if (arr[i] && arr[i] !== k) MT[l][k] = arr[i]; });
-      saveMT(); if (l === lang) refresh(); toast(Object.keys(queue).length); next();
+      saveMT(); if (l === lang) refresh(); toast(Object.keys(queue).length); drainDone();
     }, function () {
       /* AI down -> MyMemory fallback per string */
       Promise.all(keys.map(function (k) {
         return Promise.all(pieces(k).map(function (p) { return mtOne(p, l); }))
           .then(function (a) { MT[l][k] = a.join(' '); }, function () { throw k; });
-      })).then(function () { saveMT(); if (l === lang) refresh(); toast(Object.keys(queue).length); next(); },
-        function () { mtDown = Date.now() + 60000; keys.forEach(function (k) { queue[k] = 1; }); toast(0); setTimeout(next, 61000); });
+      })).then(function () { saveMT(); if (l === lang) refresh(); toast(Object.keys(queue).length); drainDone(); },
+        function () { mtDown = Date.now() + 60000; keys.forEach(function (k) { queue[k] = 1; }); toast(0); active = Math.max(0, active - 1); setTimeout(next, 61000); });
     });
   }
-  function next() { if (Object.keys(queue).length) setTimeout(drain, 250); }
+  var active = 0;
+  function next() { while (active < 3 && Object.keys(queue).length) { active++; setTimeout(function () { drain(); }, 60); } }
+  function drainDone() { active = Math.max(0, active - 1); next(); }
 
   /* ---------- DOM processing ---------- */
   function rec(map, k) { return map.get(k) || (map.set(k, {}), map.get(k)); }
   var TXT = new WeakMap(), ATT = new WeakMap();
   function doText(n) {
     var r = TXT.get(n), v = n.nodeValue;
-    if (r && r.out === v) { if (lang === 'ar') { n.nodeValue = r.src; TXT.delete(n); } else { var o = tr(r.src); if (o !== v) { n.nodeValue = o; r.out = o; } } return; }
+    if (r && r.out === v) { if (lang === 'ar') { n.nodeValue = r.src; TXT.delete(n); } else { var o = tr(r.src, isVis(n.parentNode)); if (o !== v) { n.nodeValue = o; r.out = o; } } return; }
     if (lang === 'ar' || !AR.test(v)) { if (r) TXT.delete(n); return; }
-    r = { src: v, out: tr(v) }; TXT.set(n, r); tracked.add(n); if (r.out !== v) n.nodeValue = r.out;
+    r = { src: v, out: tr(v, isVis(n.parentNode)) }; TXT.set(n, r); tracked.add(n); if (r.out !== v) n.nodeValue = r.out;
   }
   function doAttr(el, a) {
     var m = rec(ATT, el), r = m[a], v = el.getAttribute(a); if (v == null) return;
-    if (r && r.out === v) { var o = lang === 'ar' ? r.src : tr(r.src); if (o !== v) { el.setAttribute(a, o); r.out = o; } return; }
+    if (r && r.out === v) { var o = lang === 'ar' ? r.src : tr(r.src, isVis(el)); if (o !== v) { el.setAttribute(a, o); r.out = o; } return; }
     if (lang === 'ar' || !AR.test(v)) return;
-    m[a] = { src: v, out: tr(v) }; tracked.add(el); if (m[a].out !== v) el.setAttribute(a, m[a].out);
+    m[a] = { src: v, out: tr(v, isVis(el)) }; tracked.add(el); if (m[a].out !== v) el.setAttribute(a, m[a].out);
   }
   function doEl(el) { for (var i = 0; i < ATTRS.length; i++) if (el.hasAttribute(ATTRS[i])) doAttr(el, ATTRS[i]); }
   function scan(node) {
@@ -251,7 +254,7 @@
     var t = document.documentElement.getAttribute('data-title-ar') || (document.documentElement.setAttribute('data-title-ar', document.title), document.title);
     document.title = l === 'ar' ? t : (DICT[l].__title || t);
     selfMut = true;
-    if (l === 'ar') { refresh(); tracked.clear(); } else { loadMT(); observe(); scan(document.body); refresh(); }
+    if (l === 'ar') { queue = {}; toast(0); refresh(); tracked.clear(); } else { loadMT(); observe(); scan(document.body); refresh(); }
     selfMut = false; if (obs) obs.takeRecords();
     window.dispatchEvent(new CustomEvent('i18n:change', { detail: { lang: l } }));
   }
