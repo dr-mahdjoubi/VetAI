@@ -1,11 +1,11 @@
-/* VetAI i18n engine — ar / en / fr. Instant, no reload, observer-based. */
+/* VetAI i18n engine — ar / en / fr / es / zh. AI-supervised literal translation, instant, no reload. */
 (function () {
   'use strict';
-  var LANGS = { ar: { dir: 'rtl', loc: 'ar-DZ' }, en: { dir: 'ltr', loc: 'en' }, fr: { dir: 'ltr', loc: 'fr' } };
+  var LANGS = { ar: { dir: 'rtl', loc: 'ar-DZ', name: 'Arabic' }, en: { dir: 'ltr', loc: 'en', name: 'English' }, fr: { dir: 'ltr', loc: 'fr', name: 'French' }, es: { dir: 'ltr', loc: 'es', name: 'Spanish' }, zh: { dir: 'ltr', loc: 'zh-CN', name: 'Simplified Chinese' } };
   var AR = /[\u0600-\u06FF]/, SKIP = /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|CODE|PRE)$/;
   var ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
   var root = document.documentElement;
-  var lang = 'ar', DICT = { en: {}, fr: {} }, MT = { en: {}, fr: {} };
+  var lang = 'ar', DICT = { en: {}, fr: {}, es: {}, zh: {} }, MT = { en: {}, fr: {}, es: {}, zh: {} };
   var tracked = new Set(), queue = {}, qTimer = 0, mtDown = 0, selfMut = false, saveT = 0;
   var obs, dirty = new Set(), flushT = 0;
 
@@ -90,7 +90,7 @@
 
   /* ---------- storage ---------- */
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
-  function loadMT() { ['en', 'fr'].forEach(function (l) { try { MT[l] = JSON.parse(ls('i18n_mt_' + l) || '{}'); } catch (e) { MT[l] = {}; } }); }
+  function loadMT() { ['en', 'fr', 'es', 'zh'].forEach(function (l) { try { MT[l] = JSON.parse(ls('i18n_mt_' + l) || '{}'); } catch (e) { MT[l] = {}; } }); }
   function saveMT() { clearTimeout(saveT); saveT = setTimeout(function () { ls('i18n_mt_' + lang, JSON.stringify(MT[lang])); }, 800); }
 
   /* ---------- translation lookup ---------- */
@@ -112,19 +112,83 @@
     if (cur) out.push(cur); return out;
   }
   function mtOne(txt, l) {
-    return fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(txt) + '&langpair=ar|' + l)
+    return fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(txt) + '&langpair=ar|' + (l === 'zh' ? 'zh-CN' : l) + '&de=dr.mahdjoubi@proton.me')
       .then(function (r) { return r.json(); })
       .then(function (j) { var t = j && j.responseData && j.responseData.translatedText; if (!t || /MYMEMORY WARNING|QUERY LENGTH/i.test(t)) throw 0; return t; });
   }
+  /* AI-supervised literal translation: batch -> Pollinations, strict JSON out.
+     Rules: faithful literal rendering, silently fix source typos/grammar,
+     preserve numbers, units, doses, Latin/scientific names and emoji exactly,
+     standard veterinary terminology (MeSH-aligned), no additions/omissions. */
+  function aiPrompt(keys, l) {
+    return 'You are a professional veterinary-medical translator and proofreader. Translate each numbered Arabic line below to ' + LANGS[l].name + '. Rules: literal and faithful, same information, nothing added or omitted; silently correct Arabic spelling/grammar errors before translating; preserve numbers, units, percentages, drug doses, Latin and scientific names, abbreviations and emoji exactly; standard veterinary terminology; UI labels stay short. Reply ONLY with the same numbered lines, one translation per line, nothing else.\n'
+      + keys.map(function (k, i) { return (i + 1) + '. ' + k.replace(/\s*\n\s*/g, ' '); }).join('\n');
+  }
+  function aiParse(txt, n) {
+    var out = new Array(n), found = 0;
+    String(txt || '').split('\n').forEach(function (line) {
+      var m = line.match(/^\s*(\d+)[.)\-:：]\s*(.+)$/);
+      if (m) { var i = parseInt(m[1], 10) - 1; if (i >= 0 && i < n && !out[i]) { out[i] = m[2].trim(); found++; } }
+    });
+    if (found < Math.ceil(n * 0.8)) throw 0;
+    return out;
+  }
+  function timedFetch(url, opt, ms) {
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    var to = ctl ? setTimeout(function () { ctl.abort(); }, ms) : 0;
+    opt = opt || {}; if (ctl) opt.signal = ctl.signal;
+    return fetch(url, opt).then(function (r) { clearTimeout(to); if (!r.ok) throw 0; return r.json(); },
+      function (e) { clearTimeout(to); throw e; });
+  }
+  function aiBatch(keys, l) {
+    var q = aiPrompt(keys, l);
+    /* 1) own AI worker (fast, free) */
+    return timedFetch('https://vetai-chat.vcom.workers.dev', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: q })
+    }, 40000).then(function (j) { return aiParse(j && (j.answer || j.text), keys.length); })
+    .catch(function () {
+      /* 2) Pollinations */
+      return timedFetch('https://text.pollinations.ai/openai', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'openai-fast', temperature: 0.1, messages: [{ role: 'user', content: q }] })
+      }, 45000).then(function (j) {
+        var c = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+        return aiParse(c, keys.length);
+      });
+    });
+  }
+  function toast(n) {
+    var el = document.getElementById('i18nToast');
+    if (!n) { if (el) el.remove(); return; }
+    if (!el) {
+      el = document.createElement('div'); el.id = 'i18nToast';
+      el.style.cssText = 'position:fixed;bottom:18px;inset-inline-start:18px;z-index:99999;background:var(--card,#123);color:var(--fg,#fff);border:1px solid var(--bd,#345);border-radius:12px;padding:9px 14px;font-size:13px;box-shadow:0 8px 30px rgba(0,0,0,.35)';
+      document.body.appendChild(el);
+    }
+    el.textContent = '🤖 ' + (lang === 'ar' ? '' : 'AI translating… ') + n;
+  }
   function drain() {
     if (Date.now() < mtDown || lang === 'ar') return;
-    var l = lang, keys = Object.keys(queue).slice(0, 6);
-    if (!keys.length) return;
+    var l = lang, all = Object.keys(queue), keys = [], chars = 0;
+    for (var i = 0; i < all.length && keys.length < 24; i++) {
+      if (keys.length && chars + all[i].length > 3500) break;
+      keys.push(all[i]); chars += all[i].length;
+    }
+    if (!keys.length) { toast(0); return; }
     keys.forEach(function (k) { delete queue[k]; });
-    Promise.all(keys.map(function (k) {
-      return Promise.all(pieces(k).map(function (p) { return mtOne(p, l); }))
-        .then(function (a) { MT[l][k] = a.join(' '); }, function () { throw k; });
-    })).then(function () { saveMT(); if (l === lang) refresh(); next(); }, function () { mtDown = Date.now() + 60000; keys.forEach(function (k) { queue[k] = 1; }); setTimeout(next, 61000); });
+    toast(Object.keys(queue).length + keys.length);
+    aiBatch(keys, l).then(function (arr) {
+      keys.forEach(function (k, i) { if (arr[i] && arr[i] !== k) MT[l][k] = arr[i]; });
+      saveMT(); if (l === lang) refresh(); toast(Object.keys(queue).length); next();
+    }, function () {
+      /* AI down -> MyMemory fallback per string */
+      Promise.all(keys.map(function (k) {
+        return Promise.all(pieces(k).map(function (p) { return mtOne(p, l); }))
+          .then(function (a) { MT[l][k] = a.join(' '); }, function () { throw k; });
+      })).then(function () { saveMT(); if (l === lang) refresh(); toast(Object.keys(queue).length); next(); },
+        function () { mtDown = Date.now() + 60000; keys.forEach(function (k) { queue[k] = 1; }); toast(0); setTimeout(next, 61000); });
+    });
   }
   function next() { if (Object.keys(queue).length) setTimeout(drain, 250); }
 
@@ -191,13 +255,16 @@
     selfMut = false; if (obs) obs.takeRecords();
     window.dispatchEvent(new CustomEvent('i18n:change', { detail: { lang: l } }));
   }
-  function aiSuffix() { return lang === 'ar' ? '' : '\n\n[Answer language: ' + (lang === 'en' ? 'English' : 'French') + '. Write the entire reply in this language, keep medical terms in standard Latin form.]'; }
+  function aiSuffix() { return lang === 'ar' ? '' : '\n\n[Answer language: ' + LANGS[lang].name + '. Write the entire reply in this language, keep medical terms in standard Latin form.]'; }
   function init() {
     loadMT();
     document.querySelectorAll('#lsel,#lang').forEach(function (s) { s.onchange = function (e) { setLang(e.target.value); }; });
     setLang(ls('lang') || 'ar');
   }
   DICT.en.__title = 'VetAI Global × Dr. Mahdjoubi | Unified Veterinary Platform';
+  DICT.fr.__title = 'VetAI Global × Dr Mahdjoubi | Plateforme vétérinaire unifiée';
+  DICT.es.__title = 'VetAI Global × Dr. Mahdjoubi | Plataforma veterinaria unificada';
+  DICT.zh.__title = 'VetAI Global × Mahdjoubi 博士 | 统一兽医平台';
   DICT.fr.__title = 'VetAI Global × Dr Mahdjoubi | Plateforme vétérinaire unifiée';
 
   window.I18N = {
