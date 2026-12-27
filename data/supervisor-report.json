@@ -1,42 +1,42 @@
 {
- "at": "2026-12-26T11:39:56.703Z",
+ "at": "2026-12-27T11:46:07.717Z",
  "base": "https://drvet.onrender.com",
  "probes": [
   {
    "provider": "pollinations/openai-fast",
    "ok": true,
-   "ms": 517,
+   "ms": 578,
    "note": "answer received"
   },
   {
    "provider": "pollinations/openai",
    "ok": true,
-   "ms": 458,
+   "ms": 296,
    "note": "answer received"
   },
   {
    "provider": "worker",
    "origin": "https://drvet.onrender.com",
-   "ok": true,
-   "httpStatus": 200,
+   "ok": false,
+   "httpStatus": 502,
    "cors": "allowed",
-   "ms": 845
+   "ms": 134
   },
   {
    "provider": "worker",
    "origin": "https://vetai.vcom.workers.dev",
-   "ok": true,
-   "httpStatus": 200,
+   "ok": false,
+   "httpStatus": 502,
    "cors": "allowed",
-   "ms": 2768
+   "ms": 93
   },
   {
    "provider": "worker",
    "origin": "https://dr-mahdjoubi.github.io",
-   "ok": true,
-   "httpStatus": 200,
+   "ok": false,
+   "httpStatus": 502,
    "cors": "allowed",
-   "ms": 663
+   "ms": 47
   }
  ],
  "integrity": {
@@ -58,6 +58,9 @@
  },
  "hard": [],
  "warn": [
+  "worker not serving origin https://drvet.onrender.com (CORS or down) — fallback only",
+  "worker not serving origin https://vetai.vcom.workers.dev (CORS or down) — fallback only",
+  "worker not serving origin https://dr-mahdjoubi.github.io (CORS or down) — fallback only",
   "25 book entries missing title/url/desc"
  ],
  "verdict": "DEGRADED"
