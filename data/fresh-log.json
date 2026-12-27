@@ -1,6 +1,25 @@
 {
   "runs": [
     {
+      "at": "2026-12-27T20:50:08Z",
+      "added": [],
+      "sources": {
+        "WHO IRIS": {
+          "found": 20,
+          "added": 0
+        },
+        "FAO Open Knowledge": {
+          "found": 0,
+          "added": 0,
+          "error": "HTTP 403"
+        },
+        "NCBI Bookshelf": {
+          "found": 14,
+          "added": 0
+        }
+      }
+    },
+    {
       "at": "2026-12-27T15:29:43Z",
       "added": [],
       "sources": {
@@ -592,33 +611,8 @@
           "added": 0
         }
       }
-    },
-    {
-      "at": "2026-12-17T15:14:36Z",
-      "added": [
-        {
-          "title": "From risk to resilience: shaping the future of dual-use research in One Health: four scenarios for 2040 (WHO)",
-          "url": "https://iris.who.int/items/03c95ac1-c4b9-4bb1-b65e-0f7176cbea29",
-          "source": "WHO IRIS"
-        }
-      ],
-      "sources": {
-        "WHO IRIS": {
-          "found": 17,
-          "added": 1
-        },
-        "FAO Open Knowledge": {
-          "found": 0,
-          "added": 0,
-          "error": "HTTP 403"
-        },
-        "NCBI Bookshelf": {
-          "found": 13,
-          "added": 0
-        }
-      }
     }
   ],
-  "last_run": "2026-12-27T15:29:43Z",
+  "last_run": "2026-12-27T20:50:08Z",
   "total_books": 2090
 }
