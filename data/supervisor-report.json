@@ -1,17 +1,17 @@
 {
- "at": "2026-12-28T14:12:42.806Z",
+ "at": "2026-12-29T13:29:37.307Z",
  "base": "https://drvet.onrender.com",
  "probes": [
   {
    "provider": "pollinations/openai-fast",
    "ok": true,
-   "ms": 279,
+   "ms": 439,
    "note": "answer received"
   },
   {
    "provider": "pollinations/openai",
    "ok": true,
-   "ms": 518,
+   "ms": 215,
    "note": "answer received"
   },
   {
@@ -20,7 +20,7 @@
    "ok": true,
    "httpStatus": 200,
    "cors": "allowed",
-   "ms": 1263
+   "ms": 1020
   },
   {
    "provider": "worker",
@@ -28,7 +28,7 @@
    "ok": true,
    "httpStatus": 200,
    "cors": "allowed",
-   "ms": 754
+   "ms": 713
   },
   {
    "provider": "worker",
@@ -36,7 +36,7 @@
    "ok": true,
    "httpStatus": 200,
    "cors": "allowed",
-   "ms": 729
+   "ms": 532
   }
  ],
  "integrity": {
@@ -51,11 +51,10 @@
  },
  "index": {
   "path": "js/search-index.json",
-  "action": "rebuilt (source changed or corrupt)",
+  "action": "verified-fresh",
   "docs": 2331,
   "tokens": 7993,
-  "srcHash": "ab9a9cb2237cbb5a",
-  "bytes": 625612
+  "srcHash": "ab9a9cb2237cbb5a"
  },
  "hard": [],
  "warn": [
