@@ -1,0 +1,281 @@
+{
+  "key": "sheep",
+  "ar": "الخروف",
+  "latin": "Ovis aries",
+  "en": "Sheep",
+  "note": "مجتر صغير ذو معدة رباعية الحجرات وكسوة صوفية كثيفة وظلف مشقوق، وقرون عند كثير من السلالات.",
+  "structures": [
+    {
+      "id": "cutis",
+      "ar": "الجلد",
+      "latin": "Cutis",
+      "en": "Skin",
+      "layer": "skin",
+      "desc": "جلد رقيق نسبيًا يحمل بصيلات الصوف والغدد الدهنية والعرقية، ويحمي الجسم تحت الكسوة الصوفية."
+    },
+    {
+      "id": "lana",
+      "ar": "الصوف",
+      "latin": "Lana",
+      "en": "Wool",
+      "layer": "skin",
+      "desc": "ألياف شعرية مجعدة كثيفة توفر عزلًا حراريًا ممتازًا، ويختلف طولها ونعومتها باختلاف السلالة."
+    },
+    {
+      "id": "cornu",
+      "ar": "القرن",
+      "latin": "Cornu",
+      "en": "Horn",
+      "layer": "skin",
+      "desc": "بنية متقرنة مجوفة فوق نتوء عظمي جبهي، غالبًا ما تكون حلزونية عند الكباش في السلالات ذات القرون."
+    },
+    {
+      "id": "ungula",
+      "ar": "الظلف",
+      "latin": "Ungula",
+      "en": "Hoof",
+      "layer": "skin",
+      "desc": "غطاء متقرن لنهايتي الإصبعين الحاملتين للوزن، ينمو باستمرار ويحتاج إلى تقليم عند فرط نموه."
+    },
+    {
+      "id": "mamma",
+      "ar": "الضرع",
+      "latin": "Mamma",
+      "en": "Udder",
+      "layer": "skin",
+      "desc": "غدة ثديية بنصفين وحلمتين تنتج الحليب، وتتضخم أثناء الحمل والإدرار."
+    },
+    {
+      "id": "peritoneum",
+      "ar": "الصفاق",
+      "latin": "Peritoneum",
+      "en": "Peritoneum",
+      "layer": "membranes",
+      "desc": "غشاء مصلي يبطّن جدار البطن ويغطي أعضاءه، ويفرز سائلًا يقلل الاحتكاك بينها أثناء الحركة."
+    },
+    {
+      "id": "pleura",
+      "ar": "غشاء الجنب",
+      "latin": "Pleura",
+      "en": "Pleura",
+      "layer": "membranes",
+      "desc": "غشاء مصلي يغطي الرئتين ويبطّن جدار الصدر، ويحصر بين طبقتيه حيزًا رقيقًا يسهّل انزلاق الرئة مع التنفس."
+    },
+    {
+      "id": "pericardium",
+      "ar": "التامور",
+      "latin": "Pericardium",
+      "en": "Pericardium",
+      "layer": "membranes",
+      "desc": "كيس ليفي مصلي يحيط بالقلب ويحميه ويثبّته في المنصف، ويحتوي كمية صغيرة من السائل تقلل الاحتكاك."
+    },
+    {
+      "id": "meninges",
+      "ar": "السحايا",
+      "latin": "Meninges",
+      "en": "Meninges",
+      "layer": "membranes",
+      "desc": "ثلاثة أغشية تحيط بالدماغ والنخاع الشوكي، هي الأم الجافية والأم العنكبوتية والأم الحنون، وتحمي الجهاز العصبي المركزي."
+    },
+    {
+      "id": "musculus_masseter",
+      "ar": "العضلة الماضغة",
+      "latin": "Musculus masseter",
+      "en": "Masseter muscle",
+      "layer": "muscle",
+      "desc": "عضلة قوية تحرك الفك السفلي جانبًا أثناء طحن العلف والاجترار."
+    },
+    {
+      "id": "musculus_triceps_brachii",
+      "ar": "العضلة ثلاثية الرؤوس العضدية",
+      "latin": "Musculus triceps brachii",
+      "en": "Triceps brachii muscle",
+      "layer": "muscle",
+      "desc": "تبسط مفصل المرفق وتتحمل جزءًا كبيرًا من وزن الجسم على الطرفين الأماميين."
+    },
+    {
+      "id": "musculus_biceps_femoris",
+      "ar": "العضلة ذات الرأسين الفخذية",
+      "latin": "Musculus biceps femoris",
+      "en": "Biceps femoris muscle",
+      "layer": "muscle",
+      "desc": "عضلة خلفية كبيرة للفخذ تبسط الورك وتثني الركبة وتدفع الجسم أثناء السير."
+    },
+    {
+      "id": "musculus_gluteus_medius",
+      "ar": "العضلة الألوية الوسطى",
+      "latin": "Musculus gluteus medius",
+      "en": "Gluteus medius muscle",
+      "layer": "muscle",
+      "desc": "تغطي الحرقفة وتبسط مفصل الورك، وهي من أهم عضلات الدفع في الطرف الخلفي."
+    },
+    {
+      "id": "diaphragma",
+      "ar": "الحجاب الحاجز",
+      "latin": "Diaphragma",
+      "en": "Diaphragm",
+      "layer": "muscle",
+      "desc": "يفصل الصدر عن البطن وانقباضه محرك الشهيق، ويجاور الكرش والشبكية مباشرة."
+    },
+    {
+      "id": "cranium",
+      "ar": "الجمجمة",
+      "latin": "Cranium",
+      "en": "Skull",
+      "layer": "skeleton",
+      "desc": "جمجمة بلا قواطع علوية تقابلها وسادة سنية، وتحمل نتوءي القرنين عند السلالات ذات القرون."
+    },
+    {
+      "id": "mandibula",
+      "ar": "الفك السفلي",
+      "latin": "Mandibula",
+      "en": "Mandible",
+      "layer": "skeleton",
+      "desc": "يحمل القواطع السفلية والأضراس ويتحرك جانبيًا لطحن العلف أثناء الاجترار."
+    },
+    {
+      "id": "scapula",
+      "ar": "لوح الكتف",
+      "latin": "Scapula",
+      "en": "Scapula",
+      "layer": "skeleton",
+      "desc": "عظم مسطح يربط الطرف الأمامي بالجذع بالعضلات ويتحمل وزن المقدمة."
+    },
+    {
+      "id": "os_metacarpale_iii_iv",
+      "ar": "عظم المشط",
+      "latin": "Os metacarpale III et IV",
+      "en": "Cannon bone",
+      "layer": "skeleton",
+      "desc": "عظم ملتحم من مشطي الإصبعين الثالثة والرابعة ينقل الوزن إلى الظلفين في الطرف الأمامي."
+    },
+    {
+      "id": "femur",
+      "ar": "عظم الفخذ",
+      "latin": "Femur",
+      "en": "Femur",
+      "layer": "skeleton",
+      "desc": "عظم الفخذ بين الورك والركبة، وتنشأ منه عضلات الدفع في الطرف الخلفي."
+    },
+    {
+      "id": "cerebrum",
+      "ar": "المخ",
+      "latin": "Cerebrum",
+      "en": "Cerebrum",
+      "layer": "nervous",
+      "desc": "أكبر أجزاء الدماغ، ويضم القشرة المخية المسؤولة عن الإدراك الحسي والحركة الإرادية والتعلم."
+    },
+    {
+      "id": "cerebellum",
+      "ar": "المخيخ",
+      "latin": "Cerebellum",
+      "en": "Cerebellum",
+      "layer": "nervous",
+      "desc": "يقع خلف المخ وأسفله، وينسّق التوازن ووضعية الجسم ودقة الحركات الإرادية."
+    },
+    {
+      "id": "medulla_spinalis",
+      "ar": "النخاع الشوكي",
+      "latin": "Medulla spinalis",
+      "en": "Spinal cord",
+      "layer": "nervous",
+      "desc": "حبل عصبي يمتد داخل القناة الفقرية، ينقل الإشارات بين الدماغ والجسم ويتوسط كثيرًا من المنعكسات."
+    },
+    {
+      "id": "nervus_vagus",
+      "ar": "العصب المبهم",
+      "latin": "Nervus vagus",
+      "en": "Vagus nerve",
+      "layer": "nervous",
+      "desc": "العصب القحفي العاشر، ينظم بإشاراته اللاودية حركة حجرات المعدة والاجترار ووظائف القلب والرئتين."
+    },
+    {
+      "id": "rumen",
+      "ar": "الكرش",
+      "latin": "Rumen",
+      "en": "Rumen",
+      "layer": "organs",
+      "desc": "أكبر حجرات المعدة عند الخروف، حجرة تخمير تستضيف ميكروبات تحلل الألياف النباتية وتنتج الأحماض الدهنية الطيارة مصدرًا رئيسًا للطاقة."
+    },
+    {
+      "id": "reticulum",
+      "ar": "الشبكية",
+      "latin": "Reticulum",
+      "en": "Reticulum",
+      "layer": "organs",
+      "desc": "حجرة صغيرة بطانةها على هيئة خلايا النحل، تفرز الجسيمات وتدفع الغذاء المخمر عائدًا إلى الفم للاجترار، وتحبس الأجسام الغريبة الثقيلة."
+    },
+    {
+      "id": "omasum",
+      "ar": "الورقية",
+      "latin": "Omasum",
+      "en": "Omasum",
+      "layer": "organs",
+      "desc": "حجرة ذات طيات ورقية الشكل تمتص الماء والأملاح والأحماض الدهنية الطيارة من الغذاء المهضوم جزئيًا وتضغطه."
+    },
+    {
+      "id": "abomasum",
+      "ar": "المنفحة",
+      "latin": "Abomasum",
+      "en": "Abomasum",
+      "layer": "organs",
+      "desc": "المعدة الغدية الحقيقية، تفرز حمض الهيدروكلوريك والإنزيمات الهاضمة وتبدأ هضم البروتينات الميكروبية والغذائية."
+    },
+    {
+      "id": "hepar",
+      "ar": "الكبد",
+      "latin": "Hepar",
+      "en": "Liver",
+      "layer": "organs",
+      "desc": "يعالج المغذيات الواردة من القناة الهضمية، ويحوّل الأمونيا إلى يوريا، وينتج العصارة الصفراوية."
+    },
+    {
+      "id": "pulmones",
+      "ar": "الرئتان",
+      "latin": "Pulmones",
+      "en": "Lungs",
+      "layer": "organs",
+      "desc": "يتم فيهما تبادل الغازات، ويضغط الكرش الممتلئ على الحجاب الحاجز فيؤثر في سعة التنفس."
+    },
+    {
+      "id": "cor",
+      "ar": "القلب",
+      "latin": "Cor",
+      "en": "Heart",
+      "layer": "circulatory",
+      "desc": "عضلة مجوفة بأربع حجرات في المنصف تضخ الدم إلى الدورتين الرئوية والجهازية."
+    },
+    {
+      "id": "aorta",
+      "ar": "الشريان الأبهر",
+      "latin": "Aorta",
+      "en": "Aorta",
+      "layer": "circulatory",
+      "desc": "أكبر شرايين الجسم، يخرج من البطين الأيسر ويوزع الدم المؤكسج على الأنسجة."
+    },
+    {
+      "id": "vena_cava_caudalis",
+      "ar": "الوريد الأجوف الخلفي",
+      "latin": "Vena cava caudalis",
+      "en": "Caudal vena cava",
+      "layer": "circulatory",
+      "desc": "يعيد الدم غير المؤكسج من النصف الخلفي للجسم إلى الأذين الأيمن."
+    },
+    {
+      "id": "arteria_pulmonalis",
+      "ar": "الشريان الرئوي",
+      "latin": "Arteria pulmonalis",
+      "en": "Pulmonary artery",
+      "layer": "circulatory",
+      "desc": "ينقل الدم غير المؤكسج من البطين الأيمن إلى الرئتين لتبادل الغازات."
+    },
+    {
+      "id": "vena_portae",
+      "ar": "الوريد البابي",
+      "latin": "Vena portae",
+      "en": "Portal vein",
+      "layer": "circulatory",
+      "desc": "ينقل الدم المحمل بالمغذيات من المعدة والأمعاء إلى الكبد لمعالجته."
+    }
+  ]
+}

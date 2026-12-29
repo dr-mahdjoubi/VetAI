@@ -1,0 +1,281 @@
+{
+  "key": "chicken",
+  "ar": "الدجاجة",
+  "latin": "Gallus gallus domesticus",
+  "en": "Chicken",
+  "note": "طائر ذو ريش ومنقار بلا أسنان وعظام هوائية خفيفة وأكياس هوائية وقانصة عضلية لطحن الحبوب.",
+  "structures": [
+    {
+      "id": "cutis",
+      "ar": "الجلد",
+      "latin": "Cutis",
+      "en": "Skin",
+      "layer": "skin",
+      "desc": "جلد رقيق جاف بلا غدد عرقية، يحمل الريش ويحمي الجسم، وتوجد فيه غدة زيتية عند قاعدة الذيل."
+    },
+    {
+      "id": "plumae",
+      "ar": "الريش",
+      "latin": "Plumae",
+      "en": "Feathers",
+      "layer": "skin",
+      "desc": "غطاء متقرن يوفر العزل الحراري والحماية، وريش الجناح والذيل منه أساسي في الطيران والتوازن."
+    },
+    {
+      "id": "rostrum",
+      "ar": "المنقار",
+      "latin": "Rostrum",
+      "en": "Beak",
+      "layer": "skin",
+      "desc": "بنية متقرنة بلا أسنان تلتقط الغذاء وتنقره، ويغطي عظمي الفكين العلوي والسفلي."
+    },
+    {
+      "id": "crista",
+      "ar": "العرف",
+      "latin": "Crista",
+      "en": "Comb",
+      "layer": "skin",
+      "desc": "زائدة جلدية لحمية غنية بالأوعية الدموية فوق الرأس، تسهم في فقد الحرارة وتدل على الحالة الصحية والهرمونية."
+    },
+    {
+      "id": "squamae",
+      "ar": "قشور الساقين",
+      "latin": "Squamae",
+      "en": "Leg scales",
+      "layer": "skin",
+      "desc": "قشور متقرنة تغطي الساقين والأصابع وتحميها، وتنتهي الأصابع بمخالب قصيرة للنبش."
+    },
+    {
+      "id": "pericardium",
+      "ar": "التامور",
+      "latin": "Pericardium",
+      "en": "Pericardium",
+      "layer": "membranes",
+      "desc": "كيس رقيق يحيط بالقلب ويحميه ويثبّته داخل التجويف الصدري البطني."
+    },
+    {
+      "id": "meninges",
+      "ar": "السحايا",
+      "latin": "Meninges",
+      "en": "Meninges",
+      "layer": "membranes",
+      "desc": "أغشية تحيط بالدماغ والنخاع الشوكي وتحمي الجهاز العصبي المركزي."
+    },
+    {
+      "id": "membrana_nictitans",
+      "ar": "الغشاء الرامش",
+      "latin": "Membrana nictitans",
+      "en": "Nictitating membrane",
+      "layer": "membranes",
+      "desc": "جفن ثالث شفاف يتحرك أفقيًا فوق العين فيرطب القرنية وينظفها دون حجب الرؤية تمامًا."
+    },
+    {
+      "id": "peritoneum",
+      "ar": "الصفاق",
+      "latin": "Peritoneum",
+      "en": "Peritoneum",
+      "layer": "membranes",
+      "desc": "غشاء مصلي يبطّن التجويف البطني ويغطي أعضاءه ويقلل الاحتكاك بينها."
+    },
+    {
+      "id": "musculus_pectoralis",
+      "ar": "العضلة الصدرية",
+      "latin": "Musculus pectoralis",
+      "en": "Pectoralis muscle",
+      "layer": "muscle",
+      "desc": "أكبر عضلات الجسم، ترتكز على عارضة القص وتخفض الجناح بقوة أثناء الطيران."
+    },
+    {
+      "id": "musculus_supracoracoideus",
+      "ar": "العضلة فوق الغرابية",
+      "latin": "Musculus supracoracoideus",
+      "en": "Supracoracoideus muscle",
+      "layer": "muscle",
+      "desc": "تقع تحت العضلة الصدرية وترفع الجناح عبر وتر يمر فوق مفصل الكتف."
+    },
+    {
+      "id": "musculus_biceps_brachii",
+      "ar": "العضلة ذات الرأسين العضدية",
+      "latin": "Musculus biceps brachii",
+      "en": "Biceps brachii muscle",
+      "layer": "muscle",
+      "desc": "تثني مفصل المرفق وتسهم في طي الجناح على الجسم."
+    },
+    {
+      "id": "musculus_gastrocnemius",
+      "ar": "عضلة الساق الخلفية",
+      "latin": "Musculus gastrocnemius",
+      "en": "Gastrocnemius muscle",
+      "layer": "muscle",
+      "desc": "عضلة قوية خلف عظم الساق تبسط مفصل العرقوب وتدفع الجسم أثناء المشي والنبش."
+    },
+    {
+      "id": "musculus_adductor_mandibulae",
+      "ar": "عضلة إغلاق الفك",
+      "latin": "Musculus adductor mandibulae externus",
+      "en": "Jaw adductor muscle",
+      "layer": "muscle",
+      "desc": "تغلق المنقار بقوة مناسبة لالتقاط الحبوب وكسرها قبل بلعها."
+    },
+    {
+      "id": "cranium",
+      "ar": "الجمجمة",
+      "latin": "Cranium",
+      "en": "Skull",
+      "layer": "skeleton",
+      "desc": "جمجمة خفيفة ذات محجرين واسعين للعينين، ويتحرك فكها العلوي حركة محدودة مع المنقار."
+    },
+    {
+      "id": "carina_sterni",
+      "ar": "عارضة القص",
+      "latin": "Carina sterni",
+      "en": "Keel of sternum",
+      "layer": "skeleton",
+      "desc": "نتوء عظمي بارز على عظمة القص ترتكز عليه عضلات الطيران الصدرية الكبيرة."
+    },
+    {
+      "id": "humerus",
+      "ar": "عظم العضد",
+      "latin": "Humerus",
+      "en": "Humerus",
+      "layer": "skeleton",
+      "desc": "عظم الجناح العلوي، وهو هوائي متصل بالأكياس الهوائية بما يخفف وزن الهيكل."
+    },
+    {
+      "id": "ulna",
+      "ar": "عظم الزند",
+      "latin": "Ulna",
+      "en": "Ulna",
+      "layer": "skeleton",
+      "desc": "عظم الساعد الذي ترتكز عليه ريشات الطيران الثانوية في الجناح."
+    },
+    {
+      "id": "femur",
+      "ar": "عظم الفخذ",
+      "latin": "Femur",
+      "en": "Femur",
+      "layer": "skeleton",
+      "desc": "عظم الفخذ داخل محيط الجسم، وتنشأ منه عضلات حركة الطرف الخلفي."
+    },
+    {
+      "id": "tibiotarsus",
+      "ar": "عظم الساق والكاحل",
+      "latin": "Tibiotarsus",
+      "en": "Tibiotarsus",
+      "layer": "skeleton",
+      "desc": "عظم طويل ناتج عن التحام عظم الساق ببعض عظام الكاحل، وهو العظم الرئيس الظاهر في ساق الطائر."
+    },
+    {
+      "id": "cerebrum",
+      "ar": "المخ",
+      "latin": "Cerebrum",
+      "en": "Cerebrum",
+      "layer": "nervous",
+      "desc": "يضم مراكز الإبصار والسلوك والتعلم، وفصاه البصريان متطوران بما يناسب اعتماد الطائر على البصر."
+    },
+    {
+      "id": "cerebellum",
+      "ar": "المخيخ",
+      "latin": "Cerebellum",
+      "en": "Cerebellum",
+      "layer": "nervous",
+      "desc": "ينسّق التوازن ودقة الحركة، وهو متطور بما يناسب الطيران والمشي على قدمين."
+    },
+    {
+      "id": "medulla_spinalis",
+      "ar": "النخاع الشوكي",
+      "latin": "Medulla spinalis",
+      "en": "Spinal cord",
+      "layer": "nervous",
+      "desc": "ينقل الإشارات بين الدماغ والجسم ويتوسط منعكسات الأطراف والذيل."
+    },
+    {
+      "id": "nervus_opticus",
+      "ar": "العصب البصري",
+      "latin": "Nervus opticus",
+      "en": "Optic nerve",
+      "layer": "nervous",
+      "desc": "ينقل الإشارات البصرية من الشبكية إلى الدماغ، وهو سميك بما يعكس حدة بصر الدجاجة."
+    },
+    {
+      "id": "ingluvies",
+      "ar": "الحوصلة",
+      "latin": "Ingluvies",
+      "en": "Crop",
+      "layer": "organs",
+      "desc": "اتساع كيسي في أسفل المريء يخزن الغذاء مؤقتًا ويرطّبه قبل مروره إلى المعدة الغدية."
+    },
+    {
+      "id": "proventriculus",
+      "ar": "المعدة الغدية",
+      "latin": "Proventriculus",
+      "en": "Proventriculus",
+      "layer": "organs",
+      "desc": "المعدة الغدية الحقيقية، تفرز حمض الهيدروكلوريك والبيبسينوجين على الغذاء قبل طحنه في القانصة."
+    },
+    {
+      "id": "ventriculus",
+      "ar": "القانصة",
+      "latin": "Ventriculus",
+      "en": "Gizzard",
+      "layer": "organs",
+      "desc": "معدة عضلية سميكة الجدار تطحن الحبوب ميكانيكيًا بمساعدة الحصى الصغيرة التي يبتلعها الطائر."
+    },
+    {
+      "id": "sacci_pneumatici",
+      "ar": "الأكياس الهوائية",
+      "latin": "Sacci pneumatici",
+      "en": "Air sacs",
+      "layer": "organs",
+      "desc": "أكياس غشائية متصلة بالرئتين والعظام الهوائية، تعمل منفاخًا يمرر الهواء باتجاه واحد عبر الرئة ويخفف وزن الجسم."
+    },
+    {
+      "id": "cloaca",
+      "ar": "المذرق",
+      "latin": "Cloaca",
+      "en": "Cloaca",
+      "layer": "organs",
+      "desc": "حجرة مشتركة تصب فيها القناة الهضمية والجهازان البولي والتناسلي، وتخرج منها الفضلات والبيض."
+    },
+    {
+      "id": "hepar",
+      "ar": "الكبد",
+      "latin": "Hepar",
+      "en": "Liver",
+      "layer": "organs",
+      "desc": "يعالج المغذيات وينتج العصارة الصفراوية ويخزن الطاقة، ويقع بفصين على جانبي الخط الأوسط."
+    },
+    {
+      "id": "cor",
+      "ar": "القلب",
+      "latin": "Cor",
+      "en": "Heart",
+      "layer": "circulatory",
+      "desc": "عضلة مجوفة بأربع حجرات تضخ الدم، ونبضها سريع بما يناسب معدل الأيض المرتفع عند الطيور."
+    },
+    {
+      "id": "aorta",
+      "ar": "الشريان الأبهر",
+      "latin": "Aorta",
+      "en": "Aorta",
+      "layer": "circulatory",
+      "desc": "أكبر شرايين الجسم، وقوسه عند الطيور أيمن الاتجاه بخلاف الثدييات ذات القوس الأيسر."
+    },
+    {
+      "id": "vena_cava_caudalis",
+      "ar": "الوريد الأجوف الخلفي",
+      "latin": "Vena cava caudalis",
+      "en": "Caudal vena cava",
+      "layer": "circulatory",
+      "desc": "يعيد الدم غير المؤكسج من النصف الخلفي للجسم إلى الأذين الأيمن."
+    },
+    {
+      "id": "arteria_pulmonalis",
+      "ar": "الشريان الرئوي",
+      "latin": "Arteria pulmonalis",
+      "en": "Pulmonary artery",
+      "layer": "circulatory",
+      "desc": "ينقل الدم غير المؤكسج من البطين الأيمن إلى الرئتين لتبادل الغازات."
+    }
+  ]
+}

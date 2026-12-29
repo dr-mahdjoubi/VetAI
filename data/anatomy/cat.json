@@ -1,0 +1,281 @@
+{
+  "key": "cat",
+  "ar": "القط",
+  "latin": "Felis catus",
+  "en": "Cat",
+  "note": "آكل لحوم صارم ذو مخالب قابلة للانكماش وشوارب حسية وعينين مهيأتين للرؤية في الضوء الخافت.",
+  "structures": [
+    {
+      "id": "cutis",
+      "ar": "الجلد",
+      "latin": "Cutis",
+      "en": "Skin",
+      "layer": "skin",
+      "desc": "غطاء الجسم الخارجي من بشرة وأدمة، وهو رخو نسبيًا عند القط بما يسمح بحرية حركة كبيرة."
+    },
+    {
+      "id": "pili",
+      "ar": "الشعر",
+      "latin": "Pili",
+      "en": "Hair",
+      "layer": "skin",
+      "desc": "كسوة شعرية توفر العزل والحماية، ويلعقها القط بلسانه الخشن للتنظيف وتنظيم الحرارة."
+    },
+    {
+      "id": "vibrissae",
+      "ar": "الشوارب الحسية",
+      "latin": "Vibrissae",
+      "en": "Whiskers",
+      "layer": "skin",
+      "desc": "شعرات حسية طويلة حول الخطم وفوق العينين، تنقل معلومات لمسية دقيقة عن المحيط القريب."
+    },
+    {
+      "id": "tori_digitales",
+      "ar": "وسائد الأصابع",
+      "latin": "Tori digitales",
+      "en": "Digital pads",
+      "layer": "skin",
+      "desc": "وسائد جلدية طرية أسفل الأصابع وراحة القدم تخفف الصوت والصدمة أثناء المشي والقفز."
+    },
+    {
+      "id": "ungues",
+      "ar": "المخالب القابلة للانكماش",
+      "latin": "Ungues",
+      "en": "Retractile claws",
+      "layer": "skin",
+      "desc": "مخالب حادة تنكمش داخل أغماد جلدية عند الراحة فتبقى حادة، وتبرز عند الصيد والتسلق والدفاع."
+    },
+    {
+      "id": "peritoneum",
+      "ar": "الصفاق",
+      "latin": "Peritoneum",
+      "en": "Peritoneum",
+      "layer": "membranes",
+      "desc": "غشاء مصلي يبطّن جدار البطن ويغطي أعضاءه، ويفرز سائلًا يقلل الاحتكاك بينها أثناء الحركة."
+    },
+    {
+      "id": "pleura",
+      "ar": "غشاء الجنب",
+      "latin": "Pleura",
+      "en": "Pleura",
+      "layer": "membranes",
+      "desc": "غشاء مصلي يغطي الرئتين ويبطّن جدار الصدر، ويحصر بين طبقتيه حيزًا رقيقًا يسهّل انزلاق الرئة مع التنفس."
+    },
+    {
+      "id": "pericardium",
+      "ar": "التامور",
+      "latin": "Pericardium",
+      "en": "Pericardium",
+      "layer": "membranes",
+      "desc": "كيس ليفي مصلي يحيط بالقلب ويحميه ويثبّته في المنصف، ويحتوي كمية صغيرة من السائل تقلل الاحتكاك."
+    },
+    {
+      "id": "meninges",
+      "ar": "السحايا",
+      "latin": "Meninges",
+      "en": "Meninges",
+      "layer": "membranes",
+      "desc": "ثلاثة أغشية تحيط بالدماغ والنخاع الشوكي، هي الأم الجافية والأم العنكبوتية والأم الحنون، وتحمي الجهاز العصبي المركزي."
+    },
+    {
+      "id": "musculus_masseter",
+      "ar": "العضلة الماضغة",
+      "latin": "Musculus masseter",
+      "en": "Masseter muscle",
+      "layer": "muscle",
+      "desc": "عضلة على جانب الفك السفلي تغلق الفم بقوة مناسبة لتمزيق اللحم وقطع الأوتار."
+    },
+    {
+      "id": "musculus_triceps_brachii",
+      "ar": "العضلة ثلاثية الرؤوس العضدية",
+      "latin": "Musculus triceps brachii",
+      "en": "Triceps brachii muscle",
+      "layer": "muscle",
+      "desc": "تبسط مفصل المرفق وتثبّت الطرف الأمامي أثناء الوقوف والهبوط من القفز."
+    },
+    {
+      "id": "musculus_biceps_femoris",
+      "ar": "العضلة ذات الرأسين الفخذية",
+      "latin": "Musculus biceps femoris",
+      "en": "Biceps femoris muscle",
+      "layer": "muscle",
+      "desc": "عضلة خلفية للفخذ تبسط الورك وتثني الركبة وتولّد قوة الدفع في القفز."
+    },
+    {
+      "id": "musculus_gluteus_medius",
+      "ar": "العضلة الألوية الوسطى",
+      "latin": "Musculus gluteus medius",
+      "en": "Gluteus medius muscle",
+      "layer": "muscle",
+      "desc": "تبسط مفصل الورك وتسهم في دفع الجسم إلى الأعلى والأمام أثناء الوثب."
+    },
+    {
+      "id": "diaphragma",
+      "ar": "الحجاب الحاجز",
+      "latin": "Diaphragma",
+      "en": "Diaphragm",
+      "layer": "muscle",
+      "desc": "عضلة تفصل الصدر عن البطن وانقباضها المحرك الرئيس للشهيق."
+    },
+    {
+      "id": "cranium",
+      "ar": "الجمجمة",
+      "latin": "Cranium",
+      "en": "Skull",
+      "layer": "skeleton",
+      "desc": "جمجمة قصيرة الخطم نسبيًا تحمي الدماغ وتحمل محجرين واسعين للعينين الكبيرتين."
+    },
+    {
+      "id": "mandibula",
+      "ar": "الفك السفلي",
+      "latin": "Mandibula",
+      "en": "Mandible",
+      "layer": "skeleton",
+      "desc": "يحمل الأسنان السفلية ومنها الأنياب الطويلة، وحركته أساسًا في الفتح والإغلاق."
+    },
+    {
+      "id": "clavicula",
+      "ar": "عظمة الترقوة",
+      "latin": "Clavicula",
+      "en": "Clavicle",
+      "layer": "skeleton",
+      "desc": "عظمة صغيرة حرة غير متمفصلة مع بقية الهيكل، بما يمنح الطرفين الأماميين مرونة كبيرة في الحركة."
+    },
+    {
+      "id": "scapula",
+      "ar": "لوح الكتف",
+      "latin": "Scapula",
+      "en": "Scapula",
+      "layer": "skeleton",
+      "desc": "عظم مسطح يرتبط بالجذع بالعضلات فقط، فيسمح بخطوة واسعة ومرونة في التسلق."
+    },
+    {
+      "id": "humerus",
+      "ar": "عظم العضد",
+      "latin": "Humerus",
+      "en": "Humerus",
+      "layer": "skeleton",
+      "desc": "عظم الذراع بين الكتف والمرفق، وتنشأ منه عضلات بسط الساعد وثنيه."
+    },
+    {
+      "id": "femur",
+      "ar": "عظم الفخذ",
+      "latin": "Femur",
+      "en": "Femur",
+      "layer": "skeleton",
+      "desc": "عظم الفخذ بين الورك والركبة، وينقل قوة عضلات الطرف الخلفي أثناء القفز."
+    },
+    {
+      "id": "cerebrum",
+      "ar": "المخ",
+      "latin": "Cerebrum",
+      "en": "Cerebrum",
+      "layer": "nervous",
+      "desc": "أكبر أجزاء الدماغ، ويضم القشرة المخية المسؤولة عن الإدراك الحسي والحركة الإرادية والتعلم."
+    },
+    {
+      "id": "cerebellum",
+      "ar": "المخيخ",
+      "latin": "Cerebellum",
+      "en": "Cerebellum",
+      "layer": "nervous",
+      "desc": "يقع خلف المخ وأسفله، وينسّق التوازن ووضعية الجسم ودقة الحركات الإرادية."
+    },
+    {
+      "id": "medulla_spinalis",
+      "ar": "النخاع الشوكي",
+      "latin": "Medulla spinalis",
+      "en": "Spinal cord",
+      "layer": "nervous",
+      "desc": "حبل عصبي يمتد داخل القناة الفقرية، ينقل الإشارات بين الدماغ والجسم ويتوسط كثيرًا من المنعكسات."
+    },
+    {
+      "id": "nervus_vagus",
+      "ar": "العصب المبهم",
+      "latin": "Nervus vagus",
+      "en": "Vagus nerve",
+      "layer": "nervous",
+      "desc": "العصب القحفي العاشر، ينظم بالإشارات اللاودية عمل القلب والرئتين والقناة الهضمية."
+    },
+    {
+      "id": "cor",
+      "ar": "القلب",
+      "latin": "Cor",
+      "en": "Heart",
+      "layer": "organs",
+      "desc": "عضلة مجوفة بأربع حجرات تضخ الدم إلى الدورتين الرئوية والجهازية."
+    },
+    {
+      "id": "pulmones",
+      "ar": "الرئتان",
+      "latin": "Pulmones",
+      "en": "Lungs",
+      "layer": "organs",
+      "desc": "يتم فيهما تبادل الغازات بين الهواء المستنشق والدم عبر الحويصلات الهوائية."
+    },
+    {
+      "id": "hepar",
+      "ar": "الكبد",
+      "latin": "Hepar",
+      "en": "Liver",
+      "layer": "organs",
+      "desc": "يعالج المغذيات وينتج العصارة الصفراوية ويخزن الطاقة، وقدرته محدودة على استقلاب بعض المركبات مقارنة بالكلاب."
+    },
+    {
+      "id": "ren",
+      "ar": "الكلية",
+      "latin": "Ren",
+      "en": "Kidney",
+      "layer": "organs",
+      "desc": "ترشّح الدم وتنتج البول شديد التركيز، بما يقلل فقد الماء في جسم القط."
+    },
+    {
+      "id": "gaster",
+      "ar": "المعدة",
+      "latin": "Gaster",
+      "en": "Stomach",
+      "layer": "organs",
+      "desc": "معدة بسيطة وحيدة الحجرة تهضم وجبات لحمية صغيرة متكررة بالعصارة المعدية الحمضية."
+    },
+    {
+      "id": "intestinum_tenue",
+      "ar": "الأمعاء الدقيقة",
+      "latin": "Intestinum tenue",
+      "en": "Small intestine",
+      "layer": "organs",
+      "desc": "قصيرة نسبيًا بما يناسب غذاء اللحوم، ويتم فيها معظم هضم المغذيات وامتصاصها."
+    },
+    {
+      "id": "aorta",
+      "ar": "الشريان الأبهر",
+      "latin": "Aorta",
+      "en": "Aorta",
+      "layer": "circulatory",
+      "desc": "أكبر شرايين الجسم، يخرج من البطين الأيسر ويوزع الدم المؤكسج على الأنسجة."
+    },
+    {
+      "id": "vena_cava_caudalis",
+      "ar": "الوريد الأجوف الخلفي",
+      "latin": "Vena cava caudalis",
+      "en": "Caudal vena cava",
+      "layer": "circulatory",
+      "desc": "يعيد الدم غير المؤكسج من النصف الخلفي للجسم إلى الأذين الأيمن."
+    },
+    {
+      "id": "arteria_pulmonalis",
+      "ar": "الشريان الرئوي",
+      "latin": "Arteria pulmonalis",
+      "en": "Pulmonary artery",
+      "layer": "circulatory",
+      "desc": "ينقل الدم غير المؤكسج من البطين الأيمن إلى الرئتين."
+    },
+    {
+      "id": "vena_portae",
+      "ar": "الوريد البابي",
+      "latin": "Vena portae",
+      "en": "Portal vein",
+      "layer": "circulatory",
+      "desc": "ينقل دم الأمعاء والطحال إلى الكبد لمعالجة المغذيات قبل الدورة العامة."
+    }
+  ]
+}
