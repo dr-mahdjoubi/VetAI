@@ -5273,7 +5273,7 @@ const ANIMALS=[
   var t=document.getElementById('tkt'); if(!t) return;
   var FEEDS=[
     {s:'WOAH', e:'🌍', u:'https://www.woah.org/en/feed/'},
-    {s:'ScienceDaily', e:'🔬', u:'https://www.sciencedaily.com/rss/plants_animals.xml'},
+    {s:'ScienceDaily', e:'🔬', u:'https://www.sciencedaily.com/rss/plants_animals/veterinary_medicine.xml'},
     {s:'Phys.org Vet', e:'🐾', u:'https://phys.org/rss-feed/biology-news/veterinary-medicine/'}
   ];
   var HOT=/outbreak|recall|emergency|warning|quarantine|avian influenza|rabies|foot-and-mouth|swine fever|anthrax|epidemic|pandemic|die-off|virus|disease/i;
@@ -5307,8 +5307,7 @@ const ANIMALS=[
   }
   function fetchFeed(f){
     var enc=encodeURIComponent(f.u);
-    var urls=[f.u,
-      'https://api.rss2json.com/v1/api.json?rss_url='+enc,
+    var urls=['https://api.rss2json.com/v1/api.json?rss_url='+enc,
       'https://api.codetabs.com/v1/proxy?quest='+enc];
     function attempt(i){
       if(i>=urls.length) return Promise.resolve([]);
@@ -5506,7 +5505,7 @@ const ANIMALS=[
 
   /* ---------------- 9) بث الأبحاث الحي (RSS عبر سلسلة وسطاء) ----------------- */
   var FEEDS = [
-    { name: "ScienceDaily — Animals", url: "https://www.sciencedaily.com/rss/plants_animals.xml", ico: "🔬" },
+    { name: "ScienceDaily — Animals", url: "https://www.sciencedaily.com/rss/plants_animals/veterinary_medicine.xml", ico: "🔬" },
     { name: "Phys.org — Veterinary Medicine", url: "https://phys.org/rss-feed/biology-news/veterinary-medicine/", ico: "🐾" }
   ];
   var PROX = [
