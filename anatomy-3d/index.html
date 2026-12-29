@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>التشريح البيطري ثلاثي الأبعاد — VetAI Global</title>
+<meta name="description" content="فرع تفاعلي لتشريح الكلب والقط والبقرة والدجاجة والخروف بسبع طبقات تشريحية، تدفق دم متحرك، وتكبير دلالي حتى مستوى الخلية.">
+<link rel="canonical" href="https://drvet.onrender.com/anatomy-3d/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'">
+<style>
+:root{--bg:#07141d;--card:#0d2231;--card2:#102b3f;--bd:#1d435c;--fg:#eaf6fb;--mut:#9fc3d4;--a1:#2dd4bf;--a2:#fbbf24}
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+a{color:var(--a1)}header{padding:14px 18px 8px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(19px,3.4vw,28px);margin:0}.sub{color:var(--mut);font-size:13px;margin-top:4px;max-width:760px;line-height:1.7}
+.badge{display:inline-block;border:1px solid var(--bd);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--a2);background:var(--card)}
+#species{display:flex;gap:8px;flex-wrap:wrap;padding:6px 18px}
+.sp{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:14px;padding:9px 14px;cursor:pointer;font-size:15px}
+.sp small{display:block;color:var(--mut);font-size:11px;font-style:italic;direction:ltr}
+.sp.on{border-color:var(--a1);background:var(--card2);box-shadow:0 0 0 1px var(--a1) inset}
+#wrap{display:grid;grid-template-columns:300px 1fr;gap:12px;padding:8px 18px 18px}
+@media(max-width:860px){#wrap{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px}
+.panel h2{font-size:16px;margin:2px 0 10px}
+#stage{position:relative;background:radial-gradient(120% 120% at 50% 20%,#123a52,#07141d 70%);border:1px solid var(--bd);border-radius:18px;overflow:hidden;min-height:520px}
+#cv{display:block;width:100%;height:100%;min-height:520px;touch-action:none;cursor:grab}
+#hud{position:absolute;top:10px;inset-inline-start:10px;background:rgba(7,20,29,.78);border:1px solid var(--bd);border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.7;max-width:78%}
+#hud b{color:var(--a1)}
+.zoomBtns{position:absolute;bottom:14px;inset-inline-end:14px;display:flex;flex-direction:column;gap:8px}
+.zoomBtns button{width:46px;height:46px;border-radius:14px;border:1px solid var(--bd);background:rgba(13,34,49,.92);color:var(--fg);font-size:24px;cursor:pointer}
+#lod{position:absolute;bottom:14px;inset-inline-start:14px;display:flex;gap:6px;flex-wrap:wrap}
+#lod button{border:1px solid var(--bd);background:rgba(13,34,49,.92);color:var(--mut);border-radius:999px;padding:6px 11px;cursor:pointer;font-size:12px}
+#lod button.on{color:#06231f;background:var(--a1);border-color:var(--a1);font-weight:700}
+.layer{border:1px solid var(--bd);border-radius:14px;padding:9px 11px;margin-bottom:8px;background:var(--card2)}
+.layer .row{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.layer .nm{font-weight:700;font-size:14px}.layer .nm small{display:block;color:var(--mut);font-weight:400;font-size:11px;direction:ltr;text-align:right}
+.layer button{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:9px;padding:4px 9px;cursor:pointer;font-size:12px}
+.layer button.off{opacity:.45}
+.layer input[type=range]{width:100%;accent-color:var(--a1);margin-top:7px}
+.tgl{display:flex;align-items:center;gap:8px;margin:9px 0;font-size:14px;cursor:pointer}
+.tgl input{width:18px;height:18px;accent-color:var(--a1)}
+#legend{font-size:12px;color:var(--mut);line-height:2}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:6px;vertical-align:-1px}
+#info h3{margin:4px 0;font-size:18px}#info .lat{color:var(--a2);font-style:italic;direction:ltr;text-align:right;font-size:13px}
+#info p{color:var(--mut);line-height:1.9;font-size:14px}
+#structs{display:flex;flex-wrap:wrap;gap:6px;max-height:190px;overflow:auto}
+#structs button{border:1px solid var(--bd);background:var(--card2);color:var(--fg);border-radius:999px;padding:5px 10px;cursor:pointer;font-size:12px}
+#structs button:hover{border-color:var(--a1)}
+footer{padding:0 18px 26px;color:var(--mut);font-size:12.5px;line-height:1.9}
+#fps{position:absolute;top:10px;inset-inline-end:10px;background:rgba(7,20,29,.7);border-radius:9px;padding:4px 9px;font-size:11px;color:var(--mut);direction:ltr}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🧬 التشريح البيطري ثلاثي الأبعاد <span class="badge">3D Veterinary Anatomy</span></h1>
+    <div class="sub">نماذج تعليمية تخطيطية تفاعلية مبنية إجرائيًا بمواضع وأسماء تشريحية معتمدة — ليست مسحًا تشريحيًا حقيقيًا. اسحب للتدوير، نقرة واحدة للتكبير نحو النقطة، نقرتان للتصغير، أو استخدم أزرار +/−.</div>
+  </div>
+  <a href="../">← العودة إلى منصة VetAI</a>
+</header>
+<nav id="species" aria-label="الأنواع الحيوانية"></nav>
+<div id="wrap">
+  <aside>
+    <section class="panel">
+      <h2>الطبقات التشريحية <small style="color:var(--mut)">Interactive Layers</small></h2>
+      <div id="layers"></div>
+      <label class="tgl"><input type="checkbox" id="tglBlood" checked> تدفق الدم المتحرك <span style="color:#f87171">● مؤكسج</span> <span style="color:#60a5fa">● غير مؤكسج</span></label>
+      <label class="tgl"><input type="checkbox" id="tglIons"> العناصر والأيونات الحيوية</label>
+      <div id="legend" hidden>
+        <span class="dot" style="background:#f87171"></span>O₂ أكسجين
+        <span class="dot" style="background:#a78bfa"></span>CO₂
+        <span class="dot" style="background:#fbbf24"></span>Ca²⁺
+        <span class="dot" style="background:#34d399"></span>Na⁺
+        <span class="dot" style="background:#38bdf8"></span>K⁺
+        <span class="dot" style="background:#fb923c"></span>جلوكوز
+        <span class="dot" style="background:#facc15"></span>إشارة عصبية
+      </div>
+      <label class="tgl"><input type="checkbox" id="tglSpin"> تدوير تلقائي</label>
+    </section>
+    <section class="panel" id="info" style="margin-top:12px">
+      <h2>البنية المحددة</h2>
+      <div id="infoBody"><p>انقر أي عضو في النموذج أو اختر من القائمة لعرض اسمه العربي واللاتيني والإنجليزي ووصفه العلمي.</p></div>
+      <div id="structs"></div>
+    </section>
+  </aside>
+  <main id="stage">
+    <canvas id="cv"></canvas>
+    <div id="hud"></div><div id="fps"></div>
+    <div id="lod"></div>
+    <div class="zoomBtns"><button id="zIn" aria-label="تكبير">+</button><button id="zOut" aria-label="تصغير">−</button></div>
+  </main>
+</div>
+<footer>المصطلحات وفق التسمية التشريحية البيطرية المعتمدة (Nomina Anatomica Veterinaria). النماذج تخطيطية تعليمية: المواضع والأسماء والعلاقات دقيقة نسبيًا، والأشكال مبسّطة. إشراف: د. محجوبي عبدالناصر — VetAI Global.</footer>
+<script src="../js/vendor/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+var SPECIES=[
+ {key:'dog',ar:'الكلب',icon:'🐶',latin:'Canis lupus familiaris'},
+ {key:'cat',ar:'القط',icon:'🐱',latin:'Felis catus'},
+ {key:'cow',ar:'البقرة',icon:'🐄',latin:'Bos taurus'},
+ {key:'chicken',ar:'الدجاجة',icon:'🐔',latin:'Gallus gallus domesticus'},
+ {key:'sheep',ar:'الخروف',icon:'🐑',latin:'Ovis aries'}
+];
+var LAYERS=[
+ {key:'skin',ar:'الجلد والغطاء الخارجي',en:'Skin & Integument'},
+ {key:'membranes',ar:'الأغشية والمصليات',en:'Serous Membranes'},
+ {key:'muscle',ar:'الجهاز العضلي',en:'Muscular System'},
+ {key:'skeleton',ar:'الجهاز الهيكلي',en:'Skeletal System'},
+ {key:'nervous',ar:'الجهاز العصبي',en:'Nervous System'},
+ {key:'organs',ar:'الأحشاء والأعضاء الداخلية',en:'Viscera / Internal Organs'},
+ {key:'circulatory',ar:'الجهاز الدوري واللمفاوي',en:'Circulatory & Lymphatic'}
+];
+var LOD=[{n:1,ar:'١ الجسم الكامل'},{n:2,ar:'٢ العضو'},{n:3,ar:'٣ النسيج'},{n:4,ar:'٤ الخلية'}];
+var stage=document.getElementById('stage'),canvas=document.getElementById('cv');
+var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;
+var scene=new THREE.Scene();scene.fog=new THREE.Fog(0x07141d,34,80);
+var camera=new THREE.PerspectiveCamera(45,1,0.1,200);
+var cam={theta:0.7,phi:1.12,dist:15,target:new THREE.Vector3(0,1.6,0),
+         tTheta:0.7,tPhi:1.12,tDist:15,tTarget:new THREE.Vector3(0,1.6,0)};
+scene.add(new THREE.HemisphereLight(0xcfefff,0x1a2b1f,0.95));
+var sun=new THREE.DirectionalLight(0xffffff,1.15);sun.position.set(7,12,6);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+var rim=new THREE.DirectionalLight(0x7dd3fc,0.45);rim.position.set(-8,5,-7);scene.add(rim);
+var ground=new THREE.Mesh(new THREE.CircleGeometry(9,48),
+  new THREE.MeshStandardMaterial({color:0x0e2a3a,roughness:1}));
+ground.rotation.x=-Math.PI/2;ground.position.y=-0.02;ground.receiveShadow=true;scene.add(ground);
+var grid=new THREE.PolarGridHelper(8.6,12,6,48,0x1d435c,0x14324a);grid.position.y=0.01;scene.add(grid);
+
+function mat(color,rough,extra){var m=new THREE.MeshStandardMaterial({color:color,roughness:rough==null?0.75:rough,metalness:0.03});
+  if(extra)for(var k in extra)m[k]=extra[k];return m;}
+function mesh(geo,material,x,y,z,parent,id){
+  var m=new THREE.Mesh(geo,material);m.position.set(x||0,y||0,z||0);
+  m.castShadow=true;m.receiveShadow=true;if(id)m.userData.id=id;
+  (parent||scene).add(m);return m;}
+function ell(rx,ry,rz,material,x,y,z,parent,id){
+  var m=mesh(new THREE.SphereGeometry(1,36,26),material,x,y,z,parent,id);
+  m.scale.set(rx,ry,rz);return m;}
+function tube(points,radius,material,parent,id){
+  var curve=new THREE.CatmullRomCurve3(points.map(function(p){return new THREE.Vector3(p[0],p[1],p[2]);}));
+  var m=mesh(new THREE.TubeGeometry(curve,42,radius,10,false),material,0,0,0,parent,id);
+  m.userData.curve=curve;return m;}
+function bone(x1,y1,z1,x2,y2,z2,r,parent,id){
+  var a=new THREE.Vector3(x1,y1,z1),b=new THREE.Vector3(x2,y2,z2);
+  var len=a.distanceTo(b),m=mesh(new THREE.CylinderGeometry(r,r*0.85,len,12),
+    mat(0xf3ead8,0.6),0,0,0,parent,id);
+  m.position.copy(a).add(b).multiplyScalar(0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());
+  ell(r*1.7,r*1.7,r*1.7,m.material,x1,y1,z1,parent,id);
+  ell(r*1.6,r*1.6,r*1.6,m.material,x2,y2,z2,parent,id);return m;}
+/* ---------- procedural animal builder (schematic, anatomically placed) ---------- */
+var CFG={
+ dog:{body:[2.5,1.25,1.05],bodyY:2.15,head:[3.15,3.05,0],headR:0.72,snout:0.85,ear:'flop',tail:'curve',legs:1.55,fur:0xb07a45,belly:0xd9b98c,neck:[2.35,2.7,0]},
+ cat:{body:[2.05,1.0,0.85],bodyY:1.95,head:[2.6,2.75,0],headR:0.6,snout:0.42,ear:'point',tail:'long',legs:1.35,fur:0x8a8f98,belly:0xc9ccd1,neck:[1.95,2.45,0]},
+ cow:{body:[3.1,1.65,1.35],bodyY:2.6,head:[3.95,3.35,0],headR:0.85,snout:0.8,ear:'side',horns:true,udder:true,tail:'hang',legs:1.95,fur:0xe8e2d6,belly:0xf5efe2,patch:0x5b4632,neck:[3.05,3.05,0]},
+ sheep:{body:[2.45,1.35,1.1],bodyY:2.25,head:[3.1,2.95,0],headR:0.62,snout:0.62,ear:'side',horns:'curl',wool:true,tail:'short',legs:1.6,fur:0xefe9dc,belly:0xf7f2e6,neck:[2.35,2.65,0]},
+ chicken:{body:[1.55,1.25,1.0],bodyY:1.95,head:[1.85,3.35,0],headR:0.46,snout:0.5,beak:true,comb:true,tail:'fan',legs:1.05,fur:0xf3ede0,belly:0xfbf7ec,neck:[1.35,2.75,0]}
+};
+function buildAnimal(key){
+  var c=CFG[key],root=new THREE.Group(),G={};
+  LAYERS.forEach(function(l){G[l.key]=new THREE.Group();G[l.key].name=l.key;root.add(G[l.key]);});
+  var bx=c.body[0],by=c.body[1],bz=c.body[2],cy=c.bodyY;
+  var fur=mat(c.fur,0.95),belly=mat(c.belly,0.95);
+  /* SKIN */
+  var skinBody=ell(bx,by,bz,fur,0,cy,0,G.skin,'skin');
+  ell(bx*0.82,by*0.72,bz*0.9,belly,0.1,cy-by*0.42,0,G.skin,'skin');
+  if(c.patch){ell(1.15,0.95,0.25,mat(c.patch,0.95),-0.9,cy+0.55,bz*0.86,G.skin,'skin');
+    ell(0.85,0.7,0.25,mat(c.patch,0.95),1.15,cy+0.25,-bz*0.88,G.skin,'skin');}
+  if(c.wool){for(var i=0;i<46;i++){var a=Math.random()*Math.PI*2,e=(Math.random()-0.5)*1.5;
+    ell(0.34,0.3,0.3,fur,Math.cos(a)*bx*0.92,cy+Math.sin(e)*by*0.95,Math.sin(a)*bz*0.95,G.skin,'wool');}}
+  var neck=tube([[bx*0.55,cy+by*0.25,0],c.neck,[c.head[0]-0.25,c.head[1]-0.15,0]],
+    c.headR*0.62,fur,G.skin,'skin');
+  ell(c.headR,c.headR*0.92,c.headR*0.82,fur,c.head[0],c.head[1],0,G.skin,'skin');
+  if(c.beak){
+    var beak=mesh(new THREE.ConeGeometry(0.2,0.62,18),mat(0xf59e0b,0.55),
+      c.head[0]+0.58,c.head[1]-0.05,0,G.skin,'beak');beak.rotation.z=-Math.PI/2;
+    ell(0.2,0.3,0.1,mat(0xdc2626,0.6),c.head[0]-0.05,c.head[1]+0.52,0,G.skin,'comb');
+    ell(0.16,0.24,0.09,mat(0xdc2626,0.6),c.head[0]+0.22,c.head[1]+0.46,0,G.skin,'comb');
+    ell(0.15,0.26,0.09,mat(0xdc2626,0.6),c.head[0]+0.3,c.head[1]-0.48,0,G.skin,'wattle');
+    [-1,1].forEach(function(s){ell(0.85,0.62,0.16,mat(0xe7dcc4,0.95),-0.15,cy+0.25,s*(bz*0.92),G.skin,'wing');});
+    for(var f=0;f<7;f++){var fan=ell(0.95,0.16,0.09,mat(0xd9c9a3,0.95),
+      -bx-0.55,cy+0.75+Math.abs(f-3)*0.1,(f-3)*0.17,G.skin,'tail-feathers');fan.rotation.z=0.65;}
+  }else{
+    ell(c.snout,c.headR*0.52,c.headR*0.55,belly,c.head[0]+c.headR*0.85,c.head[1]-0.18,0,G.skin,'skin');
+    ell(0.14,0.11,0.16,mat(0x2b211c,0.5),c.head[0]+c.headR*0.85+c.snout*0.92,c.head[1]-0.1,0,G.skin,'nose');
+    [-1,1].forEach(function(s){
+      ell(0.09,0.09,0.06,mat(0x14100d,0.35),c.head[0]+c.headR*0.55,c.head[1]+0.16,s*c.headR*0.68,G.skin,'eye');
+      if(c.ear==='point'){var ear=mesh(new THREE.ConeGeometry(0.24,0.62,14),fur,
+        c.head[0]-0.18,c.head[1]+c.headR*0.95,s*c.headR*0.5,G.skin,'ear');ear.rotation.x=s*0.25;}
+      else if(c.ear==='flop'){ell(0.34,0.55,0.13,mat(0x8a5a30,0.95),
+        c.head[0]-0.3,c.head[1]+0.12,s*c.headR*0.82,G.skin,'ear');}
+      else{ell(0.42,0.2,0.12,fur,c.head[0]-0.28,c.head[1]+0.3,s*c.headR*1.05,G.skin,'ear');}
+      if(c.horns===true){var horn=tube([[c.head[0]-0.15,c.head[1]+c.headR*0.85,s*c.headR*0.55],
+        [c.head[0]-0.3,c.head[1]+c.headR*1.55,s*c.headR*1.05],
+        [c.head[0]-0.05,c.head[1]+c.headR*1.95,s*c.headR*1.25]],0.09,mat(0xd8cdb4,0.55),G.skin,'horn');}
+      if(c.horns==='curl'){var curl=mesh(new THREE.TorusGeometry(0.34,0.1,10,26,Math.PI*1.5),
+        mat(0xcbb894,0.6),c.head[0]-0.22,c.head[1]+0.28,s*c.headR*0.95,G.skin,'horn');
+        curl.rotation.y=Math.PI/2;curl.rotation.x=s*0.4;}
+    });
+  }
+  var legPos=c.beak?[[0.55,bz*0.45],[0.55,-bz*0.45]]
+    :[[bx*0.62,bz*0.62],[bx*0.62,-bz*0.62],[-bx*0.62,bz*0.62],[-bx*0.62,-bz*0.62]];
+  legPos.forEach(function(p){
+    var top=cy-by*0.55;
+    tube([[p[0],top,p[1]],[p[0],top-c.legs*0.55,p[1]],[p[0]+0.06,0.12,p[1]]],
+      c.beak?0.07:0.24,c.beak?mat(0xf59e0b,0.6):fur,G.skin,c.beak?'leg':'skin');
+    if(c.beak){[-0.35,0,0.35].forEach(function(a){
+      tube([[p[0]+0.06,0.1,p[1]],[p[0]+0.42,0.04,p[1]+a*0.5]],0.035,mat(0xf59e0b,0.6),G.skin,'foot');});}
+    else ell(0.3,0.13,0.24,belly,p[0]+0.1,0.1,p[1],G.skin,'paw');
+  });
+  if(c.tail==='curve')tube([[-bx*0.95,cy+by*0.35,0],[-bx-0.7,cy+by*0.75,0.25],[-bx-1.05,cy+by*1.25,0.4]],0.14,fur,G.skin,'tail');
+  if(c.tail==='long')tube([[-bx*0.95,cy+by*0.3,0],[-bx-0.9,cy+by*0.9,-0.3],[-bx-1.2,cy+by*1.7,-0.15]],0.11,fur,G.skin,'tail');
+  if(c.tail==='hang')tube([[-bx*0.98,cy+by*0.55,0],[-bx-0.35,cy-0.4,0.1],[-bx-0.3,cy-by-0.75,0.15]],0.11,fur,G.skin,'tail');
+  if(c.tail==='short')ell(0.3,0.42,0.3,fur,-bx-0.15,cy+by*0.25,0,G.skin,'tail');
+  if(c.udder){ell(0.62,0.5,0.55,mat(0xe9b8a6,0.8),-bx*0.55,cy-by-0.18,0,G.skin,'udder');
+    [[-0.25,0.22],[-0.25,-0.22],[0.25,0.22],[0.25,-0.22]].forEach(function(o){
+      tube([[-bx*0.55+o[0],cy-by-0.55,o[1]],[-bx*0.55+o[0],cy-by-0.9,o[1]]],0.07,mat(0xdf9c86,0.8),G.skin,'teat');});}
+  buildInner(key,G,c);
+  return {root:root,G:G,c:c,skinBody:skinBody};
+}
+function buildInner(key,G,c){
+  var bx=c.body[0],by=c.body[1],bz=c.body[2],cy=c.bodyY;
+  var ruminant=(key==='cow'||key==='sheep'),bird=(key==='chicken');
+  /* MEMBRANES — translucent serous sacs */
+  var serous=mat(0xbfe9f5,0.15,{transparent:true,opacity:0.28,side:THREE.DoubleSide,depthWrite:false});
+  ell(bx*0.88,by*0.88,bz*0.88,serous,0,cy,0,G.membranes,'peritoneum');
+  ell(0.62,0.62,0.58,serous,bx*0.52,cy-by*0.28,0,G.membranes,'pericardium');
+  [-1,1].forEach(function(s){ell(0.95,0.78,0.42,serous,bx*0.45,cy+by*0.12,s*bz*0.45,G.membranes,'pleura');});
+  ell(bx*0.9,by*0.5,bz*0.9,mat(0xfde68a,0.2,{transparent:true,opacity:0.2,side:THREE.DoubleSide,depthWrite:false}),
+    -bx*0.1,cy-by*0.45,0,G.membranes,'omentum');
+  /* MUSCLE */
+  var musc=mat(0xa63a3a,0.65),musc2=mat(0xc0504a,0.6);
+  ell(bx*0.9,by*0.88,bz*0.88,musc,0,cy,0,G.muscle,'muscle');
+  for(var i=0;i<9;i++){var x=-bx*0.75+i*bx*0.19;
+    var prof=Math.sqrt(Math.max(0.15,1-Math.pow(x/bx,2)))*0.9;
+    var ring=mesh(new THREE.TorusGeometry(by*prof,0.06,8,32),musc2,x,cy,0,G.muscle,'intercostal');
+    ring.rotation.y=Math.PI/2;ring.scale.z=bz/by;}
+  tube([[bx*0.55,cy+by*0.25,0],c.neck,[c.head[0]-0.3,c.head[1]-0.2,0]],c.headR*0.5,musc,G.muscle,'neck-muscles');
+  ell(c.headR*0.88,c.headR*0.8,c.headR*0.72,musc2,c.head[0],c.head[1],0,G.muscle,'masseter');
+  var legPos=bird?[[0.55,bz*0.45],[0.55,-bz*0.45]]
+    :[[bx*0.62,bz*0.62],[bx*0.62,-bz*0.62],[-bx*0.62,bz*0.62],[-bx*0.62,-bz*0.62]];
+  legPos.forEach(function(p){ell(0.34,c.legs*0.42,0.3,musc,p[0],cy-by*0.55-c.legs*0.28,p[1],G.muscle,'limb-muscles');});
+  if(bird){[-1,1].forEach(function(s){
+    ell(0.8,0.62,0.34,musc2,bx*0.42,cy-by*0.35,s*bz*0.42,G.muscle,'pectoralis');});}
+  /* SKELETON */
+  var spineY=cy+by*0.62;
+  for(var v=0;v<14;v++){var vx=bx*0.85-v*(bx*1.7/13);
+    ell(0.17,0.2,0.17,mat(0xf3ead8,0.6),vx,spineY-Math.sin(v/13*Math.PI)*0.12,0,G.skeleton,'vertebrae');
+    tube([[vx,spineY+0.1,0],[vx,spineY+0.52,0]],0.05,mat(0xf3ead8,0.6),G.skeleton,'vertebrae');}
+  for(var r=0;r<8;r++){var rx=bx*0.72-r*bx*0.17;
+    var rprof=Math.sqrt(Math.max(0.15,1-Math.pow(rx/bx,2)))*0.88;
+    var rib=mesh(new THREE.TorusGeometry(by*rprof,0.045,8,36,Math.PI*1.55),
+      mat(0xf3ead8,0.6),rx,cy+by*0.08,0,G.skeleton,'ribs');
+    rib.rotation.y=Math.PI/2;rib.rotation.x=Math.PI*0.72;rib.scale.z=bz/by;}
+  tube([[bx*0.85,spineY,0],c.neck,[c.head[0]-0.2,c.head[1]+0.05,0]],0.14,mat(0xf3ead8,0.6),G.skeleton,'cervical-vertebrae');
+  ell(c.headR*0.82,c.headR*0.78,c.headR*0.66,mat(0xf3ead8,0.6),c.head[0],c.head[1]+0.05,0,G.skeleton,'skull');
+  if(!bird)ell(c.snout*0.8,c.headR*0.36,c.headR*0.4,mat(0xf3ead8,0.6),
+    c.head[0]+c.headR*0.8,c.head[1]-0.22,0,G.skeleton,'mandible');
+  if(bird){var keel=ell(1.0,0.55,0.08,mat(0xf3ead8,0.6),bx*0.35,cy-by*0.62,0,G.skeleton,'keel');}
+  ell(0.55,0.5,0.62,mat(0xf3ead8,0.6),bx*0.62,cy+by*0.18,0,G.skeleton,'scapula');
+  ell(0.6,0.55,0.72,mat(0xf3ead8,0.6),-bx*0.68,cy+by*0.25,0,G.skeleton,'pelvis');
+  legPos.forEach(function(p){
+    var top=cy-by*0.5,mid=top-c.legs*0.52;
+    bone(p[0],top,p[1],p[0]+0.08,mid,p[1],0.1,G.skeleton,bird?'tibiotarsus':'femur');
+    bone(p[0]+0.08,mid,p[1],p[0]+0.05,0.14,p[1],0.07,G.skeleton,bird?'tarsometatarsus':'tibia');
+  });
+  /* NERVOUS */
+  var nerve=mat(0xfacc15,0.45,{emissive:0x664d03});
+  ell(c.headR*0.62,c.headR*0.52,c.headR*0.55,mat(0xf9a8c9,0.55),c.head[0]-0.05,c.head[1]+0.22,0,G.nervous,'brain');
+  tube([[c.head[0]-0.35,c.head[1]+0.05,0],c.neck,[bx*0.85,spineY+0.05,0],[0,spineY+0.02,0],[-bx*0.8,spineY-0.05,0]],
+    0.11,nerve,G.nervous,'spinal-cord');
+  for(var n=0;n<9;n++){var nx=bx*0.7-n*bx*0.17;[-1,1].forEach(function(s){
+    tube([[nx,spineY,0],[nx-0.1,cy,s*bz*0.8],[nx-0.2,cy-by*0.7,s*bz*0.75]],0.028,nerve,G.nervous,'peripheral-nerves');});}
+  legPos.forEach(function(p){tube([[p[0],cy-by*0.4,p[1]],[p[0]+0.05,0.3,p[1]]],0.035,nerve,G.nervous,'peripheral-nerves');});
+  tube([[c.head[0]+0.1,c.head[1]+0.1,0.3],[c.head[0]+c.headR*0.7,c.head[1]-0.05,0.25]],0.03,nerve,G.nervous,'cranial-nerves');
+  tube([[c.head[0]-0.2,c.head[1]-0.2,0],[bx*0.55,cy+by*0.1,0.2],[bx*0.45,cy-by*0.25,0.15]],0.04,nerve,G.nervous,'vagus');
+  /* ORGANS */
+  var heart=ell(0.44,0.52,0.42,mat(0xb91c1c,0.5),bx*0.52,cy-by*0.3,0.08,G.organs,'heart');
+  heart.rotation.z=0.5;
+  ell(0.3,0.3,0.34,mat(0xdc2626,0.5),bx*0.58,cy-by*0.02,0.05,G.organs,'heart');
+  [-1,1].forEach(function(s){
+    var lung=ell(0.85,0.68,0.36,mat(0xe88ca0,0.7),bx*0.42,cy+by*0.14,s*bz*0.44,G.organs,'lungs');
+    lung.rotation.z=-0.25;});
+  tube([[c.head[0]+c.headR*0.6,c.head[1]-0.25,0],c.neck,[bx*0.72,cy+by*0.3,0],[bx*0.5,cy+by*0.12,0]],
+    0.13,mat(0xd6c7e8,0.55),G.organs,'trachea');
+  ell(0.72,0.55,0.62,mat(0x7c2d3e,0.6),bx*0.08,cy-by*0.18,bz*0.28,G.organs,'liver');
+  ell(0.34,0.16,0.3,mat(0x4d7c0f,0.55),bx*0.12,cy-by*0.52,bz*0.42,G.organs,'gallbladder');
+  ell(0.5,0.24,0.3,mat(0x9333ea,0.6),-bx*0.05,cy-by*0.05,-bz*0.55,G.organs,'spleen');
+  [-1,1].forEach(function(s){
+    var kid=ell(0.42,0.26,0.2,mat(0x8b3a4a,0.55),-bx*0.42,cy+by*0.32,s*bz*0.42,G.organs,'kidneys');
+    kid.rotation.z=0.4;});
+  ell(0.34,0.34,0.3,mat(0xfde68a,0.6),-bx*0.78,cy-by*0.55,0,G.organs,'bladder');
+  if(ruminant){
+    /* four-chambered stomach: rumen (left, huge), reticulum (cranial), omasum (right), abomasum (ventral) */
+    ell(bx*0.52,by*0.72,bz*0.62,mat(0x9a7b4f,0.8),-bx*0.28,cy-by*0.08,-bz*0.18,G.organs,'rumen');
+    ell(0.42,0.42,0.4,mat(0xb08d57,0.8),bx*0.28,cy-by*0.42,-bz*0.15,G.organs,'reticulum');
+    ell(0.46,0.46,0.42,mat(0x8a6d3b,0.8),bx*0.05,cy-by*0.05,bz*0.45,G.organs,'omasum');
+    var ab=ell(0.72,0.34,0.36,mat(0xc98a5e,0.7),bx*0.18,cy-by*0.68,bz*0.25,G.organs,'abomasum');ab.rotation.z=-0.35;
+  }else if(bird){
+    ell(0.34,0.4,0.3,mat(0xf2d492,0.75),bx*0.78,cy-by*0.05,bz*0.3,G.organs,'crop');
+    ell(0.3,0.42,0.28,mat(0xd97706,0.65),bx*0.42,cy-by*0.28,0,G.organs,'proventriculus');
+    ell(0.5,0.5,0.46,mat(0x92400e,0.6),bx*0.02,cy-by*0.42,-bz*0.1,G.organs,'gizzard');
+    var airMat=mat(0xbae6fd,0.1,{transparent:true,opacity:0.35,side:THREE.DoubleSide,depthWrite:false});
+    [[bx*0.55,cy+by*0.35,0.35],[bx*0.55,cy+by*0.35,-0.35],[-bx*0.35,cy+by*0.3,0.4],
+     [-bx*0.35,cy+by*0.3,-0.4],[bx*0.2,cy-by*0.75,0]].forEach(function(p){
+      ell(0.55,0.45,0.3,airMat,p[0],p[1],p[2],G.organs,'air-sacs');});
+    ell(0.3,0.3,0.28,mat(0xe7b4c8,0.65),-bx*0.85,cy-by*0.35,0,G.organs,'cloaca');
+    ell(0.34,0.3,0.3,mat(0xfbbf24,0.6),-bx*0.3,cy+by*0.05,-bz*0.3,G.organs,'ovary');
+  }else{
+    var st=ell(0.62,0.48,0.45,mat(0xe0a458,0.7),bx*0.12,cy-by*0.3,-bz*0.2,G.organs,'stomach');st.rotation.z=0.4;
+  }
+  /* intestines: coiled tube */
+  var pts=[];for(var q=0;q<=40;q++){var t=q/40;
+    pts.push([-bx*0.05-Math.sin(t*Math.PI*5)*bx*0.34,
+      cy-by*0.55+Math.cos(t*Math.PI*4)*by*0.22,
+      Math.sin(t*Math.PI*6)*bz*0.42]);}
+  tube(pts,0.13,mat(0xd98c8c,0.65),G.organs,'intestines');
+  tube([[-bx*0.35,cy-by*0.2,bz*0.4],[-bx*0.7,cy-by*0.1,bz*0.35],[-bx*0.85,cy-by*0.4,0.1]],
+    0.17,mat(0xc47a6d,0.65),G.organs,'colon');
+  /* CIRCULATORY */
+  var art=mat(0xdc2626,0.45),vein=mat(0x2563eb,0.45);
+  tube([[bx*0.52,cy-by*0.05,0.05],[bx*0.7,cy+by*0.42,0],[bx*0.2,spineY-0.18,0.08],
+        [-bx*0.5,spineY-0.22,0.08],[-bx*0.85,cy-by*0.2,0.1]],0.11,art,G.circulatory,'aorta');
+  tube([[-bx*0.85,cy-by*0.35,-0.12],[-bx*0.3,cy-by*0.1,-0.15],[bx*0.3,cy-by*0.25,-0.12],[bx*0.5,cy-by*0.3,-0.05]],
+    0.12,vein,G.circulatory,'vena-cava');
+  tube([[bx*0.55,cy-by*0.02,0.1],c.neck,[c.head[0]-0.25,c.head[1]-0.25,0.18]],0.06,art,G.circulatory,'carotid');
+  tube([[c.head[0]-0.3,c.head[1]-0.4,-0.18],c.neck,[bx*0.55,cy-by*0.2,-0.15]],0.065,vein,G.circulatory,'jugular');
+  [-1,1].forEach(function(s){
+    tube([[bx*0.5,cy-by*0.05,s*0.1],[bx*0.45,cy+by*0.15,s*bz*0.42]],0.06,vein,G.circulatory,'pulmonary-artery');
+    tube([[bx*0.45,cy+by*0.05,s*bz*0.4],[bx*0.52,cy-by*0.18,s*0.08]],0.055,art,G.circulatory,'pulmonary-vein');
+    legPos.forEach(function(p){if(Math.sign(p[1])===s||p[1]===0){
+      tube([[p[0]*0.7,cy-by*0.3,p[1]*0.6],[p[0],cy-by*0.7,p[1]],[p[0]+0.05,0.25,p[1]]],0.045,art,G.circulatory,'limb-arteries');}});
+  });
+  tube([[bx*0.05,cy-by*0.35,bz*0.3],[-bx*0.2,cy-by*0.55,bz*0.25]],0.06,vein,G.circulatory,'portal-vein');
+  var lymph=mat(0x4ade80,0.5);
+  tube([[-bx*0.8,cy-by*0.2,-0.2],[0,spineY-0.35,-0.18],[bx*0.6,cy+by*0.2,-0.15]],0.045,lymph,G.circulatory,'thoracic-duct');
+  [[bx*0.65,cy-by*0.5,0.5],[bx*0.65,cy-by*0.5,-0.5],[-bx*0.7,cy-by*0.45,0.5],[-bx*0.7,cy-by*0.45,-0.5],
+   [c.head[0]-0.5,c.head[1]-0.75,0.35],[c.head[0]-0.5,c.head[1]-0.75,-0.35]].forEach(function(p){
+    ell(0.14,0.18,0.12,lymph,p[0],p[1],p[2],G.circulatory,'lymph-nodes');});
+}
+/* ---------- LOD 3: histology tissue block ---------- */
+function buildHistology(){
+  var g=new THREE.Group();g.position.set(0,2.2,0);g.visible=false;
+  var block=ell(2.6,1.7,1.7,mat(0xe8b4b8,0.7,{transparent:true,opacity:0.35}),0,0,0,g,'tissue');
+  for(var i=0;i<26;i++){var y=-1.25+(i%6)*0.5,z=-1.1+Math.floor(i/6)*0.55;
+    var fib=mesh(new THREE.CylinderGeometry(0.13,0.13,4.4,10),
+      mat(i%3?0xc0504a:0xa63a3a,0.6),0,y,z,g,'muscle-fibers');fib.rotation.z=Math.PI/2;
+    for(var s2=-3;s2<=3;s2++){var st=mesh(new THREE.TorusGeometry(0.135,0.02,6,16),
+      mat(0x7f1d1d,0.6),s2*0.6,y,z,g,'sarcomere');st.rotation.y=Math.PI/2;}}
+  for(var a=0;a<16;a++){ell(0.34,0.34,0.34,mat(0xfbcfe8,0.5,{transparent:true,opacity:0.75}),
+    -2+Math.random()*4,1.15+Math.random()*0.7,-1+Math.random()*2,g,'alveoli');}
+  tube([[-2.6,1.5,0.9],[-0.8,1.1,0.7],[0.9,1.35,0.85],[2.6,1.0,0.6]],0.09,mat(0xdc2626,0.45),g,'capillaries');
+  tube([[-2.6,-1.6,-0.8],[0,-1.25,-0.6],[2.6,-1.55,-0.9]],0.09,mat(0x2563eb,0.45),g,'capillaries');
+  tube([[-2.6,0.2,-1.3],[0,0.45,-1.15],[2.6,0.15,-1.3]],0.06,mat(0xfacc15,0.45),g,'nerve-fibers');
+  scene.add(g);return g;
+}
+/* ---------- LOD 4: cell & organelles ---------- */
+function buildCell(){
+  var g=new THREE.Group();g.position.set(0,2.4,0);g.visible=false;
+  var membrane=ell(3.1,2.5,2.5,mat(0x7dd3fc,0.15,{transparent:true,opacity:0.22,side:THREE.DoubleSide,depthWrite:false}),
+    0,0,0,g,'cell-membrane');
+  ell(1.15,1.15,1.15,mat(0x8b5cf6,0.5,{transparent:true,opacity:0.9}),-0.5,0.25,0,g,'nucleus');
+  ell(0.42,0.42,0.42,mat(0x5b21b6,0.5),-0.5,0.25,0.55,g,'nucleolus');
+  var dna=tube([[-1.3,0.9,0.7],[-0.7,0.2,0.95],[-0.1,0.85,0.7],[0.25,0.1,0.9]],0.07,mat(0xfbbf24,0.4),g,'dna');
+  [[1.5,0.9,0.6],[1.7,-0.7,-0.5],[0.4,-1.35,0.9],[-1.8,-0.9,-0.6],[0.9,1.35,-0.8]].forEach(function(p){
+    var mito=ell(0.72,0.36,0.36,mat(0xf97316,0.55),p[0],p[1],p[2],g,'mitochondria');
+    mito.rotation.z=Math.random();mito.rotation.y=Math.random();
+    ell(0.55,0.2,0.2,mat(0xfdba74,0.55),p[0],p[1],p[2],g,'cristae');});
+  for(var i=0;i<42;i++){var th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);
+    ell(0.07,0.07,0.07,mat(0x34d399,0.5),
+      2.2*Math.sin(ph)*Math.cos(th),1.8*Math.cos(ph),1.8*Math.sin(ph)*Math.sin(th),g,'ribosomes');}
+  for(var e=0;e<5;e++){var er=mesh(new THREE.TorusGeometry(1.45+e*0.16,0.07,8,40,Math.PI*1.25),
+    mat(0x38bdf8,0.55),-0.5,0.25,0,g,'endoplasmic-reticulum');er.rotation.set(e*0.5,e*0.8,0);}
+  for(var cix=0;cix<10;cix++){var a2=cix/10*Math.PI*2;
+    var ch=mesh(new THREE.CylinderGeometry(0.13,0.13,0.55,12),mat(0xfacc15,0.45),
+      Math.cos(a2)*3.05,Math.sin(a2)*2.45,0.6*Math.sin(a2*2),g,'ion-channels');
+    ch.rotation.z=a2+Math.PI/2;}
+  scene.add(g);return g;
+}
+var histoGroup=buildHistology(),cellGroup=buildCell();
+
+/* ---------- particles: blood flow + ions ---------- */
+function makePoints(n,color,size){
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));
+  var pts=new THREE.Points(geo,new THREE.PointsMaterial({color:color,size:size,transparent:true,opacity:0.95,depthWrite:false}));
+  pts.frustumCulled=false;return pts;
+}
+var bloodGroup=new THREE.Group(),ionGroup=new THREE.Group();ionGroup.visible=false;
+scene.add(bloodGroup);scene.add(ionGroup);
+var bloodSystems=[],ionSystems=[];
+function setupBlood(G){
+  bloodGroup.clear();bloodSystems=[];
+  G.circulatory.children.forEach(function(m){
+    if(!m.userData.curve)return;
+    var id=m.userData.id||'';
+    var blue=/vena|jugular|pulmonary-artery|portal/.test(id);
+    var green=/thoracic/.test(id);
+    var n=green?26:44;
+    var pts=makePoints(n,green?0x4ade80:(blue?0x60a5fa:0xf87171),0.13);
+    bloodGroup.add(pts);
+    var seeds=[];for(var i=0;i<n;i++)seeds.push(Math.random());
+    bloodSystems.push({curve:m.userData.curve,pts:pts,seeds:seeds,speed:blue?0.055:0.075});
+  });
+}
+var IONS=[{c:0xf87171,n:70},{c:0xa78bfa,n:50},{c:0xfbbf24,n:44},{c:0x34d399,n:44},
+          {c:0x38bdf8,n:44},{c:0xfb923c,n:40},{c:0xfacc15,n:36}];
+function setupIons(){
+  ionGroup.clear();ionSystems=[];
+  IONS.forEach(function(ion,idx){
+    var pts=makePoints(ion.n,ion.c,0.14);ionGroup.add(pts);
+    var seeds=[];for(var i=0;i<ion.n;i++)seeds.push({
+      a:Math.random()*Math.PI*2,r:0.6+Math.random()*2.6,h:0.6+Math.random()*3.6,
+      s:0.25+Math.random()*0.7,ph:Math.random()*Math.PI*2});
+    ionSystems.push({pts:pts,seeds:seeds,idx:idx});
+  });
+}
+setupIons();
+var tmpV=new THREE.Vector3();
+function updateParticles(t,dt){
+  if(bloodGroup.visible)bloodSystems.forEach(function(sys){
+    var pos=sys.pts.geometry.attributes.position;
+    for(var i=0;i<sys.seeds.length;i++){
+      var u=(sys.seeds[i]+t*sys.speed)%1;
+      sys.curve.getPointAt(u,tmpV);
+      pos.setXYZ(i,tmpV.x,tmpV.y,tmpV.z);
+    }
+    pos.needsUpdate=true;
+  });
+  if(ionGroup.visible)ionSystems.forEach(function(sys){
+    var pos=sys.pts.geometry.attributes.position;
+    for(var i=0;i<sys.seeds.length;i++){var s=sys.seeds[i];
+      if(level===4){ /* exchange across membrane channels */
+        var rr=1.1+((t*s.s+s.ph)%1)*2.5;
+        pos.setXYZ(i,Math.cos(s.a)*rr*1.2,2.4+Math.sin(s.a)*rr*0.85,Math.sin(s.ph)*1.4);
+      }else{
+        pos.setXYZ(i,Math.cos(s.a+t*s.s*0.35)*s.r*1.25,
+          s.h+Math.sin(t*1.6+s.ph)*0.22,Math.sin(s.a+t*s.s*0.35)*s.r*0.72);
+      }
+    }
+    pos.needsUpdate=true;
+  });
+}
+/* ---------- state, UI, interaction ---------- */
+var ALIAS={skin:'cutis',wool:'lana',horn:'cornu',udder:'mamma',teat:'mamma',beak:'rostrum',
+ comb:'crista',wattle:'crista',wing:'plumae','tail-feathers':'plumae',eye:'nervus_opticus',
+ ear:'cutis',nose:'cutis',paw:'tori_digitales',foot:'squamae',leg:'tibiotarsus',tail:'cutis',
+ muscle:'musculus_triceps_brachii',intercostal:'diaphragma','neck-muscles':'musculus_masseter',
+ masseter:'musculus_masseter','limb-muscles':'musculus_biceps_femoris',pectoralis:'musculus_pectoralis',
+ vertebrae:'medulla_spinalis','cervical-vertebrae':'medulla_spinalis',ribs:'carina_sterni',
+ skull:'cranium',mandible:'mandibula',scapula:'scapula',pelvis:'femur',femur:'femur',tibia:'femur',
+ keel:'carina_sterni',tibiotarsus:'tibiotarsus',tarsometatarsus:'tibiotarsus',
+ brain:'cerebrum','spinal-cord':'medulla_spinalis','peripheral-nerves':'medulla_spinalis',
+ 'cranial-nerves':'nervus_opticus',vagus:'nervus_vagus',heart:'cor',lungs:'pulmones',
+ trachea:'pulmones',liver:'hepar',gallbladder:'hepar',spleen:'hepar',kidneys:'ren',
+ bladder:'ren',stomach:'gaster',intestines:'intestinum_tenue',colon:'intestinum_tenue',
+ crop:'ingluvies',proventriculus:'proventriculus',gizzard:'ventriculus','air-sacs':'sacci_pneumatici',
+ cloaca:'cloaca',ovary:'cloaca',rumen:'rumen',reticulum:'reticulum',omasum:'omasum',abomasum:'abomasum',
+ aorta:'aorta','vena-cava':'vena_cava_caudalis',carotid:'aorta',jugular:'vena_cava_caudalis',
+ 'pulmonary-artery':'arteria_pulmonalis','pulmonary-vein':'arteria_pulmonalis',
+ 'limb-arteries':'aorta','portal-vein':'vena_portae','thoracic-duct':'vena_cava_caudalis',
+ 'lymph-nodes':'vena_cava_caudalis',peritoneum:'peritoneum',pleura:'pleura',
+ pericardium:'pericardium',omentum:'peritoneum'};
+var EXTRA_INFO={
+ tissue:{ar:'النسيج',latin:'Textus',en:'Tissue',desc:'مستوى النسيج: ألياف عضلية مخططة بقسيمات عضلية، وحويصلات هوائية، وشعيرات دموية وألياف عصبية.'},
+ 'muscle-fibers':{ar:'الألياف العضلية',latin:'Myofibrae',en:'Muscle fibers',desc:'خلايا عضلية طويلة متعددة النوى تحوي خيوط الأكتين والميوسين المسؤولة عن الانقباض.'},
+ sarcomere:{ar:'القسيم العضلي',latin:'Sarcomerum',en:'Sarcomere',desc:'الوحدة الوظيفية للانقباض بين خطي Z متتاليين.'},
+ alveoli:{ar:'الحويصلات الهوائية',latin:'Alveoli pulmonis',en:'Alveoli',desc:'أكياس دقيقة يتم عبر جدارها تبادل الغازات مع الشعيرات الدموية.'},
+ capillaries:{ar:'الشعيرات الدموية',latin:'Vasa capillaria',en:'Capillaries',desc:'أدق الأوعية، يتم عبرها تبادل الأكسجين والمغذيات والفضلات مع الأنسجة.'},
+ 'nerve-fibers':{ar:'الألياف العصبية',latin:'Neurofibrae',en:'Nerve fibers',desc:'محاور عصبية تنقل الإشارات الكهربائية بين الجهاز العصبي المركزي والأعضاء.'},
+ 'cell-membrane':{ar:'غشاء الخلية',latin:'Membrana cellularis',en:'Cell membrane',desc:'طبقة فوسفوليبيدية مزدوجة ذات نفاذية اختيارية تنظم تبادل العناصر عبر القنوات والناقلات.'},
+ nucleus:{ar:'النواة',latin:'Nucleus',en:'Nucleus',desc:'تحوي المادة الوراثية DNA وتتحكم في نشاط الخلية وانقسامها.'},
+ nucleolus:{ar:'النوية',latin:'Nucleolus',en:'Nucleolus',desc:'موقع تصنيع الرنا الريبوسومي داخل النواة.'},
+ dna:{ar:'الحمض النووي',latin:'DNA',en:'DNA',desc:'يحمل المعلومات الوراثية على هيئة جينات.'},
+ mitochondria:{ar:'الميتوكوندريا',latin:'Mitochondria',en:'Mitochondria',desc:'محطة إنتاج الطاقة ATP عبر التنفس الخلوي.'},
+ cristae:{ar:'الأعراف الميتوكوندرية',latin:'Cristae mitochondriales',en:'Cristae',desc:'انثناءات الغشاء الداخلي التي تزيد سطح إنتاج الطاقة.'},
+ ribosomes:{ar:'الريبوسومات',latin:'Ribosomata',en:'Ribosomes',desc:'مواقع تصنيع البروتين من الرنا الرسول.'},
+ 'endoplasmic-reticulum':{ar:'الشبكة الإندوبلازمية',latin:'Reticulum endoplasmicum',en:'Endoplasmic reticulum',desc:'شبكة أغشية لتصنيع البروتينات والدهون ونقلها.'},
+ 'ion-channels':{ar:'القنوات الأيونية',latin:'Canales ionici',en:'Ion channels',desc:'بروتينات غشائية تسمح بمرور أيونات محددة مثل Na⁺ وK⁺ وCa²⁺.'}
+};
+var current=null,currentKey='dog',speciesData=null,level=1,highlighted=null;
+var layerState={};LAYERS.forEach(function(l){layerState[l.key]={visible:true,opacity:1};});
+var hud=document.getElementById('hud'),infoBody=document.getElementById('infoBody'),
+    structsEl=document.getElementById('structs');
+function applyLayers(){
+  if(!current)return;
+  LAYERS.forEach(function(l){
+    var g=current.G[l.key],st=layerState[l.key];
+    g.visible=st.visible&&(level<=2);
+    g.traverse(function(m){
+      if(m.isMesh&&m.material){
+        if(m.userData.baseOpacity==null){
+          m.userData.baseOpacity=(m.material.opacity==null?1:m.material.opacity);
+          m.userData.baseTransparent=!!m.material.transparent;
+        }
+        var o=m.userData.baseOpacity*st.opacity;
+        m.material.transparent=m.userData.baseTransparent||o<1;
+        m.material.opacity=o;m.material.depthWrite=o>=0.98;
+      }
+    });
+  });
+  bloodGroup.visible=document.getElementById('tglBlood').checked&&layerState.circulatory.visible&&level<=3;
+}
+function showInfo(id){
+  var s=null;
+  if(speciesData)s=speciesData.structures.filter(function(x){return x.id===id;})[0];
+  if(!s&&ALIAS[id]&&speciesData)s=speciesData.structures.filter(function(x){return x.id===ALIAS[id];})[0];
+  if(!s)s=EXTRA_INFO[id];
+  if(!s)return;
+  infoBody.innerHTML='<h3>'+s.ar+'</h3><div class="lat">'+s.latin+' · '+s.en+'</div><p>'+s.desc+'</p>';
+}
+function highlight(id){
+  if(highlighted&&highlighted.material&&highlighted.material.emissive)
+    highlighted.material.emissive.setHex(highlighted.userData.em||0);
+  highlighted=null;
+  if(!current||level>2)return;
+  var target=ALIAS[id]||id,found=null;
+  current.root.traverse(function(m){
+    if(!found&&m.isMesh&&(m.userData.id===id||ALIAS[m.userData.id]===target))found=m;});
+  if(found&&found.material.emissive){
+    found.userData.em=found.material.emissive.getHex();
+    found.material=found.material.clone();
+    found.material.emissive.setHex(0x7c5a03);highlighted=found;
+  }
+}
+function renderStructs(){
+  structsEl.innerHTML='';
+  if(!speciesData)return;
+  speciesData.structures.forEach(function(s){
+    var b=document.createElement('button');b.textContent=s.ar;b.title=s.latin;
+    b.onclick=function(){showInfo(s.id);highlight(s.id);};
+    structsEl.appendChild(b);
+  });
+}
+function loadSpecies(key){
+  currentKey=key;
+  document.querySelectorAll('.sp').forEach(function(b){
+    b.classList.toggle('on',b.dataset.key===key);});
+  if(current){scene.remove(current.root);}
+  current=buildAnimal(key);scene.add(current.root);
+  setupBlood(current.G);applyLayers();
+  var sp=SPECIES.filter(function(x){return x.key===key;})[0];
+  hud.innerHTML='<b>'+sp.icon+' '+sp.ar+'</b> · <i>'+sp.latin+'</i><br>المستوى '+level+' — انقر عضوًا لمعرفته';
+  fetch('../data/anatomy/'+key+'.json').then(function(r){return r.json();})
+    .then(function(d){speciesData=d;renderStructs();
+      hud.innerHTML='<b>'+sp.icon+' '+d.ar+'</b> · <i>'+d.latin+'</i><br>'+d.note;})
+    .catch(function(){speciesData=null;structsEl.innerHTML='';});
+}
+/* species buttons */
+var spNav=document.getElementById('species');
+SPECIES.forEach(function(sp){
+  var b=document.createElement('button');b.className='sp';b.dataset.key=sp.key;
+  b.innerHTML=sp.icon+' '+sp.ar+'<small>'+sp.latin+'</small>';
+  b.onclick=function(){loadSpecies(sp.key);goLevel(1);};
+  spNav.appendChild(b);
+});
+/* layer controls */
+var layersEl=document.getElementById('layers');
+LAYERS.forEach(function(l){
+  var div=document.createElement('div');div.className='layer';
+  div.innerHTML='<div class="row"><div class="nm">'+l.ar+'<small>'+l.en+'</small></div>'+
+    '<div><button data-act="toggle">إظهار</button> <button data-act="isolate">عزل</button></div></div>'+
+    '<input type="range" min="5" max="100" value="100" aria-label="شفافية '+l.ar+'">';
+  var btns=div.querySelectorAll('button'),range=div.querySelector('input');
+  btns[0].onclick=function(){
+    layerState[l.key].visible=!layerState[l.key].visible;
+    btns[0].textContent=layerState[l.key].visible?'إظهار':'إخفاء';
+    btns[0].classList.toggle('off',!layerState[l.key].visible);applyLayers();};
+  btns[1].onclick=function(){
+    var only=LAYERS.every(function(x){return x.key===l.key?layerState[x.key].visible:!layerState[x.key].visible;});
+    LAYERS.forEach(function(x){layerState[x.key].visible=only?true:(x.key===l.key);});
+    document.querySelectorAll('.layer button[data-act=toggle]').forEach(function(b,i){
+      b.textContent=layerState[LAYERS[i].key].visible?'إظهار':'إخفاء';
+      b.classList.toggle('off',!layerState[LAYERS[i].key].visible);});
+    applyLayers();};
+  range.oninput=function(){layerState[l.key].opacity=range.value/100;applyLayers();};
+  layersEl.appendChild(div);
+});
+document.getElementById('tglBlood').onchange=applyLayers;
+document.getElementById('tglIons').onchange=function(e){
+  ionGroup.visible=e.target.checked;
+  document.getElementById('legend').hidden=!e.target.checked;};
+/* LOD */
+var lodEl=document.getElementById('lod');
+LOD.forEach(function(l){
+  var b=document.createElement('button');b.textContent=l.ar;b.dataset.n=l.n;
+  if(l.n===1)b.className='on';
+  b.onclick=function(){goLevel(l.n);};
+  lodEl.appendChild(b);
+});
+function goLevel(n,point){
+  level=Math.max(1,Math.min(4,n));
+  document.querySelectorAll('#lod button').forEach(function(b){
+    b.classList.toggle('on',+b.dataset.n===level);});
+  histoGroup.visible=(level===3);cellGroup.visible=(level===4);
+  ground.visible=grid.visible=(level<=2);
+  if(current)current.root.visible=(level<=2);
+  if(level===1){cam.tTarget.set(0,1.9,0);cam.tDist=15;}
+  else if(level===2){
+    var c=current?current.c:CFG.dog;
+    cam.tTarget.copy(point||new THREE.Vector3(c.body[0]*0.45,c.bodyY,0));
+    cam.tDist=6.2;
+  }
+  else if(level===3){cam.tTarget.set(0,2.2,0);cam.tDist=8.5;}
+  else{cam.tTarget.set(0,2.4,0);cam.tDist=9.5;}
+  applyLayers();
+}
+document.getElementById('zIn').onclick=function(){goLevel(level+1);};
+document.getElementById('zOut').onclick=function(){goLevel(level-1);};
+/* pointer: rotate, pinch, single/double tap with 250ms debounce */
+var pointers={},dragDist=0,lastTap=0,tapTimer=null,pinchD=0;
+canvas.addEventListener('pointerdown',function(e){
+  pointers[e.pointerId]={x:e.clientX,y:e.clientY};dragDist=0;
+  canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',function(e){
+  var p=pointers[e.pointerId];if(!p)return;
+  var dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  var ids=Object.keys(pointers);
+  if(ids.length===2){
+    var a=pointers[ids[0]],b=pointers[ids[1]];
+    var d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(pinchD)cam.tDist=Math.max(3.2,Math.min(24,cam.tDist*pinchD/d));
+    pinchD=d;dragDist+=10;return;
+  }
+  dragDist+=Math.abs(dx)+Math.abs(dy);
+  cam.tTheta-=dx*0.008;cam.tPhi=Math.max(0.25,Math.min(2.6,cam.tPhi-dy*0.006));
+});
+function pick(e){
+  var r=canvas.getBoundingClientRect();
+  var mouse=new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1,
+    -((e.clientY-r.top)/r.height)*2+1);
+  var ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);
+  var targets=[];
+  if(level<=2&&current)targets.push(current.root);
+  if(level===3)targets.push(histoGroup);
+  if(level===4)targets.push(cellGroup);
+  var hits=ray.intersectObjects(targets,true).filter(function(h){
+    return h.object.visible&&h.object.userData.id;});
+  return hits[0]||null;
+}
+canvas.addEventListener('pointerup',function(e){
+  delete pointers[e.pointerId];pinchD=0;
+  if(dragDist>7)return;
+  var now=Date.now(),hit=pick(e);
+  if(hit&&hit.object.userData.id){showInfo(hit.object.userData.id);highlight(hit.object.userData.id);}
+  if(now-lastTap<320){ /* double tap: zoom out */
+    clearTimeout(tapTimer);tapTimer=null;lastTap=0;goLevel(level-1);return;
+  }
+  lastTap=now;
+  var point=hit?hit.point.clone():null;
+  tapTimer=setTimeout(function(){tapTimer=null;goLevel(level+1,point);},250);
+});
+canvas.addEventListener('wheel',function(e){
+  e.preventDefault();
+  cam.tDist=Math.max(3.2,Math.min(24,cam.tDist*(e.deltaY>0?1.12:0.89)));
+},{passive:false});
+/* resize + adaptive quality */
+function resize(){
+  var w=stage.clientWidth,h=Math.max(520,Math.min(760,window.innerHeight*0.78));
+  renderer.setSize(w,h,false);canvas.style.height=h+'px';
+  camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+window.addEventListener('resize',resize);
+var quality=2; /* 2 high,1 medium,0 low */
+function setQuality(q){
+  quality=q;
+  renderer.setPixelRatio(q===2?Math.min(devicePixelRatio||1,2):(q===1?1.25:1));
+  renderer.shadowMap.enabled=q>0;sun.castShadow=q>0;
+  bloodSystems.forEach(function(s){s.pts.visible=q>0||Math.random()<0.5;});
+  resize();
+}
+setQuality(2);resize();
+loadSpecies('dog');goLevel(1);
+/* animate */
+var clock=new THREE.Clock(),frames=0,fpsT=0,fpsEl=document.getElementById('fps');
+function animate(){
+  requestAnimationFrame(animate);
+  var dt=Math.min(clock.getDelta(),0.05),t=clock.elapsedTime;
+  if(document.getElementById('tglSpin').checked)cam.tTheta+=dt*0.35;
+  var k=1-Math.pow(0.0018,dt);
+  cam.theta+=(cam.tTheta-cam.theta)*k;cam.phi+=(cam.tPhi-cam.phi)*k;
+  cam.dist+=(cam.tDist-cam.dist)*k;cam.target.lerp(cam.tTarget,k);
+  camera.position.set(
+    cam.target.x+cam.dist*Math.sin(cam.phi)*Math.sin(cam.theta),
+    cam.target.y+cam.dist*Math.cos(cam.phi),
+    cam.target.z+cam.dist*Math.sin(cam.phi)*Math.cos(cam.theta));
+  camera.lookAt(cam.target);
+  updateParticles(t,dt);
+  renderer.render(scene,camera);
+  frames++;fpsT+=dt;
+  if(fpsT>=1){
+    var fps=Math.round(frames/fpsT);frames=0;fpsT=0;
+    fpsEl.textContent=fps+' FPS · Q'+quality;
+    if(fps<28&&quality>0)setQuality(quality-1);
+  }
+}
+animate();
+window.__anatomy={loadSpecies:loadSpecies,goLevel:goLevel,
+  get level(){return level;},get species(){return currentKey;}};
+})();
+</script>
+</body>
+</html>
