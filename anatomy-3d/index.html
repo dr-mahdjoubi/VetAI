@@ -138,7 +138,7 @@ ground.rotation.x=-Math.PI/2;ground.position.y=-0.02;ground.receiveShadow=true;s
 var grid=new THREE.PolarGridHelper(8.6,12,6,48,0x1d435c,0x14324a);grid.position.y=0.01;scene.add(grid);
 
 function mat(color,rough,extra){var m=new THREE.MeshStandardMaterial({color:color,roughness:rough==null?0.75:rough,metalness:0.03});
-  if(extra)for(var k in extra)m[k]=extra[k];return m;}
+  if(extra)for(var k in extra){if(k==='emissive')m.emissive.setHex(extra[k]);else m[k]=extra[k];}return m;}
 function mesh(geo,material,x,y,z,parent,id){
   var m=new THREE.Mesh(geo,material);m.position.set(x||0,y||0,z||0);
   m.castShadow=true;m.receiveShadow=true;if(id)m.userData.id=id;
@@ -299,7 +299,7 @@ function buildInner(key,G,c){
   [-1,1].forEach(function(s){
     var kid=ell(0.42,0.26,0.2,mat(0x8b3a4a,0.55),-bx*0.42,cy+by*0.32,s*bz*0.42,G.organs,'kidneys');
     kid.rotation.z=0.4;});
-  ell(0.34,0.34,0.3,mat(0xfde68a,0.6),-bx*0.78,cy-by*0.55,0,G.organs,'bladder');
+  ell(0.34,0.34,0.3,mat(0xd9a441,0.65),-bx*0.78,cy-by*0.55,0,G.organs,'bladder');
   if(ruminant){
     /* four-chambered stomach: rumen (left, huge), reticulum (cranial), omasum (right), abomasum (ventral) */
     ell(bx*0.52,by*0.72,bz*0.62,mat(0x9a7b4f,0.8),-bx*0.28,cy-by*0.08,-bz*0.18,G.organs,'rumen');
@@ -364,27 +364,292 @@ function buildHistology(){
   tube([[-2.6,0.2,-1.3],[0,0.45,-1.15],[2.6,0.15,-1.3]],0.06,mat(0xfacc15,0.45),g,'nerve-fibers');
   scene.add(g);return g;
 }
-/* ---------- LOD 4: cell & organelles ---------- */
+/* ---------- LOD 4: realistic cell & organelles ----------
+   Procedural cutaway: phospholipid bilayer with heads/tails, membrane
+   proteins + Na+/K+ pump, cytoskeleton, rough/smooth ER, Golgi,
+   lysosomes, peroxisomes, mitochondria with cristae, double nuclear
+   envelope with pores, chromatin and nucleolus. Repeated elements use
+   InstancedMesh; counts scale down on weak devices via setQuality. */
 function buildCell(){
   var g=new THREE.Group();g.position.set(0,2.4,0);g.visible=false;
-  var membrane=ell(3.1,2.5,2.5,mat(0x7dd3fc,0.15,{transparent:true,opacity:0.22,side:THREE.DoubleSide,depthWrite:false}),
-    0,0,0,g,'cell-membrane');
-  ell(1.15,1.15,1.15,mat(0x8b5cf6,0.5,{transparent:true,opacity:0.9}),-0.5,0.25,0,g,'nucleus');
-  ell(0.42,0.42,0.42,mat(0x5b21b6,0.5),-0.5,0.25,0.55,g,'nucleolus');
-  var dna=tube([[-1.3,0.9,0.7],[-0.7,0.2,0.95],[-0.1,0.85,0.7],[0.25,0.1,0.9]],0.07,mat(0xfbbf24,0.4),g,'dna');
-  [[1.5,0.9,0.6],[1.7,-0.7,-0.5],[0.4,-1.35,0.9],[-1.8,-0.9,-0.6],[0.9,1.35,-0.8]].forEach(function(p){
-    var mito=ell(0.72,0.36,0.36,mat(0xf97316,0.55),p[0],p[1],p[2],g,'mitochondria');
-    mito.rotation.z=Math.random();mito.rotation.y=Math.random();
-    ell(0.55,0.2,0.2,mat(0xfdba74,0.55),p[0],p[1],p[2],g,'cristae');});
-  for(var i=0;i<42;i++){var th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);
-    ell(0.07,0.07,0.07,mat(0x34d399,0.5),
-      2.2*Math.sin(ph)*Math.cos(th),1.8*Math.cos(ph),1.8*Math.sin(ph)*Math.sin(th),g,'ribosomes');}
-  for(var e=0;e<5;e++){var er=mesh(new THREE.TorusGeometry(1.45+e*0.16,0.07,8,40,Math.PI*1.25),
-    mat(0x38bdf8,0.55),-0.5,0.25,0,g,'endoplasmic-reticulum');er.rotation.set(e*0.5,e*0.8,0);}
-  for(var cix=0;cix<10;cix++){var a2=cix/10*Math.PI*2;
-    var ch=mesh(new THREE.CylinderGeometry(0.13,0.13,0.55,12),mat(0xfacc15,0.45),
-      Math.cos(a2)*3.05,Math.sin(a2)*2.45,0.6*Math.sin(a2*2),g,'ion-channels');
-    ch.rotation.z=a2+Math.PI/2;}
+  var seed=1234567;
+  function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;}
+  var R={x:3.2,y:2.55,z:2.55};
+  function surf(d,f){return new THREE.Vector3(d.x*R.x*f,d.y*R.y*f,d.z*R.z*f);}
+  var instanced=[];
+  function inst(geo,material,count,id){
+    var m=new THREE.InstancedMesh(geo,material,count);
+    m.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+    if(id)m.userData.id=id;m.userData.full=count;instanced.push(m);g.add(m);return m;}
+  var dummy=new THREE.Object3D(),Y=new THREE.Vector3(0,1,0);
+  function setInst(m,i,pos,normal,s){
+    dummy.position.copy(pos);
+    dummy.quaternion.setFromUnitVectors(Y,normal.clone().normalize());
+    dummy.scale.set(s,s,s);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);}
+  /* cytoplasm volume (back shell only, never blocks picking) */
+  var cellLight=new THREE.PointLight(0xffe9c9,0.5,16);cellLight.position.set(2.5,2.2,4.5);g.add(cellLight);
+  var cellFill=new THREE.PointLight(0x7dd3fc,0.28,14);cellFill.position.set(-3,-1.5,3);g.add(cellFill);
+  var cyto=ell(R.x,R.y,R.z,mat(0x164e63,0.25,{transparent:true,opacity:0.16,
+    side:THREE.BackSide,depthWrite:false}),0,0,0,g,'cytoplasm');
+  cyto.raycast=function(){};
+  /* --- phospholipid bilayer: heads + tails, front cutaway window --- */
+  var dirs=[],N=1050,i,phi,th,d;
+  for(i=0;i<N;i++){
+    var yy=1-(i/(N-1))*2,rr=Math.sqrt(Math.max(0,1-yy*yy)),tt=i*2.399963;
+    d=new THREE.Vector3(Math.cos(tt)*rr,yy,Math.sin(tt)*rr);
+    if(d.z>0.42&&d.x>-0.55&&d.y>-0.75)continue; /* cutaway opening */
+    dirs.push(d);
+  }
+  var heads=inst(new THREE.SphereGeometry(0.066,10,8),
+    mat(0xe05275,0.38,{emissive:0x2a0a14}),dirs.length*2,'phospholipid-bilayer');
+  var tails=inst(new THREE.CylinderGeometry(0.016,0.011,0.2,5),
+    mat(0xd9a441,0.65),dirs.length*4,'phospholipid-bilayer');
+  var glyco=inst(new THREE.SphereGeometry(0.035,7,6),mat(0x22b8cf,0.45),
+    Math.floor(dirs.length/3),'membrane-proteins');
+  dirs.forEach(function(dir,idx){
+    var nrm=new THREE.Vector3(dir.x/R.x,dir.y/R.y,dir.z/R.z).normalize();
+    var tan=new THREE.Vector3(-dir.z,0,dir.x);
+    if(tan.lengthSq()<0.01)tan.set(1,0,0);tan.normalize();
+    setInst(heads,idx*2,surf(dir,1).addScaledVector(nrm,0.1),nrm,1);
+    setInst(heads,idx*2+1,surf(dir,1).addScaledVector(nrm,-0.1),nrm,0.94);
+    for(var k=0;k<4;k++){
+      var outer=k<2,off=(k%2?0.035:-0.035);
+      var base=surf(dir,1).addScaledVector(nrm,outer?0.0:0.0)
+        .addScaledVector(tan,off);
+      setInst(tails,idx*4+k,base,nrm,1);
+    }
+    if(idx%3===0)setInst(glyco,Math.floor(idx/3),
+      surf(dir,1).addScaledVector(nrm,0.24),nrm,1);
+  });
+  /* --- membrane proteins, ion channels, Na+/K+ pump --- */
+  var channels=[],pump=null;
+  var chanDirs=[[0.95,0.35,0.25],[0.75,-0.55,0.35],[0.25,0.95,0.3],[-0.35,0.9,0.35],
+    [-0.95,0.3,0.3],[-0.9,-0.45,0.35],[-0.25,-0.95,0.3],[0.45,-0.85,0.35],
+    [0.1,0.25,0.97],[-0.65,0.55,-0.5],[0.65,0.6,-0.45],[0.2,-0.4,-0.9],
+    [-0.15,0.75,-0.65],[0.9,-0.1,-0.4]];
+  chanDirs.forEach(function(cd,ci){
+    var dir=new THREE.Vector3(cd[0],cd[1],cd[2]).normalize();
+    var pos=surf(dir,1),nrm=new THREE.Vector3(dir.x/R.x,dir.y/R.y,dir.z/R.z).normalize();
+    var isPump=(ci===0);
+    var grp=new THREE.Group();grp.position.copy(pos);
+    grp.quaternion.setFromUnitVectors(Y,nrm);g.add(grp);
+    var bodyCol=isPump?0xfb7185:(ci%3===0?0xd9a406:(ci%3===1?0x0e9f6e:0x1c7ed6));
+    for(var s2=0;s2<6;s2++){
+      var a=s2/6*Math.PI*2;
+      var sub=mesh(new THREE.CylinderGeometry(0.075,0.085,0.52,9),
+        mat(bodyCol,0.4,{emissive:isPump?0x4c0519:0x111111}),
+        Math.cos(a)*0.13,0,Math.sin(a)*0.13,grp,
+        isPump?'sodium-potassium-pump':'ion-channels');
+      sub.rotation.z=Math.cos(a)*0.14;sub.rotation.x=-Math.sin(a)*0.14;
+    }
+    var pore=mesh(new THREE.CylinderGeometry(0.075,0.075,0.56,12),
+      mat(0x0b2536,0.3,{transparent:true,opacity:0.85}),0,0,0,grp,
+      isPump?'sodium-potassium-pump':'ion-channels');
+    ell(0.17,0.1,0.17,mat(0xfef3c7,0.45),0,0.3,0,grp,
+      isPump?'sodium-potassium-pump':'membrane-proteins');
+    ell(0.15,0.09,0.15,mat(0xfef3c7,0.45),0,-0.3,0,grp,
+      isPump?'sodium-potassium-pump':'membrane-proteins');
+    channels.push({dir:dir,pos:pos,grp:grp});
+    if(isPump)pump=grp;
+  });
+  /* --- cytoskeleton: actin mesh + microtubules from centrosome --- */
+  var centroPos=new THREE.Vector3(0.62,0.82,-0.4);
+  for(i=0;i<16;i++){
+    var a1=rnd()*Math.PI*2,a2=rnd()*Math.PI*2;
+    tube([[Math.cos(a1)*2.7,(rnd()-0.5)*3.6,Math.sin(a1)*2.0],
+          [(rnd()-0.5)*3.4,(rnd()-0.5)*3.2,(rnd()-0.5)*3.0],
+          [Math.cos(a2)*2.7,(rnd()-0.5)*3.6,Math.sin(a2)*2.0]],
+      0.022,mat(0xf9a8d4,0.55,{transparent:true,opacity:0.75}),g,'cytoskeleton');
+  }
+  for(i=0;i<14;i++){
+    var md=new THREE.Vector3(rnd()*2-1,rnd()*2-1,rnd()*2-1).normalize();
+    var end=surf(md,0.9);
+    tube([[centroPos.x,centroPos.y,centroPos.z],
+          [(centroPos.x+end.x)/2+(rnd()-0.5)*0.5,(centroPos.y+end.y)/2+(rnd()-0.5)*0.5,(centroPos.z+end.z)/2],
+          [end.x,end.y,end.z]],0.03,mat(0xa5b4fc,0.5,{transparent:true,opacity:0.8}),g,'cytoskeleton');
+  }
+  /* centrosome: two perpendicular centrioles */
+  [[0,0,0,0],[0.16,0.12,0.05,Math.PI/2]].forEach(function(cp){
+    var cen=mesh(new THREE.CylinderGeometry(0.13,0.13,0.34,12),mat(0x818cf8,0.45),
+      centroPos.x+cp[0],centroPos.y+cp[1],centroPos.z+cp[2],g,'centrosome');
+    cen.rotation.z=cp[3];cen.rotation.x=0.5;
+    for(var b=0;b<9;b++){var ba=b/9*Math.PI*2;
+      ell(0.035,0.035,0.035,mat(0xe0e7ff,0.4),
+        centroPos.x+cp[0]+Math.cos(ba)*0.13,centroPos.y+cp[1]+(cp[3]?0:0.14),
+        centroPos.z+cp[2]+Math.sin(ba)*0.13,g,'centrosome');}
+  });
+  /* --- nucleus: double envelope, pores, chromatin, nucleolus --- */
+  var nucPos=new THREE.Vector3(-0.78,0.32,-0.15),nucR=1.06;
+  var nucCore=ell(nucR,nucR*0.96,nucR*0.96,
+    mat(0x7c3aed,0.35,{transparent:true,opacity:0.34,depthWrite:false}),
+    nucPos.x,nucPos.y,nucPos.z,g,'nucleus');
+  [1.0,1.09].forEach(function(f){
+    var env=ell(nucR*f,nucR*0.96*f,nucR*0.96*f,
+      mat(0xc4b5fd,0.2,{transparent:true,opacity:0.28,side:THREE.DoubleSide,depthWrite:false}),
+      nucPos.x,nucPos.y,nucPos.z,g,'nucleus');env.raycast=function(){};});
+  var pores=inst(new THREE.CylinderGeometry(0.075,0.075,0.16,10),
+    mat(0xfbbf24,0.4,{emissive:0x3a2703}),46,'nuclear-pores');
+  for(i=0;i<46;i++){
+    var pd=new THREE.Vector3(rnd()*2-1,rnd()*2-1,rnd()*1.4-0.2).normalize();
+    setInst(pores,i,nucPos.clone().addScaledVector(pd,nucR*1.045),pd,1);
+  }
+  for(i=0;i<8;i++){
+    var pts=[],base=new THREE.Vector3(nucPos.x+(rnd()-0.5)*0.9,
+      nucPos.y+(rnd()-0.5)*0.9,nucPos.z+(rnd()-0.5)*0.7);
+    for(var j=0;j<6;j++)pts.push([base.x+(rnd()-0.5)*1.15,
+      base.y+(rnd()-0.5)*1.15,base.z+0.25+(rnd()-0.5)*0.7]);
+    tube(pts,0.045,mat(i%2?0xf59e0b:0xdb2777,0.45),g,'chromatin');
+  }
+  ell(0.4,0.4,0.4,mat(0x4c1d95,0.5),nucPos.x+0.18,nucPos.y-0.08,nucPos.z+0.48,g,'nucleolus');
+  var nucDots=inst(new THREE.SphereGeometry(0.045,7,6),mat(0xa78bfa,0.5),90,'nucleolus');
+  for(i=0;i<90;i++){
+    var nd=new THREE.Vector3(rnd()*2-1,rnd()*2-1,rnd()*2-1).normalize();
+    setInst(nucDots,i,new THREE.Vector3(nucPos.x+0.18,nucPos.y-0.08,nucPos.z+0.48)
+      .addScaledVector(nd,0.4),nd,1);
+  }
+  /* --- endoplasmic reticulum (rough sheets + smooth tubes) --- */
+  for(i=0;i<6;i++){
+    var er=mesh(new THREE.TorusGeometry(1.28+i*0.15,0.085,9,44,Math.PI*1.3),
+      mat(0x0284c7,0.45,{transparent:true,opacity:0.68,emissive:0x082f49}),
+      nucPos.x,nucPos.y,nucPos.z-0.12+i*0.05,g,'endoplasmic-reticulum');
+    er.rotation.set(0.35+i*0.22,0.5+i*0.35,0.8+i*0.4);er.scale.z=0.62;
+  }
+  for(i=0;i<5;i++){
+    tube([[0.2,-0.7+i*0.28,-1.15],[1.05,-0.95+i*0.3,-0.95],[1.85,-0.65+i*0.26,-1.2]],
+      0.07,mat(0x22d3ee,0.45,{transparent:true,opacity:0.8}),g,'endoplasmic-reticulum');
+  }
+  /* ribosomes: free in cytosol + bound on rough ER */
+  var ribo=inst(new THREE.SphereGeometry(0.055,8,6),
+    mat(0x12b76a,0.45,{emissive:0x052e1b}),520,'ribosomes');
+  for(i=0;i<520;i++){
+    var rp;
+    if(i<300){ /* bound near ER sheets around nucleus */
+      var ra=rnd()*Math.PI*2,rp2=1.3+rnd()*0.85;
+      rp=new THREE.Vector3(nucPos.x+Math.cos(ra)*rp2,
+        nucPos.y+Math.sin(ra)*rp2*0.9,nucPos.z+(rnd()-0.5)*0.9);
+    }else{
+      var rd=new THREE.Vector3(rnd()*2-1,rnd()*2-1,rnd()*2-1).normalize();
+      rp=surf(rd,0.35+rnd()*0.55);
+      if(rp.distanceTo(nucPos)<nucR*1.25)rp.x+=1.5;
+    }
+    setInst(ribo,i,rp,new THREE.Vector3(0,1,0),0.8+rnd()*0.5);
+  }
+  /* cytoplasmic granules / protein crowding */
+  var gran=inst(new THREE.SphereGeometry(0.04,7,6),
+    mat(0x7cc7e8,0.5,{transparent:true,opacity:0.45}),650,'cytoplasm');
+  for(i=0;i<650;i++){
+    var gd=new THREE.Vector3(rnd()*2-1,rnd()*2-1,rnd()*2-1).normalize();
+    var gp=surf(gd,0.15+rnd()*0.78);
+    if(gp.distanceTo(nucPos)<nucR*1.15)gp.x+=1.8;
+    setInst(gran,i,gp,gd,0.6+rnd());
+  }
+  /* --- Golgi apparatus: curved cisternae + budding vesicles --- */
+  var golgi=new THREE.Group();golgi.position.set(1.72,1.08,-0.55);
+  golgi.rotation.set(0.3,-0.5,0.45);g.add(golgi);
+  for(i=0;i<6;i++){
+    var cis=ell(0.78-i*0.07,0.11,0.42-i*0.03,
+      mat(i%2?0xf472b6:0xec4899,0.45,{emissive:0x3b0a24}),
+      0,(i-2.5)*0.17,0,golgi,'golgi-apparatus');
+    cis.rotation.z=(i-2.5)*0.06;
+  }
+  var vesicles=[];
+  for(i=0;i<9;i++){
+    var v=ell(0.11,0.11,0.11,mat(0xfbcfe8,0.35,{transparent:true,opacity:0.92}),
+      0.75+rnd()*0.5,(rnd()-0.5)*0.9,(rnd()-0.5)*0.7,golgi,'golgi-apparatus');
+    vesicles.push({m:v,ph:rnd()*Math.PI*2,base:v.position.clone()});
+  }
+  /* --- mitochondria with folded cristae --- */
+  var bobbers=[];
+  function mitochondrion(x,y,z,rz,ry,s){
+    var mg=new THREE.Group();mg.position.set(x,y,z);mg.rotation.set(0,ry,rz);
+    mg.scale.set(s,s,s);g.add(mg);
+    ell(0.78,0.4,0.4,mat(0xea580c,0.4,{transparent:true,opacity:0.88,emissive:0x431407}),
+      0,0,0,mg,'mitochondria');
+    ell(0.68,0.3,0.3,mat(0xfdba74,0.5,{transparent:true,opacity:0.55}),
+      0,0,0,mg,'mitochondria');
+    for(var c2=0;c2<7;c2++){
+      var cx=-0.55+c2*0.18;
+      tube([[cx,-0.26,0.12],[cx+0.09,0,0.2],[cx,0.26,0.12],[cx-0.05,0.05,-0.08]],
+        0.045,mat(0xfff7ed,0.45,{emissive:0x7c2d12}),mg,'cristae');
+    }
+    for(var q=0;q<12;q++)ell(0.035,0.035,0.035,mat(0x7c2d12,0.5),
+      (rnd()-0.5)*1.1,(rnd()-0.5)*0.4,(rnd()-0.5)*0.4,mg,'mitochondria');
+    bobbers.push({m:mg,baseY:y,ph:rnd()*Math.PI*2,rz:rz});
+    return mg;
+  }
+  mitochondrion(1.85,0.25,0.75,0.4,0.3,1);
+  mitochondrion(1.55,-1.25,-0.45,-0.5,0.8,0.92);
+  mitochondrion(0.25,-1.65,0.95,0.15,-0.4,1.05);
+  mitochondrion(-2.15,-1.15,0.55,0.9,0.2,0.88);
+  mitochondrion(-2.3,1.25,-0.6,-0.35,0.6,0.95);
+  mitochondrion(0.75,1.75,0.85,0.55,-0.7,0.8);
+  /* --- lysosomes + peroxisomes --- */
+  [[2.25,-0.55,0.15],[-1.15,-1.75,-0.5],[0.95,-0.85,1.35],[-2.5,0.15,0.9],[1.15,0.55,1.55]]
+  .forEach(function(p){
+    ell(0.3,0.3,0.3,mat(0xa21caf,0.4,{transparent:true,opacity:0.92,emissive:0x2e1065}),
+      p[0],p[1],p[2],g,'lysosomes');
+    for(var q=0;q<8;q++)ell(0.05,0.05,0.05,mat(0xf0abfc,0.5),
+      p[0]+(rnd()-0.5)*0.36,p[1]+(rnd()-0.5)*0.36,p[2]+(rnd()-0.5)*0.36,g,'lysosomes');
+  });
+  [[2.45,0.95,-0.15],[-0.35,1.9,0.55],[0.35,-1.15,-1.45],[-2.55,-0.75,-0.7]]
+  .forEach(function(p){
+    ell(0.26,0.26,0.26,mat(0x0d9488,0.4,{transparent:true,opacity:0.92,emissive:0x042f2e}),
+      p[0],p[1],p[2],g,'peroxisomes');
+    var core=mesh(new THREE.BoxGeometry(0.2,0.2,0.2),mat(0x99f6e4,0.35),
+      p[0],p[1],p[2],g,'peroxisomes');core.rotation.set(0.6,0.4,0.3);
+  });
+  /* --- directed molecular exchange through channels ---
+     O2/glucose/K+/Ca2+ inward, CO2/Na+ outward (pump: 3 Na+ out, 2 K+ in) */
+  var EX=[
+    {c:0xf87171,n:46,ch:[0,2,4,8],dir:1,sp:0.16},   /* O2 in */
+    {c:0xa78bfa,n:40,ch:[1,3,5,9],dir:-1,sp:0.15},  /* CO2 out */
+    {c:0xfb923c,n:30,ch:[6,10],dir:1,sp:0.1},       /* glucose in */
+    {c:0x34d399,n:30,ch:[0],dir:-1,sp:0.22},        /* Na+ out via pump */
+    {c:0x38bdf8,n:22,ch:[0],dir:1,sp:0.18},         /* K+ in via pump */
+    {c:0xfbbf24,n:24,ch:[7,11],dir:1,sp:0.2}        /* Ca2+ in */
+  ];
+  var exSystems=EX.map(function(cfg){
+    var geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(cfg.n*3),3));
+    var pts=new THREE.Points(geo,new THREE.PointsMaterial({color:cfg.c,size:0.15,
+      transparent:true,opacity:0.98,depthWrite:false}));
+    pts.frustumCulled=false;pts.raycast=function(){};g.add(pts);
+    var seeds=[];for(var i2=0;i2<cfg.n;i2++)seeds.push({u:rnd(),
+      ch:cfg.ch[i2%cfg.ch.length],sw:(rnd()-0.5)*0.5,off:(rnd()-0.5)*0.22});
+    return {cfg:cfg,pts:pts,seeds:seeds};
+  });
+  g.userData.animate=function(t){
+    bobbers.forEach(function(b){
+      b.m.position.y=b.baseY+Math.sin(t*0.9+b.ph)*0.05;
+      b.m.rotation.z=b.rz+Math.sin(t*0.6+b.ph)*0.05;});
+    golgi.rotation.z=0.45+Math.sin(t*0.5)*0.04;
+    vesicles.forEach(function(v){
+      var u=(t*0.14+v.ph)%1;
+      v.m.position.set(v.base.x+u*1.15,v.base.y+Math.sin(u*9+v.ph)*0.08,
+        v.base.z+u*0.35);
+      var sc=1-u*0.35;v.m.scale.set(0.11*sc,0.11*sc,0.11*sc);});
+    if(pump){var ps=1+Math.sin(t*4.2)*0.09;pump.scale.set(ps,1,ps);
+      pump.rotation.y=Math.sin(t*4.2)*0.35;}
+    exSystems.forEach(function(sys){
+      var pos=sys.pts.geometry.attributes.position;
+      sys.seeds.forEach(function(s,i3){
+        var u=(s.u+t*sys.cfg.sp)%1;
+        var f=sys.cfg.dir>0?(1.34-u*0.72):(0.62+u*0.72);
+        var ch=channels[s.ch],p=surf(ch.dir,f);
+        p.x+=Math.sin(u*12+s.sw*9)*0.05+s.off*0.3;
+        p.y+=Math.cos(u*10+s.sw*7)*0.05;
+        p.z+=s.off;
+        pos.setXYZ(i3,p.x,p.y,p.z);
+      });
+      pos.needsUpdate=true;
+    });
+  };
+  g.userData.setQuality=function(q){
+    var frac=q===2?1:(q===1?0.62:0.36);
+    instanced.forEach(function(m){m.count=Math.max(8,Math.floor(m.userData.full*frac));});
+    exSystems.forEach(function(sys){
+      sys.pts.geometry.setDrawRange(0,Math.floor(sys.cfg.n*(q===2?1:(q===1?0.7:0.45))));});
+  };
   scene.add(g);return g;
 }
 var histoGroup=buildHistology(),cellGroup=buildCell();
@@ -437,7 +702,7 @@ function updateParticles(t,dt){
     }
     pos.needsUpdate=true;
   });
-  if(ionGroup.visible)ionSystems.forEach(function(sys){
+  if(ionGroup.visible&&level!==4)ionSystems.forEach(function(sys){
     var pos=sys.pts.geometry.attributes.position;
     for(var i=0;i<sys.seeds.length;i++){var s=sys.seeds[i];
       if(level===4){ /* exchange across membrane channels */
@@ -478,7 +743,7 @@ var EXTRA_INFO={
  alveoli:{ar:'الحويصلات الهوائية',latin:'Alveoli pulmonis',en:'Alveoli',desc:'أكياس دقيقة يتم عبر جدارها تبادل الغازات مع الشعيرات الدموية.'},
  capillaries:{ar:'الشعيرات الدموية',latin:'Vasa capillaria',en:'Capillaries',desc:'أدق الأوعية، يتم عبرها تبادل الأكسجين والمغذيات والفضلات مع الأنسجة.'},
  'nerve-fibers':{ar:'الألياف العصبية',latin:'Neurofibrae',en:'Nerve fibers',desc:'محاور عصبية تنقل الإشارات الكهربائية بين الجهاز العصبي المركزي والأعضاء.'},
- 'cell-membrane':{ar:'غشاء الخلية',latin:'Membrana cellularis',en:'Cell membrane',desc:'طبقة فوسفوليبيدية مزدوجة ذات نفاذية اختيارية تنظم تبادل العناصر عبر القنوات والناقلات.'},
+ 'cell-membrane':{ar:'غشاء الخلية',latin:'Membrana cellularis',en:'Cell membrane',desc:'طبقة فوسفوليبيدية مزدوجة برؤوس وذيول وبروتينات وقنوات ومضخة Na⁺/K⁺؛ انقر الرؤوس الوردية أو القنوات لمعرفة مكوناتها.'},
  nucleus:{ar:'النواة',latin:'Nucleus',en:'Nucleus',desc:'تحوي المادة الوراثية DNA وتتحكم في نشاط الخلية وانقسامها.'},
  nucleolus:{ar:'النوية',latin:'Nucleolus',en:'Nucleolus',desc:'موقع تصنيع الرنا الريبوسومي داخل النواة.'},
  dna:{ar:'الحمض النووي',latin:'DNA',en:'DNA',desc:'يحمل المعلومات الوراثية على هيئة جينات.'},
@@ -486,7 +751,18 @@ var EXTRA_INFO={
  cristae:{ar:'الأعراف الميتوكوندرية',latin:'Cristae mitochondriales',en:'Cristae',desc:'انثناءات الغشاء الداخلي التي تزيد سطح إنتاج الطاقة.'},
  ribosomes:{ar:'الريبوسومات',latin:'Ribosomata',en:'Ribosomes',desc:'مواقع تصنيع البروتين من الرنا الرسول.'},
  'endoplasmic-reticulum':{ar:'الشبكة الإندوبلازمية',latin:'Reticulum endoplasmicum',en:'Endoplasmic reticulum',desc:'شبكة أغشية لتصنيع البروتينات والدهون ونقلها.'},
- 'ion-channels':{ar:'القنوات الأيونية',latin:'Canales ionici',en:'Ion channels',desc:'بروتينات غشائية تسمح بمرور أيونات محددة مثل Na⁺ وK⁺ وCa²⁺.'}
+ 'ion-channels':{ar:'القنوات الأيونية',latin:'Canales ionici',en:'Ion channels',desc:'بروتينات غشائية تسمح بمرور أيونات محددة مثل Na⁺ وK⁺ وCa²⁺.'},
+ 'phospholipid-bilayer':{ar:'الطبقة الفوسفوليبيدية المزدوجة',latin:'Stratum phospholipidicum duplex',en:'Phospholipid bilayer',desc:'رؤوس قطبية محبة للماء نحو الخارج والداخل، وذيول دهنية كارهة للماء في الوسط؛ أساس نفاذية الغشاء الاختيارية.'},
+ 'membrane-proteins':{ar:'البروتينات الغشائية',latin:'Proteina membranacea',en:'Membrane proteins',desc:'ناقلات ومستقبلات وقنوات مدمجة في الغشاء تنظم النقل والإشارات والتعرف الخلوي.'},
+ 'sodium-potassium-pump':{ar:'مضخة الصوديوم والبوتاسيوم',latin:'Antlia Na⁺/K⁺-ATPase',en:'Na⁺/K⁺ pump',desc:'نقل نشط يستهلك ATP: يخرج 3 أيونات Na⁺ ويدخل أيوني K⁺، محافظًا على جهد الغشاء وتوازن الخلية.'},
+ cytoplasm:{ar:'السيتوبلازم',latin:'Cytoplasma',en:'Cytoplasm',desc:'وسط مائي هلامي مزدحم بالبروتينات والحبيبات، تجري فيه التفاعلات الأيضية وتتحرك العضيات على الهيكل الخلوي.'},
+ cytoskeleton:{ar:'الهيكل الخلوي',latin:'Cytoskeleton',en:'Cytoskeleton',desc:'خيوط أكتين وأنابيب دقيقة وخيوط وسيطة تحفظ شكل الخلية وتنظم حركة العضيات والحويصلات وانقسامها.'},
+ centrosome:{ar:'الجسيم المركزي',latin:'Centrosoma',en:'Centrosome',desc:'مريكزان متعامدان ينظمان الأنابيب الدقيقة ويشكلان قطبي المغزل عند الانقسام.'},
+ 'golgi-apparatus':{ar:'جهاز غولجي',latin:'Apparatus golgiensis',en:'Golgi apparatus',desc:'أكياس غشائية مقوسة تعدّل البروتينات والدهون وتغلفها في حويصلات للإفراز أو لليزوسومات.'},
+ lysosomes:{ar:'الليزوسومات',latin:'Lysosomata',en:'Lysosomes',desc:'حويصلات حمضية بإنزيمات هاضمة تفكك الجزيئات والعضيات التالفة والمواد المبتلعة.'},
+ peroxisomes:{ar:'البيروكسيسومات',latin:'Peroxisomata',en:'Peroxisomes',desc:'عضيات تؤكسد الأحماض الدهنية طويلة السلسلة وتفكك بيروكسيد الهيدروجين بالكاتالاز.'},
+ 'nuclear-pores':{ar:'المسام النووية',latin:'Pori nucleares',en:'Nuclear pores',desc:'مركبات بروتينية في الغشاء النووي المزدوج تنظم تبادل الرنا والبروتينات بين النواة والسيتوبلازم.'},
+ chromatin:{ar:'الكروماتين',latin:'Chromatinum',en:'Chromatin',desc:'DNA ملتف حول بروتينات الهستون؛ يتكثف إلى كروموسومات عند انقسام الخلية.'}
 };
 var current=null,currentKey='dog',speciesData=null,level=1,highlighted=null;
 var layerState={};LAYERS.forEach(function(l){layerState[l.key]={visible:true,opacity:1};});
@@ -614,6 +890,8 @@ function goLevel(n,point){
   else if(level===3){cam.tTarget.set(0,2.2,0);cam.tDist=8.5;}
   else{cam.tTarget.set(0,2.4,0);cam.tDist=9.5;}
   applyLayers();
+  if(level===4)hud.innerHTML='<b>🧫 الخلية</b> · <i>Cellula</i><br>انقر أي عضية لمعرفتها — غشاء فوسفوليبيدي مزدوج وتبادل عناصر عبر القنوات';
+  else if(level===3)hud.innerHTML='<b>🔬 النسيج</b> · <i>Textus</i><br>انقر بنية نسيجية لمعرفتها';
 }
 document.getElementById('zIn').onclick=function(){goLevel(level+1);};
 document.getElementById('zOut').onclick=function(){goLevel(level-1);};
@@ -677,6 +955,7 @@ function setQuality(q){
   renderer.setPixelRatio(q===2?Math.min(devicePixelRatio||1,2):(q===1?1.25:1));
   renderer.shadowMap.enabled=q>0;sun.castShadow=q>0;
   bloodSystems.forEach(function(s){s.pts.visible=q>0||Math.random()<0.5;});
+  if(cellGroup.userData.setQuality)cellGroup.userData.setQuality(q);
   resize();
 }
 setQuality(2);resize();
@@ -696,6 +975,7 @@ function animate(){
     cam.target.z+cam.dist*Math.sin(cam.phi)*Math.cos(cam.theta));
   camera.lookAt(cam.target);
   updateParticles(t,dt);
+  if(level===4&&cellGroup.userData.animate)cellGroup.userData.animate(t);
   renderer.render(scene,camera);
   frames++;fpsT+=dt;
   if(fpsT>=1){
@@ -706,7 +986,7 @@ function animate(){
 }
 animate();
 window.__anatomy={loadSpecies:loadSpecies,goLevel:goLevel,
-  get level(){return level;},get species(){return currentKey;}};
+  get level(){return level;},get species(){return currentKey;},cellGroup:cellGroup};
 })();
 </script>
 <script>
