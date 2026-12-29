@@ -46,6 +46,11 @@ h1{font-size:clamp(19px,3.4vw,28px);margin:0}.sub{color:var(--mut);font-size:13p
 #structs button{border:1px solid var(--bd);background:var(--card2);color:var(--fg);border-radius:999px;padding:5px 10px;cursor:pointer;font-size:12px}
 #structs button:hover{border-color:var(--a1)}
 footer{padding:0 18px 26px;color:var(--mut);font-size:12.5px;line-height:1.9}
+#hero{margin:6px 18px 2px;background:var(--card);border:1px solid var(--bd);border-radius:18px;overflow:hidden}
+#hero img{display:block;width:100%;height:auto;max-height:520px;object-fit:cover;object-position:center 38%}
+#hero figcaption{padding:9px 14px;color:var(--mut);font-size:13px;line-height:1.8}
+#hero figcaption b{color:var(--fg)}
+#hero figcaption i{color:var(--a2)}
 #fps{position:absolute;top:10px;inset-inline-end:10px;background:rgba(7,20,29,.7);border-radius:9px;padding:4px 9px;font-size:11px;color:var(--mut);direction:ltr}
 </style>
 </head>
@@ -58,6 +63,10 @@ footer{padding:0 18px 26px;color:var(--mut);font-size:12.5px;line-height:1.9}
   <a href="../">← العودة إلى منصة VetAI</a>
 </header>
 <nav id="species" aria-label="الأنواع الحيوانية"></nav>
+<figure id="hero">
+  <img id="heroImg" src="../img/anatomy/dog.webp" width="1400" height="1050" fetchpriority="high" alt="نموذج تشريحي واقعي للكلب يكشف الهيكل العظمي والعضلات">
+  <figcaption id="heroCap"><b>🐶 الكلب</b> · <i>Canis lupus familiaris</i> — قطع تشريحي واقعي يكشف الهيكل العظمي والعضلات المخططة، ويتبدل مع اختيار النوع أعلاه.</figcaption>
+</figure>
 <div id="wrap">
   <aside>
     <section class="panel">
@@ -698,6 +707,35 @@ function animate(){
 animate();
 window.__anatomy={loadSpecies:loadSpecies,goLevel:goLevel,
   get level(){return level;},get species(){return currentKey;}};
+})();
+</script>
+<script>
+/* صورة رئيسية واقعية تتبدل مع النوع المختار — طبقة إضافية لا تمس منطق النموذج */
+(function(){
+'use strict';
+var INFO={
+ dog:{ar:'الكلب',icon:'🐶',latin:'Canis lupus familiaris',cap:'قطع تشريحي واقعي يكشف الهيكل العظمي والعضلات المخططة'},
+ cat:{ar:'القط',icon:'🐱',latin:'Felis catus',cap:'قطع تشريحي واقعي يكشف القفص الصدري والعضلات والأوتار'},
+ cow:{ar:'البقرة',icon:'🐄',latin:'Bos taurus',cap:'قطع تشريحي واقعي يكشف القلب والمعدة الرباعية والأمعاء والضرع'},
+ chicken:{ar:'الدجاجة',icon:'🐔',latin:'Gallus gallus domesticus',cap:'قطع تشريحي واقعي يكشف الحوصلة والأكياس الهوائية وعارضة القص'},
+ sheep:{ar:'الخروف',icon:'🐑',latin:'Ovis aries',cap:'قطع تشريحي واقعي يكشف الكرش والهيكل العظمي والعضلات تحت الصوف'}
+};
+var img=document.getElementById('heroImg'),cap=document.getElementById('heroCap');
+if(!img||!cap)return;
+function show(key){
+  var d=INFO[key]; if(!d)return;
+  img.src='../img/anatomy/'+key+'.webp';
+  img.alt='نموذج تشريحي واقعي — '+d.ar+' ('+d.latin+')';
+  cap.innerHTML='<b>'+d.icon+' '+d.ar+'</b> · <i>'+d.latin+'</i> — '+d.cap+'، ويتبدل مع اختيار النوع أعلاه.';
+}
+document.getElementById('species').addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('.sp'):null;
+  if(b&&b.dataset.key)show(b.dataset.key);
+});
+/* تحميل كسول: بقية الصور تُجلب في وقت الخمول بعد استقرار الصفحة */
+function prefetch(){Object.keys(INFO).forEach(function(k){if(k!=='dog'){var i=new Image();i.src='../img/anatomy/'+k+'.webp';}});}
+if('requestIdleCallback' in window)requestIdleCallback(prefetch,{timeout:6000});
+else setTimeout(prefetch,3500);
 })();
 </script>
 </body>
