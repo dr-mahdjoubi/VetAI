@@ -23,7 +23,7 @@ h1{font-size:clamp(19px,3.4vw,28px);margin:0}.sub{color:var(--mut);font-size:13p
 .panel h2{font-size:16px;margin:2px 0 10px}
 #stage{position:relative;background:radial-gradient(120% 120% at 50% 20%,#123a52,#07141d 70%);border:1px solid var(--bd);border-radius:18px;overflow:hidden;min-height:520px}
 #cv{display:block;width:100%;height:100%;min-height:520px;touch-action:none;cursor:grab}
-#hud{position:absolute;top:10px;inset-inline-start:10px;background:rgba(7,20,29,.78);border:1px solid var(--bd);border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.7;max-width:78%}
+#hud{position:absolute;top:10px;inset-inline-start:10px;background:rgba(7,20,29,.88);border:1px solid var(--bd);border-radius:12px;padding:9px 13px;font-size:14px;line-height:1.75;max-width:78%;text-shadow:0 1px 2px rgba(0,0,0,.65);backdrop-filter:blur(3px)}
 #hud b{color:var(--a1)}
 .zoomBtns{position:absolute;bottom:14px;inset-inline-end:14px;display:flex;flex-direction:column;gap:8px}
 .zoomBtns button{width:46px;height:46px;border-radius:14px;border:1px solid var(--bd);background:rgba(13,34,49,.92);color:var(--fg);font-size:24px;cursor:pointer}
@@ -57,7 +57,7 @@ footer{padding:0 18px 26px;color:var(--mut);font-size:12.5px;line-height:1.9}
 .peelBtns button{border:1px solid var(--bd);background:var(--card2);color:var(--fg);border-radius:10px;padding:7px 11px;cursor:pointer;font-size:12.5px}
 .peelBtns button.on{border-color:var(--a2);color:var(--a2);box-shadow:0 0 0 1px var(--a2) inset}
 #pin{position:absolute;transform:translate(-50%,-100%);pointer-events:none;display:none;z-index:5;text-align:center}
-#pin .pinLbl{background:rgba(7,20,29,.92);border:1px solid var(--a2);color:var(--fg);border-radius:10px;padding:3px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+#pin .pinLbl{background:rgba(7,20,29,.95);border:1.5px solid var(--a2);color:#fff;border-radius:10px;padding:4px 11px;font-size:13.5px;font-weight:800;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.8);box-shadow:0 4px 14px rgba(0,0,0,.45)}
 #pin .pinLbl i{color:var(--a2);font-weight:400}
 #pin .pinDot{width:11px;height:11px;margin:3px auto 0;border-radius:50%;background:var(--a2);box-shadow:0 0 0 3px rgba(251,191,36,.35)}
 #info .fld{margin-top:8px;font-size:13.5px;line-height:1.9;color:var(--mut)}
@@ -147,54 +147,195 @@ var LAYERS=[
 ];
 var LOD=[{n:1,ar:'١ الجسم الكامل'},{n:2,ar:'٢ العضو'},{n:3,ar:'٣ النسيج'},{n:4,ar:'٤ الخلية'}];
 var stage=document.getElementById('stage'),canvas=document.getElementById('cv');
-var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
+var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true,powerPreference:'high-performance',stencil:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
 renderer.localClippingEnabled=true;
 var scene=new THREE.Scene();scene.fog=new THREE.Fog(0x07141d,34,80);
 var camera=new THREE.PerspectiveCamera(45,1,0.1,200);
 var cam={theta:0.7,phi:1.12,dist:15,target:new THREE.Vector3(0,1.6,0),
          tTheta:0.7,tPhi:1.12,tDist:15,tTarget:new THREE.Vector3(0,1.6,0)};
-scene.add(new THREE.HemisphereLight(0xcfefff,0x1a2b1f,0.72));
-var sun=new THREE.DirectionalLight(0xffffff,1.0);sun.position.set(7,12,6);sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-var rim=new THREE.DirectionalLight(0x7dd3fc,0.55);rim.position.set(-8,5,-7);scene.add(rim);
-var fill=new THREE.DirectionalLight(0xffe3c2,0.38);fill.position.set(-6,4,9);scene.add(fill);
+scene.add(new THREE.HemisphereLight(0xd8f2ff,0x24301f,0.55));
+var sun=new THREE.DirectionalLight(0xfff4e0,1.25);sun.position.set(7,12,6);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=4;sun.shadow.bias=-0.0004;
+sun.shadow.camera.left=-9;sun.shadow.camera.right=9;sun.shadow.camera.top=9;sun.shadow.camera.bottom=-9;
+sun.shadow.camera.near=2;sun.shadow.camera.far=32;scene.add(sun);
+var rim=new THREE.DirectionalLight(0x7dd3fc,0.75);rim.position.set(-8,5,-7);scene.add(rim);
+var fill=new THREE.DirectionalLight(0xffe3c2,0.3);fill.position.set(-6,4,9);scene.add(fill);
 var ground=new THREE.Mesh(new THREE.CircleGeometry(9,48),
-  new THREE.MeshStandardMaterial({color:0x081c29,roughness:1}));
+  new THREE.MeshStandardMaterial({color:0x061826,roughness:1}));
 ground.rotation.x=-Math.PI/2;ground.position.y=-0.02;ground.receiveShadow=true;scene.add(ground);
 var grid=new THREE.PolarGridHelper(8.6,12,6,48,0x1d435c,0x14324a);grid.position.y=0.01;scene.add(grid);
 var medGrid=new THREE.GridHelper(18,36,0x1d435c,0x10293c);medGrid.position.y=0.005;
-medGrid.material.transparent=true;medGrid.material.opacity=0.26;scene.add(medGrid);
+medGrid.material.transparent=true;medGrid.material.opacity=0.16;scene.add(medGrid);
 
-var _noiseTex=(function(){try{var cv=document.createElement('canvas');cv.width=cv.height=128;
-  var cx=cv.getContext('2d'),im=cx.createImageData(128,128),sd=987654321;
-  for(var i=0;i<im.data.length;i+=4){sd=(sd*1103515245+12345)%2147483648;
-    var v=118+(sd%60);im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}
-  cx.putImageData(im,0,0);var tx=new THREE.CanvasTexture(cv);
-  tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(6,6);return tx;}catch(e){return null;}})();
-function mat(color,rough,extra){var m=new THREE.MeshStandardMaterial({color:color,roughness:rough==null?0.75:rough,metalness:0.03,bumpMap:_noiseTex,bumpScale:0.012});
-  if(extra)for(var k in extra){if(k==='emissive')m.emissive.setHex(extra[k]);else m[k]=extra[k];}return m;}
+/* Procedural canvas textures (no external files): short fur, striated
+   muscle fibers, porous bone, fine skin grain — color + bump maps. */
+function makeTex(size,draw,rx,ry){
+  try{var cv=document.createElement('canvas');cv.width=cv.height=size;
+  var cx=cv.getContext('2d');draw(cx,size);
+  var tx=new THREE.CanvasTexture(cv);
+  tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(rx||4,ry||4);
+  tx.anisotropy=8;tx.encoding=THREE.sRGBEncoding;return tx;}catch(e){return null;}
+}
+function rng(seed){return function(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};}
+var TEX={
+ fur:makeTex(256,function(cx,s){var r=rng(4242);cx.fillStyle='#e2e2e2';cx.fillRect(0,0,s,s);
+   for(var i=0;i<3400;i++){var x=r()*s,y=r()*s,l=6+r()*10,g=196+Math.floor(r()*52);
+     cx.strokeStyle='rgb('+g+','+g+','+g+')';cx.lineWidth=1.1;
+     cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+(r()-0.5)*3,y+l);cx.stroke();}},5,3),
+ wool:makeTex(256,function(cx,s){var r=rng(777);cx.fillStyle='#d8d8d8';cx.fillRect(0,0,s,s);
+   for(var i=0;i<900;i++){var x=r()*s,y=r()*s,g=165+Math.floor(r()*90);
+     cx.strokeStyle='rgb('+g+','+g+','+g+')';cx.lineWidth=1.6;
+     cx.beginPath();cx.arc(x,y,3+r()*6,r()*3,r()*3+3.6);cx.stroke();}},4,3),
+ muscle:makeTex(256,function(cx,s){var r=rng(1313);cx.fillStyle='#b9b9b9';cx.fillRect(0,0,s,s);
+   for(var x=0;x<s;x+=3){var g=140+Math.floor(Math.abs(Math.sin(x*0.55))*80+r()*25);
+     cx.fillStyle='rgb('+g+','+g+','+g+')';cx.fillRect(x,0,2,s);}
+   for(var i=0;i<260;i++){var y=r()*s;cx.strokeStyle='rgba(235,235,235,.5)';cx.lineWidth=1;
+     cx.beginPath();cx.moveTo(0,y);cx.bezierCurveTo(s*0.3,y+4,s*0.7,y-4,s,y+2);cx.stroke();}},3,2),
+ bone:makeTex(256,function(cx,s){var r=rng(909);cx.fillStyle='#dedede';cx.fillRect(0,0,s,s);
+   for(var i=0;i<2400;i++){var x=r()*s,y=r()*s,g=150+Math.floor(r()*80);
+     cx.fillStyle='rgba('+g+','+g+','+g+',.55)';
+     cx.beginPath();cx.arc(x,y,0.6+r()*1.9,0,6.29);cx.fill();}
+   for(var j=0;j<130;j++){var x2=r()*s,y2=r()*s;cx.strokeStyle='rgba(120,120,120,.35)';
+     cx.beginPath();cx.moveTo(x2,y2);cx.lineTo(x2+(r()-0.5)*26,y2+(r()-0.5)*10);cx.stroke();}},3,3),
+ skin:makeTex(256,function(cx,s){var r=rng(515);cx.fillStyle='#d2d2d2';cx.fillRect(0,0,s,s);
+   for(var i=0;i<3600;i++){var x=r()*s,y=r()*s,g=165+Math.floor(r()*70);
+     cx.fillStyle='rgba('+g+','+g+','+g+',.6)';cx.fillRect(x,y,1.6,1.6);}
+   for(var j=0;j<200;j++){var x2=r()*s,y2=r()*s;cx.strokeStyle='rgba(140,140,140,.4)';
+     cx.beginPath();cx.moveTo(x2,y2);cx.lineTo(x2+(r()-0.5)*14,y2+(r()-0.5)*14);cx.stroke();}},4,4),
+ feather:makeTex(256,function(cx,s){var r=rng(2024);cx.fillStyle='#d6d6d6';cx.fillRect(0,0,s,s);
+   for(var y=0;y<s;y+=16)for(var x=0;x<s;x+=22){var g=170+Math.floor(r()*70);
+     cx.strokeStyle='rgb('+g+','+g+','+g+')';cx.lineWidth=1.6;
+     cx.beginPath();cx.arc(x+((y/16)%2)*11,y+16,13,Math.PI,0);cx.stroke();}},4,3)
+};
+var _noiseTex=TEX.skin;
+function mat(color,rough,extra){var kind=extra&&extra.tex;var tx=kind?TEX[kind]:_noiseTex;
+  var m=new THREE.MeshStandardMaterial({color:color,roughness:rough==null?0.75:rough,metalness:0.02,map:tx||null,bumpMap:tx||null,bumpScale:kind==='fur'||kind==='wool'?0.014:(kind==='muscle'?0.02:0.012)});
+  if(extra)for(var k in extra){if(k==='tex')continue;if(k==='emissive')m.emissive.setHex(extra[k]);else m[k]=extra[k];}return m;}
 function mesh(geo,material,x,y,z,parent,id){
   var m=new THREE.Mesh(geo,material);m.position.set(x||0,y||0,z||0);
   m.castShadow=true;m.receiveShadow=true;if(id)m.userData.id=id;
   (parent||scene).add(m);return m;}
 function ell(rx,ry,rz,material,x,y,z,parent,id){
-  var m=mesh(new THREE.SphereGeometry(1,36,26),material,x,y,z,parent,id);
+  var m=mesh(new THREE.SphereGeometry(1,48,34),material,x,y,z,parent,id);
   m.scale.set(rx,ry,rz);return m;}
 function tube(points,radius,material,parent,id){
   var curve=new THREE.CatmullRomCurve3(points.map(function(p){return new THREE.Vector3(p[0],p[1],p[2]);}));
-  var m=mesh(new THREE.TubeGeometry(curve,42,radius,10,false),material,0,0,0,parent,id);
+  var m=mesh(new THREE.TubeGeometry(curve,64,radius,12,false),material,0,0,0,parent,id);
   m.userData.curve=curve;return m;}
 function bone(x1,y1,z1,x2,y2,z2,r,parent,id){
   var a=new THREE.Vector3(x1,y1,z1),b=new THREE.Vector3(x2,y2,z2);
-  var len=a.distanceTo(b),m=mesh(new THREE.CylinderGeometry(r,r*0.85,len,12),
-    mat(0xf3ead8,0.6),0,0,0,parent,id);
+  var len=a.distanceTo(b);
+  var m=mesh(longBoneGeo(len,r*1.15),mat(0xf3ead8,0.58,{tex:'bone'}),0,0,0,parent,id);
   m.position.copy(a).add(b).multiplyScalar(0.5);
   m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());
-  ell(r*1.7,r*1.7,r*1.7,m.material,x1,y1,z1,parent,id);
-  ell(r*1.6,r*1.6,r*1.6,m.material,x2,y2,z2,parent,id);return m;}
+  return m;}
+
+/* ---- sculpted geometry: smooth anatomical forms, not raw primitives ---- */
+function deform(geo,fn){
+  var pos=geo.attributes.position,v=new THREE.Vector3();
+  for(var i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i);fn(v);pos.setXYZ(i,v.x,v.y,v.z);}
+  geo.computeVertexNormals();return geo;
+}
+/* torso: deep chest cranially, tucked abdomen, rounded rump, flatter back */
+function torsoGeo(bx,by,bz,bird){
+  var g=new THREE.SphereGeometry(1,64,44);
+  deform(g,function(v){
+    var t=v.x; /* -1 rump .. +1 chest */
+    var chest=1+0.16*Math.exp(-Math.pow((t-0.45)/0.42,2));
+    var tuck=bird?1:(1-0.2*Math.exp(-Math.pow((t+0.05)/0.4,2))*(v.y<0?1:0.25));
+    var rump=1-0.13*Math.exp(-Math.pow((t+0.95)/0.3,2));
+    v.y*=chest*tuck*rump*(v.y>0?0.92:1.04);
+    v.z*=chest*rump*(1-0.1*Math.max(0,-t));
+    if(v.y>0.55)v.y=0.55+(v.y-0.55)*0.72; /* flatter dorsal line */
+  });
+  g.scale(bx,by,bz);return g;
+}
+/* head: cranium + tapered face, cheeks */
+function headGeo(r,bird){
+  var g=new THREE.SphereGeometry(1,48,34);
+  deform(g,function(v){
+    if(v.x>0.15){var f=(v.x-0.15)/0.85;v.y*=1-0.34*f;v.z*=1-0.3*f;v.y-=0.1*f;}
+    if(v.y<-0.4)v.x*=0.94; /* jaw taper */
+    v.z*=1+0.1*Math.exp(-Math.pow((Math.abs(v.z)-0.75)/0.25,2))*Math.exp(-Math.pow((v.x+0.1)/0.5,2));
+  });
+  g.scale(r*(bird?1:1.12),r*0.94,r*0.84);return g;
+}
+/* muscle belly: fusiform, thick middle tapering to tendons (lathe) */
+function muscleGeo(len,rad){
+  var pts=[];for(var i=0;i<=14;i++){var t=i/14;
+    pts.push(new THREE.Vector2(Math.max(0.02,rad*Math.pow(Math.sin(Math.PI*Math.pow(t,0.9)),0.62)), (t-0.5)*len));}
+  return new THREE.LatheGeometry(pts,26);
+}
+/* long bone: shaft with flared epiphyses (lathe profile) */
+function longBoneGeo(len,r){
+  var prof=[[0.02,0],[1.55,0.015],[1.7,0.05],[1.15,0.13],[0.78,0.3],[0.72,0.5],
+            [0.78,0.7],[1.18,0.88],[1.62,0.955],[1.45,0.99],[0.02,1]];
+  var pts=prof.map(function(p){return new THREE.Vector2(Math.max(0.012,p[0]*r),(p[1]-0.5)*len);});
+  return new THREE.LatheGeometry(pts,24);
+}
+/* heart: conical, apex pointing caudoventral-left (lathe, tilted by caller) */
+function heartGeo(s){
+  var prof=[[0.03,-1],[0.42,-0.86],[0.72,-0.55],[0.92,-0.15],[1,0.25],[0.94,0.62],[0.72,0.88],[0.4,1.02],[0.03,1.06]];
+  var pts=prof.map(function(p){return new THREE.Vector2(p[0]*s,p[1]*s);});
+  var g=new THREE.LatheGeometry(pts,36);g.scale(1,1,0.88);return g;
+}
+/* kidney: bean with medial hilus indentation */
+function kidneyGeo(s){
+  var g=new THREE.SphereGeometry(1,40,28);
+  deform(g,function(v){
+    var d=Math.exp(-Math.pow(v.y/0.42,2))*Math.exp(-Math.pow(v.z/0.5,2));
+    if(v.x<0)v.x+=0.42*d*Math.abs(v.x); /* hilus notch */
+    v.y*=1.18;
+  });
+  g.scale(s*0.78,s,s*0.62);return g;
+}
+/* liver: flattened wedge with lobed caudal edge */
+function liverGeo(s){
+  var g=new THREE.SphereGeometry(1,48,32);
+  deform(g,function(v){
+    v.y*=0.62;if(v.x<0)v.y*=1+0.35*v.x;
+    v.z*=1+0.09*Math.sin(v.x*7)*Math.max(0,-v.x);
+    if(v.y>0.4)v.y=0.4+(v.y-0.4)*0.55;
+  });
+  g.scale(s*1.15,s,s*0.95);return g;
+}
+/* lung: conical, lobed — main cone + lobe bulges handled by caller */
+function lungGeo(s){
+  var g=new THREE.SphereGeometry(1,48,34);
+  deform(g,function(v){
+    if(v.x>0){v.y*=1-0.42*v.x;v.z*=1-0.36*v.x;v.y+=0.16*v.x;} /* apex cranial */
+    if(v.y<-0.45)v.y=-0.45+(v.y+0.45)*0.6; /* concave base */
+    v.z*=1+0.07*Math.sin(v.x*6.5);
+  });
+  g.scale(s*1.25,s,s*0.62);return g;
+}
+/* rib: curved tube sweeping ventrally, not a torus arc */
+function ribMesh(rx,cy,by,bz,prof,material,parent,id){
+  var pts=[],s;
+  for(s=-1;s<=1;s+=2){
+    pts=[];
+    for(var i=0;i<=10;i++){var a=i/10*Math.PI*0.92;
+      pts.push([rx-Math.sin(a)*0.16,cy+by*prof*Math.cos(a)*0.98,s*bz*prof*Math.sin(a)*1.02]);}
+    tube(pts,0.042,material,parent,id);
+  }
+}
+/* vertebra: body + spinous + transverse processes */
+function vertebraMesh(x,y,z,s,material,parent,id){
+  var g=new THREE.Group();g.position.set(x,y,z);parent.add(g);
+  var body=mesh(new THREE.CylinderGeometry(s*0.82,s*0.82,s*1.15,18),material,0,0,0,g,id);
+  body.rotation.z=Math.PI/2;
+  ell(s*0.9,s*0.95,s*0.9,material,0,s*0.55,0,g,id);
+  var sp=mesh(new THREE.ConeGeometry(s*0.34,s*2.5,10),material,-s*0.25,s*1.85,0,g,id);
+  sp.rotation.z=0.32;
+  [-1,1].forEach(function(sd){
+    var tp=mesh(new THREE.ConeGeometry(s*0.26,s*1.7,9),material,0,s*0.35,sd*s*1.25,g,id);
+    tp.rotation.x=sd*Math.PI/2.25;});
+  return g;
+}
 /* ---------- procedural animal builder (schematic, anatomically placed) ---------- */
 var CFG={
  dog:{body:[2.5,1.25,1.05],bodyY:2.15,head:[3.15,3.05,0],headR:0.72,snout:0.85,ear:'flop',tail:'curve',legs:1.55,fur:0xb07a45,belly:0xd9b98c,neck:[2.35,2.7,0]},
@@ -207,17 +348,17 @@ function buildAnimal(key){
   var c=CFG[key],root=new THREE.Group(),G={};
   LAYERS.forEach(function(l){G[l.key]=new THREE.Group();G[l.key].name=l.key;root.add(G[l.key]);});
   var bx=c.body[0],by=c.body[1],bz=c.body[2],cy=c.bodyY;
-  var fur=mat(c.fur,0.95),belly=mat(c.belly,0.95);
+  var fur=mat(c.fur,0.92,{tex:c.wool?'wool':(c.beak?'feather':'fur')}),belly=mat(c.belly,0.92,{tex:c.beak?'feather':'fur'});
   /* SKIN */
-  var skinBody=ell(bx,by,bz,fur,0,cy,0,G.skin,'skin');
-  ell(bx*0.82,by*0.72,bz*0.9,belly,0.1,cy-by*0.42,0,G.skin,'skin');
+  var skinBody=mesh(torsoGeo(bx,by,bz,!!c.beak),fur,0,cy,0,G.skin,'skin');
+  mesh(torsoGeo(bx*0.84,by*0.74,bz*0.9,!!c.beak),belly,0.08,cy-by*0.4,0,G.skin,'skin');
   if(c.patch){ell(1.15,0.95,0.25,mat(c.patch,0.95),-0.9,cy+0.55,bz*0.86,G.skin,'skin');
     ell(0.85,0.7,0.25,mat(c.patch,0.95),1.15,cy+0.25,-bz*0.88,G.skin,'skin');}
   if(c.wool){for(var i=0;i<46;i++){var a=Math.random()*Math.PI*2,e=(Math.random()-0.5)*1.5;
     ell(0.34,0.3,0.3,fur,Math.cos(a)*bx*0.92,cy+Math.sin(e)*by*0.95,Math.sin(a)*bz*0.95,G.skin,'wool');}}
   var neck=tube([[bx*0.55,cy+by*0.25,0],c.neck,[c.head[0]-0.25,c.head[1]-0.15,0]],
     c.headR*0.62,fur,G.skin,'skin');
-  ell(c.headR,c.headR*0.92,c.headR*0.82,fur,c.head[0],c.head[1],0,G.skin,'skin');
+  mesh(headGeo(c.headR,!!c.beak),fur,c.head[0],c.head[1],0,G.skin,'skin');
   if(c.beak){
     var beak=mesh(new THREE.ConeGeometry(0.2,0.62,18),mat(0xf59e0b,0.55),
       c.head[0]+0.58,c.head[1]-0.05,0,G.skin,'beak');beak.rotation.z=-Math.PI/2;
@@ -228,7 +369,7 @@ function buildAnimal(key){
     for(var f=0;f<7;f++){var fan=ell(0.95,0.16,0.09,mat(0xd9c9a3,0.95),
       -bx-0.55,cy+0.75+Math.abs(f-3)*0.1,(f-3)*0.17,G.skin,'tail-feathers');fan.rotation.z=0.65;}
   }else{
-    ell(c.snout,c.headR*0.52,c.headR*0.55,belly,c.head[0]+c.headR*0.85,c.head[1]-0.18,0,G.skin,'skin');
+    var sn=mesh(deform(new THREE.SphereGeometry(1,36,24),function(v){if(v.x>0){v.y*=1-0.3*v.x;v.z*=1-0.26*v.x;}}),belly,c.head[0]+c.headR*0.85,c.head[1]-0.16,0,G.skin,'skin');sn.scale.set(c.snout,c.headR*0.54,c.headR*0.56);
     ell(0.14,0.11,0.16,mat(0x2b211c,0.5),c.head[0]+c.headR*0.85+c.snout*0.92,c.head[1]-0.1,0,G.skin,'nose');
     [-1,1].forEach(function(s){
       ell(0.09,0.09,0.06,mat(0x14100d,0.35),c.head[0]+c.headR*0.55,c.head[1]+0.16,s*c.headR*0.68,G.skin,'eye');
@@ -249,8 +390,11 @@ function buildAnimal(key){
     :[[bx*0.62,bz*0.62],[bx*0.62,-bz*0.62],[-bx*0.62,bz*0.62],[-bx*0.62,-bz*0.62]];
   legPos.forEach(function(p){
     var top=cy-by*0.55;
-    tube([[p[0],top,p[1]],[p[0],top-c.legs*0.55,p[1]],[p[0]+0.06,0.12,p[1]]],
-      c.beak?0.07:0.24,c.beak?mat(0xf59e0b,0.6):fur,G.skin,c.beak?'leg':'skin');
+    if(c.beak){tube([[p[0],top,p[1]],[p[0],top-c.legs*0.55,p[1]],[p[0]+0.06,0.12,p[1]]],
+      0.07,mat(0xf59e0b,0.6,{tex:'skin'}),G.skin,'leg');}
+    else{var up=mesh(muscleGeo(c.legs*1.05,0.3),fur,p[0],top-c.legs*0.34,p[1],G.skin,'skin');
+      up.rotation.z=(p[0]>0?-1:1)*0.1;
+      tube([[p[0]+(p[0]>0?0.05:-0.05),top-c.legs*0.62,p[1]],[p[0]+0.06,0.14,p[1]]],0.15,fur,G.skin,'skin');}
     if(c.beak){[-0.35,0,0.35].forEach(function(a){
       tube([[p[0]+0.06,0.1,p[1]],[p[0]+0.42,0.04,p[1]+a*0.5]],0.035,mat(0xf59e0b,0.6),G.skin,'foot');});}
     else ell(0.3,0.13,0.24,belly,p[0]+0.1,0.1,p[1],G.skin,'paw');
@@ -276,36 +420,35 @@ function buildInner(key,G,c){
   ell(bx*0.9,by*0.5,bz*0.9,mat(0xfde68a,0.2,{transparent:true,opacity:0.2,side:THREE.DoubleSide,depthWrite:false}),
     -bx*0.1,cy-by*0.45,0,G.membranes,'omentum');
   /* MUSCLE */
-  var musc=mat(0xa63a3a,0.65),musc2=mat(0xc0504a,0.6);
-  ell(bx*0.9,by*0.88,bz*0.88,musc,0,cy,0,G.muscle,'muscle');
+  var musc=mat(0xa63a3a,0.58,{tex:'muscle'}),musc2=mat(0xc0504a,0.55,{tex:'muscle'});
+  mesh(torsoGeo(bx*0.92,by*0.9,bz*0.9,bird),musc,0,cy,0,G.muscle,'muscle');
   for(var i=0;i<9;i++){var x=-bx*0.75+i*bx*0.19;
-    var prof=Math.sqrt(Math.max(0.15,1-Math.pow(x/bx,2)))*0.9;
+    var prof=Math.sqrt(Math.max(0.15,1-Math.pow(x/bx,2)))*0.66;
     var ring=mesh(new THREE.TorusGeometry(by*prof,0.06,8,32),musc2,x,cy,0,G.muscle,'intercostal');
     ring.rotation.y=Math.PI/2;ring.scale.z=bz/by;}
   tube([[bx*0.55,cy+by*0.25,0],c.neck,[c.head[0]-0.3,c.head[1]-0.2,0]],c.headR*0.5,musc,G.muscle,'neck-muscles');
-  ell(c.headR*0.88,c.headR*0.8,c.headR*0.72,musc2,c.head[0],c.head[1],0,G.muscle,'masseter');
+  mesh(headGeo(c.headR*0.9,bird),musc2,c.head[0],c.head[1],0,G.muscle,'masseter');
   var legPos=bird?[[0.55,bz*0.45],[0.55,-bz*0.45]]
     :[[bx*0.62,bz*0.62],[bx*0.62,-bz*0.62],[-bx*0.62,bz*0.62],[-bx*0.62,-bz*0.62]];
-  legPos.forEach(function(p){ell(0.34,c.legs*0.42,0.3,musc,p[0],cy-by*0.55-c.legs*0.28,p[1],G.muscle,'limb-muscles');});
+  legPos.forEach(function(p){var lm=mesh(muscleGeo(c.legs*0.7,0.25),musc,p[0],cy-by*0.55-c.legs*0.26,p[1],G.muscle,'limb-muscles');lm.rotation.z=(p[0]>0?-1:1)*0.12;
+    var lm2=mesh(muscleGeo(c.legs*0.48,0.15),musc2,p[0]+0.14,cy-by*0.55-c.legs*0.42,p[1]*0.92,G.muscle,'limb-muscles');});
   if(bird){[-1,1].forEach(function(s){
     ell(0.8,0.62,0.34,musc2,bx*0.42,cy-by*0.35,s*bz*0.42,G.muscle,'pectoralis');});}
   /* SKELETON */
+  var boneMat=mat(0xf3ead8,0.58,{tex:'bone'});
   var spineY=cy+by*0.62;
   for(var v=0;v<14;v++){var vx=bx*0.85-v*(bx*1.7/13);
-    ell(0.17,0.2,0.17,mat(0xf3ead8,0.6),vx,spineY-Math.sin(v/13*Math.PI)*0.12,0,G.skeleton,'vertebrae');
-    tube([[vx,spineY+0.1,0],[vx,spineY+0.52,0]],0.05,mat(0xf3ead8,0.6),G.skeleton,'vertebrae');}
-  for(var r=0;r<8;r++){var rx=bx*0.72-r*bx*0.17;
-    var rprof=Math.sqrt(Math.max(0.15,1-Math.pow(rx/bx,2)))*0.88;
-    var rib=mesh(new THREE.TorusGeometry(by*rprof,0.045,8,36,Math.PI*1.55),
-      mat(0xf3ead8,0.6),rx,cy+by*0.08,0,G.skeleton,'ribs');
-    rib.rotation.y=Math.PI/2;rib.rotation.x=Math.PI*0.72;rib.scale.z=bz/by;}
-  tube([[bx*0.85,spineY,0],c.neck,[c.head[0]-0.2,c.head[1]+0.05,0]],0.14,mat(0xf3ead8,0.6),G.skeleton,'cervical-vertebrae');
-  ell(c.headR*0.82,c.headR*0.78,c.headR*0.66,mat(0xf3ead8,0.6),c.head[0],c.head[1]+0.05,0,G.skeleton,'skull');
-  if(!bird)ell(c.snout*0.8,c.headR*0.36,c.headR*0.4,mat(0xf3ead8,0.6),
+    vertebraMesh(vx,spineY-0.14-Math.sin(v/13*Math.PI)*0.12,0,bird?0.09:0.13,boneMat,G.skeleton,'vertebrae');}
+  for(var r=0;r<9;r++){var rx=bx*0.74-r*bx*0.155;
+    var rprof=Math.sqrt(Math.max(0.15,1-Math.pow(rx/bx,2)))*0.7;
+    ribMesh(rx,cy,by,bz,rprof,boneMat,G.skeleton,'ribs');}
+  tube([[bx*0.85,spineY,0],c.neck,[c.head[0]-0.2,c.head[1]+0.05,0]],0.14,boneMat,G.skeleton,'cervical-vertebrae');
+  mesh(headGeo(c.headR*0.84,bird),boneMat,c.head[0],c.head[1]+0.05,0,G.skeleton,'skull');
+  if(!bird)ell(c.snout*0.8,c.headR*0.36,c.headR*0.4,boneMat,
     c.head[0]+c.headR*0.8,c.head[1]-0.22,0,G.skeleton,'mandible');
-  if(bird){var keel=ell(1.0,0.55,0.08,mat(0xf3ead8,0.6),bx*0.35,cy-by*0.62,0,G.skeleton,'keel');}
-  ell(0.55,0.5,0.62,mat(0xf3ead8,0.6),bx*0.62,cy+by*0.18,0,G.skeleton,'scapula');
-  ell(0.6,0.55,0.72,mat(0xf3ead8,0.6),-bx*0.68,cy+by*0.25,0,G.skeleton,'pelvis');
+  if(bird){var keel=ell(1.0,0.55,0.08,boneMat,bx*0.35,cy-by*0.62,0,G.skeleton,'keel');}
+  [-1,1].forEach(function(s){var sc=mesh(deform(new THREE.SphereGeometry(1,32,22),function(v){v.z*=0.16;if(v.y>0)v.x*=1-0.45*v.y;}),boneMat,bx*0.54,cy+by*0.05,s*bz*0.3,G.skeleton,'scapula');sc.scale.set(0.36,0.44,0.3);sc.rotation.z=0.35;});
+  [-1,1].forEach(function(s){var pv=mesh(deform(new THREE.SphereGeometry(1,32,22),function(v){v.z*=0.2;if(v.y>0)v.x*=1.15;}),boneMat,-bx*0.62,cy+by*0.14,s*bz*0.32,G.skeleton,'pelvis');pv.scale.set(0.48,0.4,0.38);pv.rotation.z=-0.3;});
   legPos.forEach(function(p){
     var top=cy-by*0.5,mid=top-c.legs*0.52;
     bone(p[0],top,p[1],p[0]+0.08,mid,p[1],0.1,G.skeleton,bird?'tibiotarsus':'femur');
@@ -313,33 +456,35 @@ function buildInner(key,G,c){
   });
   /* NERVOUS */
   var nerve=mat(0xfacc15,0.45,{emissive:0x664d03});
-  ell(c.headR*0.62,c.headR*0.52,c.headR*0.55,mat(0xf9a8c9,0.55),c.head[0]-0.05,c.head[1]+0.22,0,G.nervous,'brain');
-  tube([[c.head[0]-0.35,c.head[1]+0.05,0],c.neck,[bx*0.85,spineY+0.05,0],[0,spineY+0.02,0],[-bx*0.8,spineY-0.05,0]],
+  [-1,1].forEach(function(s){var br=mesh(deform(new THREE.SphereGeometry(1,40,28),function(v){var w=1+0.05*Math.sin(v.x*11+v.y*7)*Math.sin(v.z*13);v.multiplyScalar(w);}),mat(0xf9a8c9,0.5,{tex:'skin'}),c.head[0]-0.05,c.head[1]+0.24,s*c.headR*0.27,G.nervous,'brain');br.scale.set(c.headR*0.66,c.headR*0.54,c.headR*0.3);});
+  tube([[c.head[0]-0.35,c.head[1]-0.05,0],[c.neck[0],c.neck[1]-0.22,0],[bx*0.85,spineY-0.2,0],[0,spineY-0.22,0],[-bx*0.8,spineY-0.28,0]],
     0.11,nerve,G.nervous,'spinal-cord');
   for(var n=0;n<9;n++){var nx=bx*0.7-n*bx*0.17;[-1,1].forEach(function(s){
-    tube([[nx,spineY,0],[nx-0.1,cy,s*bz*0.8],[nx-0.2,cy-by*0.7,s*bz*0.75]],0.028,nerve,G.nervous,'peripheral-nerves');});}
+    tube([[nx,spineY-0.15,0],[nx-0.1,cy,s*bz*0.62],[nx-0.2,cy-by*0.7,s*bz*0.58]],0.028,nerve,G.nervous,'peripheral-nerves');});}
   legPos.forEach(function(p){tube([[p[0],cy-by*0.4,p[1]],[p[0]+0.05,0.3,p[1]]],0.035,nerve,G.nervous,'peripheral-nerves');});
   tube([[c.head[0]+0.1,c.head[1]+0.1,0.3],[c.head[0]+c.headR*0.7,c.head[1]-0.05,0.25]],0.03,nerve,G.nervous,'cranial-nerves');
   tube([[c.head[0]-0.2,c.head[1]-0.2,0],[bx*0.55,cy+by*0.1,0.2],[bx*0.45,cy-by*0.25,0.15]],0.04,nerve,G.nervous,'vagus');
   /* ORGANS */
-  var heart=ell(0.44,0.52,0.42,mat(0x8f1d22,0.42),bx*0.52,cy-by*0.3,0.08,G.organs,'heart');
-  heart.rotation.z=0.5;
-  ell(0.3,0.3,0.34,mat(0xa6262e,0.45),bx*0.58,cy-by*0.02,0.05,G.organs,'heart');
+  var heart=mesh(heartGeo(0.5),mat(0x8f1d22,0.38,{tex:'muscle'}),bx*0.52,cy-by*0.22,0.1,G.organs,'heart');
+  heart.rotation.z=0.62;heart.rotation.x=0.18;
+  ell(0.3,0.26,0.3,mat(0xa6262e,0.42,{tex:'muscle'}),bx*0.6,cy+by*0.06,0.04,G.organs,'heart');
   [-1,1].forEach(function(s){
-    var lung=ell(0.85,0.68,0.36,mat(0xe88ca0,0.7),bx*0.42,cy+by*0.14,s*bz*0.44,G.organs,'lungs');
-    lung.rotation.z=-0.25;});
+    var lung=mesh(lungGeo(0.6),mat(0xe88ca0,0.62,{tex:'skin'}),bx*0.4,cy+by*0.14,s*bz*0.46,G.organs,'lungs');
+    lung.rotation.z=-0.18;
+    ell(0.34,0.32,0.24,mat(0xefa9ba,0.62,{tex:'skin'}),bx*0.6,cy-by*0.2,s*bz*0.44,G.organs,'lungs');
+    ell(0.3,0.28,0.22,mat(0xefa9ba,0.62,{tex:'skin'}),bx*0.2,cy-by*0.08,s*bz*0.46,G.organs,'lungs');});
   tube([[c.head[0]+c.headR*0.6,c.head[1]-0.25,0],c.neck,[bx*0.72,cy+by*0.3,0],[bx*0.5,cy+by*0.12,0]],
     0.13,mat(0xd6c7e8,0.55),G.organs,'trachea');
-  ell(0.72,0.55,0.62,mat(0x7c2d3e,0.6),bx*0.08,cy-by*0.18,bz*0.28,G.organs,'liver');
+  var liv=mesh(liverGeo(0.72),mat(0x7c2d3e,0.5,{tex:'skin'}),bx*0.1,cy-by*0.16,bz*0.24,G.organs,'liver');liv.rotation.z=0.12;
   ell(0.34,0.16,0.3,mat(0x4d7c0f,0.55),bx*0.12,cy-by*0.52,bz*0.42,G.organs,'gallbladder');
   ell(0.5,0.24,0.3,mat(0x9333ea,0.6),-bx*0.05,cy-by*0.05,-bz*0.55,G.organs,'spleen');
   [-1,1].forEach(function(s){
-    var kid=ell(0.42,0.26,0.2,mat(0x8b3a4a,0.55),-bx*0.42,cy+by*0.32,s*bz*0.42,G.organs,'kidneys');
-    kid.rotation.z=0.4;});
+    var kid=mesh(kidneyGeo(0.34),mat(0x8b3a4a,0.48,{tex:'skin'}),-bx*0.42,cy+by*0.32,s*bz*0.44,G.organs,'kidneys');
+    kid.rotation.z=0.5;kid.rotation.y=s>0?0:Math.PI;});
   ell(0.34,0.34,0.3,mat(0xd9a441,0.65),-bx*0.78,cy-by*0.55,0,G.organs,'bladder');
   if(ruminant){
     /* four-chambered stomach: rumen (left, huge), reticulum (cranial), omasum (right), abomasum (ventral) */
-    ell(bx*0.52,by*0.72,bz*0.62,mat(0x9a7b4f,0.8),-bx*0.28,cy-by*0.08,-bz*0.18,G.organs,'rumen');
+    mesh(torsoGeo(bx*0.54,by*0.74,bz*0.64,false),mat(0x9a7b4f,0.72,{tex:'skin'}),-bx*0.28,cy-by*0.08,-bz*0.18,G.organs,'rumen');
     ell(0.42,0.42,0.4,mat(0xb08d57,0.8),bx*0.28,cy-by*0.42,-bz*0.15,G.organs,'reticulum');
     ell(0.46,0.46,0.42,mat(0x8a6d3b,0.8),bx*0.05,cy-by*0.05,bz*0.45,G.organs,'omasum');
     var ab=ell(0.72,0.34,0.36,mat(0xc98a5e,0.7),bx*0.18,cy-by*0.68,bz*0.25,G.organs,'abomasum');ab.rotation.z=-0.35;
@@ -354,7 +499,7 @@ function buildInner(key,G,c){
     ell(0.3,0.3,0.28,mat(0xe7b4c8,0.65),-bx*0.85,cy-by*0.35,0,G.organs,'cloaca');
     ell(0.34,0.3,0.3,mat(0xfbbf24,0.6),-bx*0.3,cy+by*0.05,-bz*0.3,G.organs,'ovary');
   }else{
-    var st=ell(0.62,0.48,0.45,mat(0xe0a458,0.7),bx*0.12,cy-by*0.3,-bz*0.2,G.organs,'stomach');st.rotation.z=0.4;
+    var st=mesh(deform(new THREE.SphereGeometry(1,40,28),function(v){if(v.x<0){v.y*=1+0.5*v.x;v.z*=1+0.4*v.x;}v.y*=1.05;}),mat(0xe0a458,0.62,{tex:'skin'}),bx*0.12,cy-by*0.3,-bz*0.2,G.organs,'stomach');st.scale.set(0.66,0.5,0.46);st.rotation.z=0.4;
   }
   /* intestines: coiled tube */
   var pts=[];for(var q=0;q<=40;q++){var t=q/40;
@@ -382,7 +527,7 @@ function buildInner(key,G,c){
   var lymph=mat(0x4ade80,0.5);
   tube([[-bx*0.8,cy-by*0.2,-0.2],[0,spineY-0.35,-0.18],[bx*0.6,cy+by*0.2,-0.15]],0.045,lymph,G.circulatory,'thoracic-duct');
   [[bx*0.65,cy-by*0.5,0.5],[bx*0.65,cy-by*0.5,-0.5],[-bx*0.7,cy-by*0.45,0.5],[-bx*0.7,cy-by*0.45,-0.5],
-   [c.head[0]-0.5,c.head[1]-0.75,0.35],[c.head[0]-0.5,c.head[1]-0.75,-0.35]].forEach(function(p){
+   [c.head[0]-0.55,c.head[1]-0.6,0.2],[c.head[0]-0.55,c.head[1]-0.6,-0.2]].forEach(function(p){
     ell(0.14,0.18,0.12,lymph,p[0],p[1],p[2],G.circulatory,'lymph-nodes');});
 }
 /* ---------- LOD 3: histology tissue block ---------- */
@@ -1097,7 +1242,8 @@ window.addEventListener('resize',resize);
 var quality=2; /* 2 high,1 medium,0 low */
 function setQuality(q){
   quality=q;
-  renderer.setPixelRatio(q===2?Math.min(devicePixelRatio||1,2):(q===1?1.25:1));
+  renderer.setPixelRatio(q===2?Math.min(devicePixelRatio||1,2):(q===1?Math.min(devicePixelRatio||1,1.5):1));
+  if(sun.shadow.mapSize.x!==(q===2?2048:1024)){sun.shadow.mapSize.set(q===2?2048:1024,q===2?2048:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}
   renderer.shadowMap.enabled=q>0;sun.castShadow=q>0;
   bloodSystems.forEach(function(s){s.pts.visible=q>0||Math.random()<0.5;});
   if(cellGroup.userData.setQuality)cellGroup.userData.setQuality(q);
