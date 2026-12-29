@@ -51,6 +51,17 @@ footer{padding:0 18px 26px;color:var(--mut);font-size:12.5px;line-height:1.9}
 #hero figcaption{padding:9px 14px;color:var(--mut);font-size:13px;line-height:1.8}
 #hero figcaption b{color:var(--fg)}
 #hero figcaption i{color:var(--a2)}
+#peelPanel input[type=range]{width:100%;accent-color:var(--a2);height:28px}
+#peelStage{font-size:13px;color:var(--a2);font-weight:700;line-height:1.8}
+.peelBtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.peelBtns button{border:1px solid var(--bd);background:var(--card2);color:var(--fg);border-radius:10px;padding:7px 11px;cursor:pointer;font-size:12.5px}
+.peelBtns button.on{border-color:var(--a2);color:var(--a2);box-shadow:0 0 0 1px var(--a2) inset}
+#pin{position:absolute;transform:translate(-50%,-100%);pointer-events:none;display:none;z-index:5;text-align:center}
+#pin .pinLbl{background:rgba(7,20,29,.92);border:1px solid var(--a2);color:var(--fg);border-radius:10px;padding:3px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+#pin .pinLbl i{color:var(--a2);font-weight:400}
+#pin .pinDot{width:11px;height:11px;margin:3px auto 0;border-radius:50%;background:var(--a2);box-shadow:0 0 0 3px rgba(251,191,36,.35)}
+#info .fld{margin-top:8px;font-size:13.5px;line-height:1.9;color:var(--mut)}
+#info .fld b{color:var(--a1)}
 #fps{position:absolute;top:10px;inset-inline-end:10px;background:rgba(7,20,29,.7);border-radius:9px;padding:4px 9px;font-size:11px;color:var(--mut);direction:ltr}
 </style>
 </head>
@@ -69,6 +80,21 @@ footer{padding:0 18px 26px;color:var(--mut);font-size:12.5px;line-height:1.9}
 </figure>
 <div id="wrap">
   <aside>
+    <section class="panel" id="peelPanel" style="margin-bottom:12px">
+      <h2>🔪 التقشير الطبقي <small style="color:var(--mut)">Anatomical Peeling</small></h2>
+      <input type="range" id="peel" min="0" max="400" value="0" aria-label="منزلق التقشير الطبقي">
+      <div id="peelStage">الجلد والفراء — الجسم كاملًا من الخارج</div>
+      <div class="peelBtns">
+        <button id="btnXray">🩻 وضع الأشعة X-ray</button>
+        <button id="btnIsolate">🎯 عزل العضو 360°</button>
+        <button id="btnClip">✂️ مقطع عرضي</button>
+        <button id="btnResetView">↺ إعادة العرض</button>
+      </div>
+      <div id="clipRow" hidden>
+        <label style="font-size:12.5px;color:var(--mut)">موضع مستوى القطع</label>
+        <input type="range" id="clipPos" min="-420" max="420" value="60" aria-label="موضع مستوى القطع">
+      </div>
+    </section>
     <section class="panel">
       <h2>الطبقات التشريحية <small style="color:var(--mut)">Interactive Layers</small></h2>
       <div id="layers"></div>
@@ -93,7 +119,7 @@ footer{padding:0 18px 26px;color:var(--mut);font-size:12.5px;line-height:1.9}
   </aside>
   <main id="stage">
     <canvas id="cv"></canvas>
-    <div id="hud"></div><div id="fps"></div>
+    <div id="hud"></div><div id="fps"></div><div id="pin"><div class="pinLbl"></div><div class="pinDot"></div></div>
     <div id="lod"></div>
     <div class="zoomBtns"><button id="zIn" aria-label="تكبير">+</button><button id="zOut" aria-label="تصغير">−</button></div>
   </main>
@@ -124,20 +150,31 @@ var stage=document.getElementById('stage'),canvas=document.getElementById('cv');
 var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
+renderer.localClippingEnabled=true;
 var scene=new THREE.Scene();scene.fog=new THREE.Fog(0x07141d,34,80);
 var camera=new THREE.PerspectiveCamera(45,1,0.1,200);
 var cam={theta:0.7,phi:1.12,dist:15,target:new THREE.Vector3(0,1.6,0),
          tTheta:0.7,tPhi:1.12,tDist:15,tTarget:new THREE.Vector3(0,1.6,0)};
-scene.add(new THREE.HemisphereLight(0xcfefff,0x1a2b1f,0.95));
-var sun=new THREE.DirectionalLight(0xffffff,1.15);sun.position.set(7,12,6);sun.castShadow=true;
+scene.add(new THREE.HemisphereLight(0xcfefff,0x1a2b1f,0.72));
+var sun=new THREE.DirectionalLight(0xffffff,1.0);sun.position.set(7,12,6);sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-var rim=new THREE.DirectionalLight(0x7dd3fc,0.45);rim.position.set(-8,5,-7);scene.add(rim);
+var rim=new THREE.DirectionalLight(0x7dd3fc,0.55);rim.position.set(-8,5,-7);scene.add(rim);
+var fill=new THREE.DirectionalLight(0xffe3c2,0.38);fill.position.set(-6,4,9);scene.add(fill);
 var ground=new THREE.Mesh(new THREE.CircleGeometry(9,48),
-  new THREE.MeshStandardMaterial({color:0x0e2a3a,roughness:1}));
+  new THREE.MeshStandardMaterial({color:0x081c29,roughness:1}));
 ground.rotation.x=-Math.PI/2;ground.position.y=-0.02;ground.receiveShadow=true;scene.add(ground);
 var grid=new THREE.PolarGridHelper(8.6,12,6,48,0x1d435c,0x14324a);grid.position.y=0.01;scene.add(grid);
+var medGrid=new THREE.GridHelper(18,36,0x1d435c,0x10293c);medGrid.position.y=0.005;
+medGrid.material.transparent=true;medGrid.material.opacity=0.26;scene.add(medGrid);
 
-function mat(color,rough,extra){var m=new THREE.MeshStandardMaterial({color:color,roughness:rough==null?0.75:rough,metalness:0.03});
+var _noiseTex=(function(){try{var cv=document.createElement('canvas');cv.width=cv.height=128;
+  var cx=cv.getContext('2d'),im=cx.createImageData(128,128),sd=987654321;
+  for(var i=0;i<im.data.length;i+=4){sd=(sd*1103515245+12345)%2147483648;
+    var v=118+(sd%60);im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}
+  cx.putImageData(im,0,0);var tx=new THREE.CanvasTexture(cv);
+  tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(6,6);return tx;}catch(e){return null;}})();
+function mat(color,rough,extra){var m=new THREE.MeshStandardMaterial({color:color,roughness:rough==null?0.75:rough,metalness:0.03,bumpMap:_noiseTex,bumpScale:0.012});
   if(extra)for(var k in extra){if(k==='emissive')m.emissive.setHex(extra[k]);else m[k]=extra[k];}return m;}
 function mesh(geo,material,x,y,z,parent,id){
   var m=new THREE.Mesh(geo,material);m.position.set(x||0,y||0,z||0);
@@ -285,9 +322,9 @@ function buildInner(key,G,c){
   tube([[c.head[0]+0.1,c.head[1]+0.1,0.3],[c.head[0]+c.headR*0.7,c.head[1]-0.05,0.25]],0.03,nerve,G.nervous,'cranial-nerves');
   tube([[c.head[0]-0.2,c.head[1]-0.2,0],[bx*0.55,cy+by*0.1,0.2],[bx*0.45,cy-by*0.25,0.15]],0.04,nerve,G.nervous,'vagus');
   /* ORGANS */
-  var heart=ell(0.44,0.52,0.42,mat(0xb91c1c,0.5),bx*0.52,cy-by*0.3,0.08,G.organs,'heart');
+  var heart=ell(0.44,0.52,0.42,mat(0x8f1d22,0.42),bx*0.52,cy-by*0.3,0.08,G.organs,'heart');
   heart.rotation.z=0.5;
-  ell(0.3,0.3,0.34,mat(0xdc2626,0.5),bx*0.58,cy-by*0.02,0.05,G.organs,'heart');
+  ell(0.3,0.3,0.34,mat(0xa6262e,0.45),bx*0.58,cy-by*0.02,0.05,G.organs,'heart');
   [-1,1].forEach(function(s){
     var lung=ell(0.85,0.68,0.36,mat(0xe88ca0,0.7),bx*0.42,cy+by*0.14,s*bz*0.44,G.organs,'lungs');
     lung.rotation.z=-0.25;});
@@ -765,27 +802,51 @@ var EXTRA_INFO={
  chromatin:{ar:'الكروماتين',latin:'Chromatinum',en:'Chromatin',desc:'DNA ملتف حول بروتينات الهستون؛ يتكثف إلى كروموسومات عند انقسام الخلية.'}
 };
 var current=null,currentKey='dog',speciesData=null,level=1,highlighted=null;
+var peel=0,xray=false,isolatedId=null,selectedId=null,pinTarget=null,clipOn=false;
+var clipPlane=new THREE.Plane(new THREE.Vector3(-1,0,0),0.6);
+var PEEL_STAGES=['الجلد والفراء — الجسم كاملًا من الخارج','العضلات السطحية والعميقة — الجهاز العضلي',
+ 'الهيكل العظمي — العظام والمفاصل','الأحشاء والأعضاء الداخلية — القلب والرئتان والجهاز الهضمي',
+ 'النسيج والخلية — البنية المجهرية'];
+function clamp01(v){return Math.max(0,Math.min(1,v));}
+function peelFactor(key){
+  if(key==='skin')return 1-clamp01(peel/1);
+  if(key==='membranes')return 1-clamp01((peel-0.55)/0.85);
+  if(key==='muscle')return 1-clamp01((peel-1)/1);
+  if(key==='skeleton')return peel<2.4?1:Math.max(0.16,1-(peel-2.4)*0.55);
+  if(key==='nervous'||key==='circulatory')return peel<2.4?1:Math.max(0.35,1-(peel-2.4)*0.4);
+  return 1; /* organs */
+}
+function idMatches(meshId,target){
+  if(!target)return false;
+  return meshId===target||ALIAS[meshId]===target||meshId===ALIAS[target];
+}
 var layerState={};LAYERS.forEach(function(l){layerState[l.key]={visible:true,opacity:1};});
 var hud=document.getElementById('hud'),infoBody=document.getElementById('infoBody'),
     structsEl=document.getElementById('structs');
 function applyLayers(){
   if(!current)return;
   LAYERS.forEach(function(l){
-    var g=current.G[l.key],st=layerState[l.key];
-    g.visible=st.visible&&(level<=2);
+    var g=current.G[l.key],st=layerState[l.key],pf=peelFactor(l.key);
+    g.visible=st.visible&&(level<=2)&&(pf>0.02||!!isolatedId);
     g.traverse(function(m){
       if(m.isMesh&&m.material){
         if(m.userData.baseOpacity==null){
           m.userData.baseOpacity=(m.material.opacity==null?1:m.material.opacity);
           m.userData.baseTransparent=!!m.material.transparent;
         }
-        var o=m.userData.baseOpacity*st.opacity;
+        var o=m.userData.baseOpacity*st.opacity*pf;
+        if(xray&&!idMatches(m.userData.id,selectedId))
+          o=Math.min(o,(l.key==='skeleton'||l.key==='organs')?0.34:0.1);
+        if(isolatedId)m.visible=idMatches(m.userData.id,isolatedId);
+        else m.visible=true;
         m.material.transparent=m.userData.baseTransparent||o<1;
         m.material.opacity=o;m.material.depthWrite=o>=0.98;
+        var cp=clipOn?[clipPlane]:null;
+        if(m.material.clippingPlanes!==cp){m.material.clippingPlanes=cp;m.material.needsUpdate=true;}
       }
     });
   });
-  bloodGroup.visible=document.getElementById('tglBlood').checked&&layerState.circulatory.visible&&level<=3;
+  bloodGroup.visible=document.getElementById('tglBlood').checked&&layerState.circulatory.visible&&level<=3&&!isolatedId&&peelFactor('circulatory')>0.3;
 }
 function showInfo(id){
   var s=null;
@@ -793,7 +854,12 @@ function showInfo(id){
   if(!s&&ALIAS[id]&&speciesData)s=speciesData.structures.filter(function(x){return x.id===ALIAS[id];})[0];
   if(!s)s=EXTRA_INFO[id];
   if(!s)return;
-  infoBody.innerHTML='<h3>'+s.ar+'</h3><div class="lat">'+s.latin+' · '+s.en+'</div><p>'+s.desc+'</p>';
+  selectedId=ALIAS[id]||id;
+  var html='<h3>'+s.ar+'</h3><div class="lat">'+s.latin+' · '+s.en+'</div><p>'+s.desc+'</p>';
+  if(s.position)html+='<div class="fld"><b>📍 الموضع التشريحي:</b> '+s.position+'</div>';
+  if(s.function)html+='<div class="fld"><b>⚙️ الوظيفة الفسيولوجية:</b> '+s.function+'</div>';
+  if(s.clinical)html+='<div class="fld"><b>🩺 ملاحظات سريرية بيطرية:</b> '+s.clinical+'</div>';
+  infoBody.innerHTML=html;
 }
 function highlight(id){
   if(highlighted&&highlighted.material&&highlighted.material.emissive)
@@ -806,15 +872,67 @@ function highlight(id){
   if(found&&found.material.emissive){
     found.userData.em=found.material.emissive.getHex();
     found.material=found.material.clone();
-    found.material.emissive.setHex(0x7c5a03);highlighted=found;
+    found.material.emissive.setHex(0x3d2a04);highlighted=found;
   }
+}
+function infoFor(id){
+  var s=null;
+  if(speciesData)s=speciesData.structures.filter(function(x){return x.id===id;})[0];
+  if(!s&&ALIAS[id]&&speciesData)s=speciesData.structures.filter(function(x){return x.id===ALIAS[id];})[0];
+  if(!s)s=EXTRA_INFO[id];
+  return s;
+}
+function focusStructure(id){
+  if(!current||level>2)return false;
+  var box=new THREE.Box3(),found=false,tmp=new THREE.Box3();
+  current.root.traverse(function(m){
+    if(m.isMesh&&idMatches(m.userData.id,ALIAS[id]||id)){
+      tmp.setFromObject(m);box.union(tmp);found=true;}});
+  if(!found)return false;
+  var center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
+  var extent=Math.max(size.x,size.y,size.z,0.6);
+  selectedId=ALIAS[id]||id;pinTarget=center.clone();
+  level=2;
+  document.querySelectorAll('#lod button').forEach(function(b){
+    b.classList.toggle('on',+b.dataset.n===2);});
+  histoGroup.visible=false;cellGroup.visible=false;
+  ground.visible=grid.visible=medGrid.visible=true;current.root.visible=true;
+  cam.tTarget.copy(center);
+  cam.tDist=Math.max(3.4,Math.min(10,extent*2.6+2.2));
+  var s=infoFor(id),pin=document.getElementById('pin');
+  if(s)pin.querySelector('.pinLbl').innerHTML=s.ar+' · <i>'+s.latin+'</i>';
+  pin.style.display='block';
+  applyLayers();
+  return true;
+}
+function setPeel(v,fromSlider){
+  peel=Math.max(0,Math.min(4,v));
+  var sl=document.getElementById('peel');
+  if(!fromSlider&&sl)sl.value=Math.round(peel*100);
+  var stageIdx=peel>=3.6?4:Math.min(3,Math.floor(peel+0.001));
+  document.getElementById('peelStage').textContent=PEEL_STAGES[stageIdx];
+  if(peel>=3.72&&level<3)goLevel(3);
+  else if(peel<3.6&&level===3)goLevel(2);
+  applyLayers();
+}
+function setIsolated(on){
+  isolatedId=on?(selectedId||null):null;
+  document.getElementById('btnIsolate').classList.toggle('on',!!isolatedId);
+  if(isolatedId)document.getElementById('tglSpin').checked=true;
+  applyLayers();
+}
+function setClip(on){
+  clipOn=!!on;
+  document.getElementById('btnClip').classList.toggle('on',clipOn);
+  document.getElementById('clipRow').hidden=!clipOn;
+  applyLayers();
 }
 function renderStructs(){
   structsEl.innerHTML='';
   if(!speciesData)return;
   speciesData.structures.forEach(function(s){
     var b=document.createElement('button');b.textContent=s.ar;b.title=s.latin;
-    b.onclick=function(){showInfo(s.id);highlight(s.id);};
+    b.onclick=function(){showInfo(s.id);highlight(s.id);focusStructure(s.id);};
     structsEl.appendChild(b);
   });
 }
@@ -823,6 +941,10 @@ function loadSpecies(key){
   document.querySelectorAll('.sp').forEach(function(b){
     b.classList.toggle('on',b.dataset.key===key);});
   if(current){scene.remove(current.root);}
+  isolatedId=null;selectedId=null;pinTarget=null;
+  document.getElementById('pin').style.display='none';
+  document.getElementById('btnIsolate').classList.remove('on');
+  speciesData=null;structsEl.innerHTML='';
   current=buildAnimal(key);scene.add(current.root);
   setupBlood(current.G);applyLayers();
   var sp=SPECIES.filter(function(x){return x.key===key;})[0];
@@ -845,7 +967,7 @@ var layersEl=document.getElementById('layers');
 LAYERS.forEach(function(l){
   var div=document.createElement('div');div.className='layer';
   div.innerHTML='<div class="row"><div class="nm">'+l.ar+'<small>'+l.en+'</small></div>'+
-    '<div><button data-act="toggle">إظهار</button> <button data-act="isolate">عزل</button></div></div>'+
+    '<div><button data-act="toggle">إظهار</button> <button data-act="isolate">عزل</button> <button data-act="ghost">أشعة</button></div></div>'+
     '<input type="range" min="5" max="100" value="100" aria-label="شفافية '+l.ar+'">';
   var btns=div.querySelectorAll('button'),range=div.querySelector('input');
   btns[0].onclick=function(){
@@ -859,10 +981,29 @@ LAYERS.forEach(function(l){
       b.textContent=layerState[LAYERS[i].key].visible?'إظهار':'إخفاء';
       b.classList.toggle('off',!layerState[LAYERS[i].key].visible);});
     applyLayers();};
+  btns[2].onclick=function(){
+    var ghost=layerState[l.key].opacity>0.2;
+    layerState[l.key].opacity=ghost?0.12:1;range.value=ghost?12:100;
+    btns[2].classList.toggle('off',ghost);applyLayers();};
   range.oninput=function(){layerState[l.key].opacity=range.value/100;applyLayers();};
   layersEl.appendChild(div);
 });
 document.getElementById('tglBlood').onchange=applyLayers;
+document.getElementById('peel').addEventListener('input',function(e){
+  setPeel(e.target.value/100,true);});
+document.getElementById('btnXray').onclick=function(){
+  xray=!xray;this.classList.toggle('on',xray);applyLayers();};
+document.getElementById('btnIsolate').onclick=function(){
+  if(!selectedId){hud.innerHTML='<b>🎯 العزل</b><br>انقر عضوًا أولًا ثم فعّل العزل';return;}
+  setIsolated(!isolatedId);};
+document.getElementById('btnClip').onclick=function(){setClip(!clipOn);};
+document.getElementById('clipPos').addEventListener('input',function(e){
+  clipPlane.constant=e.target.value/100;});
+document.getElementById('btnResetView').onclick=function(){
+  setIsolated(false);setClip(false);xray=false;
+  document.getElementById('btnXray').classList.remove('on');
+  selectedId=null;pinTarget=null;document.getElementById('pin').style.display='none';
+  setPeel(0);goLevel(1);};
 document.getElementById('tglIons').onchange=function(e){
   ionGroup.visible=e.target.checked;
   document.getElementById('legend').hidden=!e.target.checked;};
@@ -879,7 +1020,9 @@ function goLevel(n,point){
   document.querySelectorAll('#lod button').forEach(function(b){
     b.classList.toggle('on',+b.dataset.n===level);});
   histoGroup.visible=(level===3);cellGroup.visible=(level===4);
-  ground.visible=grid.visible=(level<=2);
+  ground.visible=grid.visible=medGrid.visible=(level<=2);
+  if(level>2)document.getElementById('pin').style.display='none';
+  else if(pinTarget)document.getElementById('pin').style.display='block';
   if(current)current.root.visible=(level<=2);
   if(level===1){cam.tTarget.set(0,1.9,0);cam.tDist=15;}
   else if(level===2){
@@ -935,8 +1078,10 @@ canvas.addEventListener('pointerup',function(e){
     clearTimeout(tapTimer);tapTimer=null;lastTap=0;goLevel(level-1);return;
   }
   lastTap=now;
-  var point=hit?hit.point.clone():null;
-  tapTimer=setTimeout(function(){tapTimer=null;goLevel(level+1,point);},250);
+  var point=hit?hit.point.clone():null,hitId=hit?hit.object.userData.id:null;
+  tapTimer=setTimeout(function(){tapTimer=null;
+    if(hitId&&level<=2&&focusStructure(hitId))return;
+    goLevel(level+1,point);},250);
 });
 canvas.addEventListener('wheel',function(e){
   e.preventDefault();
@@ -974,6 +1119,13 @@ function animate(){
     cam.target.y+cam.dist*Math.cos(cam.phi),
     cam.target.z+cam.dist*Math.sin(cam.phi)*Math.cos(cam.theta));
   camera.lookAt(cam.target);
+  if(pinTarget&&level<=2){
+    var pv=pinTarget.clone().project(camera),pinEl=document.getElementById('pin');
+    if(pv.z<1){pinEl.style.display='block';
+      pinEl.style.left=((pv.x*0.5+0.5)*stage.clientWidth)+'px';
+      pinEl.style.top=((-pv.y*0.5+0.5)*canvas.clientHeight)+'px';}
+    else pinEl.style.display='none';
+  }
   updateParticles(t,dt);
   if(level===4&&cellGroup.userData.animate)cellGroup.userData.animate(t);
   renderer.render(scene,camera);
@@ -985,8 +1137,12 @@ function animate(){
   }
 }
 animate();
-window.__anatomy={loadSpecies:loadSpecies,goLevel:goLevel,
-  get level(){return level;},get species(){return currentKey;},cellGroup:cellGroup};
+window.__anatomy={loadSpecies:loadSpecies,goLevel:goLevel,setPeel:setPeel,
+  focusStructure:focusStructure,setIsolated:setIsolated,setClip:setClip,
+  get level(){return level;},get species(){return currentKey;},
+  get peel(){return peel;},get isolated(){return isolatedId;},
+  get selected(){return selectedId;},get clip(){return clipOn;},
+  get camDist(){return cam.tDist;},cellGroup:cellGroup};
 })();
 </script>
 <script>
