@@ -6,7 +6,7 @@
 <title>التشريح البيطري ثلاثي الأبعاد — VetAI Global</title>
 <meta name="description" content="فرع تفاعلي لتشريح الكلب والقط والبقرة والدجاجة والخروف بسبع طبقات تشريحية، تدفق دم متحرك، وتكبير دلالي حتى مستوى الخلية.">
 <link rel="canonical" href="https://drvet.onrender.com/anatomy-3d/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob:; worker-src blob:; frame-src https://sketchfab.com; object-src 'none'; base-uri 'self'">
 <style>
 :root{--bg:#07141d;--card:#0d2231;--card2:#102b3f;--bd:#1d435c;--fg:#eaf6fb;--mut:#9fc3d4;--a1:#2dd4bf;--a2:#fbbf24}
 *{box-sizing:border-box}html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
@@ -63,6 +63,28 @@ footer{padding:0 18px 26px;color:var(--mut);font-size:12.5px;line-height:1.9}
 #info .fld{margin-top:8px;font-size:13.5px;line-height:1.9;color:var(--mut)}
 #info .fld b{color:var(--a1)}
 #fps{position:absolute;top:10px;inset-inline-end:10px;background:rgba(7,20,29,.7);border-radius:9px;padding:4px 9px;font-size:11px;color:var(--mut);direction:ltr}
+
+#glbWrap{margin:4px 18px 18px}
+#glbGrid{display:grid;grid-template-columns:300px 1fr;gap:12px}
+@media(max-width:860px){#glbGrid{grid-template-columns:1fr}}
+#glbStage{position:relative;background:radial-gradient(120% 120% at 50% 20%,#123a52,#07141d 70%);border:1px solid var(--bd);border-radius:18px;overflow:hidden;min-height:420px}
+#glbCv{display:block;width:100%;height:100%;min-height:420px;touch-action:none;cursor:grab}
+#glbAnimals{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+#glbAnimals button{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:14px;padding:9px 14px;cursor:pointer;font-size:15px}
+#glbAnimals button.on{border-color:var(--a1);background:var(--card2);box-shadow:0 0 0 1px var(--a1) inset}
+#glbProgress{height:10px;background:var(--card2);border:1px solid var(--bd);border-radius:99px;overflow:hidden;margin:8px 0;display:none}
+#glbBar{height:100%;width:0;background:var(--a1);transition:width .2s}
+#glbStatus{color:var(--mut);font-size:13.5px;line-height:1.9;min-height:26px}
+#glbOrgans{max-height:340px;overflow:auto}
+#glbOrgans h4{margin:12px 0 6px;font-size:13.5px;color:var(--a2)}
+#glbOrgans button{border:1px solid var(--bd);background:var(--card2);color:var(--fg);border-radius:999px;padding:5px 10px;cursor:pointer;font-size:12px;margin:0 0 6px 6px}
+#glbOrgans button.on{border-color:var(--a2);color:var(--a2)}
+#glbOrgans button.na{opacity:.5}
+#glbInfo h3{margin:4px 0;font-size:18px}#glbInfo .lat{color:var(--a2);font-style:italic;direction:ltr;text-align:right;font-size:13px}
+#glbInfo p{color:var(--mut);line-height:1.9;font-size:14px}
+#glbInfo .fld{margin-top:8px;font-size:13.5px;line-height:1.9;color:var(--mut)}
+#glbInfo .fld b{color:var(--a1)}
+.glbNote{color:var(--a2);font-size:12.5px;line-height:1.9}
 </style>
 </head>
 <body>
@@ -124,6 +146,29 @@ footer{padding:0 18px 26px;color:var(--mut);font-size:12.5px;line-height:1.9}
     <div class="zoomBtns"><button id="zIn" aria-label="تكبير">+</button><button id="zOut" aria-label="تصغير">−</button></div>
   </main>
 </div>
+
+<section id="glbWrap">
+  <div class="panel">
+    <h2>🧩 عارض النماذج التشريحية GLB <small style="color:var(--mut)">GLB Anatomy Viewer</small></h2>
+    <p class="glbNote">لكل حيوان ملف نموذج مستقل <span dir="ltr">models/{animal}.glb</span> وملف بيانات <span dir="ltr">data/{animal}.json</span>، يُحمَّل عند اختياره فقط ويُفرَّغ السابق من الذاكرة. نموذج الكلب الحالي مولّد باجتهادنا التعليمي من النموذج الإجرائي المنحوت في هذا الفرع، وسيُستبدل بنموذج مسح تشريحي حقيقي متى توفر. الحيوان الذي لا يتوفر نموذجه بعد يظهر «قريباً» (أو تضمين Sketchfab من رابط يحدده المالك)، والعضو غير الموجود في النموذج يظهر «غير متوفر بعد» دون أي شكل بديل. إضاءة HDR: Studio Small 09 — تصميم Sergej Majboroda عبر Poly Haven، رخصة CC0، مستضافة ذاتيًا.</p>
+    <div id="glbAnimals" role="group" aria-label="اختيار الحيوان لعارض GLB"></div>
+    <div id="glbProgress"><div id="glbBar"></div></div>
+    <div id="glbStatus">اختر حيوانًا لتحميل نموذجه…</div>
+    <div id="glbCredit" class="glbNote"></div>
+    <div id="glbSketchfab"></div>
+    <div id="glbGrid">
+      <aside>
+        <section class="panel" id="glbInfo" style="margin-bottom:12px">
+          <h2>العضو المحدد</h2>
+          <div id="glbInfoBody"><p>اختر عضوًا من القائمة أو انقره في النموذج: تقترب الكاميرا إليه ويصبح الباقي شفافًا شبحيًا، مع تدوير حر بالسحب والتكبير بالقرص أو العجلة.</p></div>
+          <button id="glbReset" style="border:1px solid var(--bd);background:var(--card2);color:var(--fg);border-radius:10px;padding:7px 12px;cursor:pointer;margin-top:8px">↺ إعادة العرض الكامل</button>
+        </section>
+        <section class="panel"><h2>قائمة الأعضاء</h2><div id="glbOrgans"></div></section>
+      </aside>
+      <main id="glbStage"><canvas id="glbCv"></canvas></main>
+    </div>
+  </div>
+</section>
 <footer>المصطلحات وفق التسمية التشريحية البيطرية المعتمدة (Nomina Anatomica Veterinaria). النماذج تخطيطية تعليمية: المواضع والأسماء والعلاقات دقيقة نسبيًا، والأشكال مبسّطة. إشراف: د. محجوبي عبدالناصر — VetAI Global.</footer>
 <script src="../js/vendor/three.min.js"></script>
 <script>
@@ -165,7 +210,7 @@ sun.shadow.camera.near=2;sun.shadow.camera.far=32;scene.add(sun);
 var rim=new THREE.DirectionalLight(0x7dd3fc,0.75);rim.position.set(-8,5,-7);scene.add(rim);
 var fill=new THREE.DirectionalLight(0xffe3c2,0.3);fill.position.set(-6,4,9);scene.add(fill);
 var ground=new THREE.Mesh(new THREE.CircleGeometry(9,48),
-  new THREE.MeshStandardMaterial({color:0x061826,roughness:1}));
+  new THREE.MeshStandardMaterial({color:0x050d16,roughness:1,envMapIntensity:0.02}));
 ground.rotation.x=-Math.PI/2;ground.position.y=-0.02;ground.receiveShadow=true;scene.add(ground);
 var grid=new THREE.PolarGridHelper(8.6,12,6,48,0x1d435c,0x14324a);grid.position.y=0.01;scene.add(grid);
 var medGrid=new THREE.GridHelper(18,36,0x1d435c,0x10293c);medGrid.position.y=0.005;
@@ -1318,6 +1363,338 @@ document.getElementById('species').addEventListener('click',function(e){
 function prefetch(){Object.keys(INFO).forEach(function(k){if(k!=='dog'){var i=new Image();i.src='../img/anatomy/'+k+'.webp';}});}
 if('requestIdleCallback' in window)requestIdleCallback(prefetch,{timeout:6000});
 else setTimeout(prefetch,3500);
+})();
+</script>
+
+<script>
+/* ===== عارض GLB التشريحي: models/{animal}.glb + data/{animal}.json =====
+   تحميل كسول لكل حيوان مع مؤشر تقدم، إفراغ النموذج السابق من الذاكرة،
+   قائمة أعضاء تلقائية من البيانات، تركيز كاميرا + أشعة شبحية عند اختيار
+   عضو، و«غير متوفر بعد» عند غياب نموذج أو قطعة — بلا أشكال بديلة.
+   خامات PBR من GLB نفسه، بيئة HDR إجرائية PMREM، فك Draco مستضاف ذاتيًا. */
+(function(){
+'use strict';
+var ANIMALS=[
+ {key:'dog',ar:'الكلب',icon:'🐶',latin:'Canis lupus familiaris'},
+ {key:'cat',ar:'القط',icon:'🐱',latin:'Felis catus'},
+ {key:'cow',ar:'البقرة',icon:'🐄',latin:'Bos taurus'},
+ {key:'chicken',ar:'الدجاجة',icon:'🐔',latin:'Gallus gallus domesticus'},
+ {key:'sheep',ar:'الخروف',icon:'🐑',latin:'Ovis aries'}];
+var stageEl=document.getElementById('glbStage'),canvas=document.getElementById('glbCv');
+var statusEl=document.getElementById('glbStatus'),organsEl=document.getElementById('glbOrgans');
+var infoEl=document.getElementById('glbInfoBody'),progEl=document.getElementById('glbProgress'),
+    barEl=document.getElementById('glbBar');
+if(!stageEl||!canvas||typeof THREE==='undefined')return;
+var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+var scene=new THREE.Scene();scene.fog=new THREE.Fog(0x07141d,36,90);
+var camera=new THREE.PerspectiveCamera(45,1,0.1,200);
+var cam={theta:0.7,phi:1.12,dist:15,target:new THREE.Vector3(0,1.8,0),
+         tTheta:0.7,tPhi:1.12,tDist:15,tTarget:new THREE.Vector3(0,1.8,0)};
+scene.add(new THREE.HemisphereLight(0xd8f2ff,0x24301f,0.5));
+var key=new THREE.DirectionalLight(0xfff4e0,1.25);key.position.set(7,12,6);
+key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.radius=4;
+key.shadow.camera.left=-9;key.shadow.camera.right=9;key.shadow.camera.top=9;key.shadow.camera.bottom=-9;
+scene.add(key);
+var rim=new THREE.DirectionalLight(0x7dd3fc,0.7);rim.position.set(-8,5,-7);scene.add(rim);
+var fill=new THREE.DirectionalLight(0xffe3c2,0.3);fill.position.set(-6,4,9);scene.add(fill);
+var ground=new THREE.Mesh(new THREE.CircleGeometry(9,48),
+  new THREE.MeshStandardMaterial({color:0x050d16,roughness:1,envMapIntensity:0.02}));
+ground.rotation.x=-Math.PI/2;ground.position.y=-0.02;ground.receiveShadow=true;scene.add(ground);
+var grid=new THREE.PolarGridHelper(8.6,12,6,48,0x1d435c,0x14324a);grid.position.y=0.01;scene.add(grid);
+/* بيئة HDR إجرائية: مشهد إضاءة مولّد يُحوَّل PMREM لانعكاسات PBR واقعية */
+function proceduralEnv(){
+try{
+  var envScene=new THREE.Scene();
+  envScene.background=new THREE.Color(0x0a1c2a);
+  function panel(color,inten,x,y,z,sx,sy){
+    var m=new THREE.Mesh(new THREE.PlaneGeometry(sx,sy),
+      new THREE.MeshBasicMaterial({color:new THREE.Color(color).multiplyScalar(inten),side:THREE.DoubleSide}));
+    m.position.set(x,y,z);m.lookAt(0,0,0);envScene.add(m);}
+  panel(0xfff2dd,6,5,8,4,7,4);      /* key softbox */
+  panel(0xbfe3ff,3,-8,4,-5,6,3);   /* cool rim */
+  panel(0xffe3c2,1.6,-5,2,8,5,3);  /* warm fill */
+  panel(0x2dd4bf,0.7,0,-6,0,10,10);/* teal bounce */
+  var pmrem=new THREE.PMREMGenerator(renderer);
+  scene.environment=pmrem.fromScene(envScene,0.04).texture;
+  pmrem.dispose();
+}catch(e){/* الإضاءة المباشرة تكفي عند تعذر PMREM */}
+}
+proceduralEnv();
+/* إضاءة HDR حقيقية من Poly Haven (CC0) مستضافة ذاتيًا، تُحمَّل كسولًا
+   عند أول استخدام للعارض وتستبدل البيئة الإجرائية عند نجاحها */
+var hdriStarted=false;
+function loadHDRI(){
+  if(hdriStarted)return;hdriStarted=true;
+  var s=document.createElement('script');s.src='../js/vendor/RGBELoader.js';
+  s.onload=function(){
+    try{
+      new THREE.RGBELoader().load('hdri/studio_small_09_1k.hdr',function(tex){
+        var pm=new THREE.PMREMGenerator(renderer);
+        var env=pm.fromEquirectangular(tex).texture;
+        if(scene.environment)scene.environment.dispose();
+        scene.environment=env;tex.dispose();pm.dispose();
+      },undefined,function(){/* تبقى البيئة الإجرائية */});
+    }catch(e){}
+  };
+  document.head.appendChild(s);
+}
+function resize(){
+  var w=stageEl.clientWidth||360,h=Math.max(420,stageEl.clientHeight||420);
+  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+window.addEventListener('resize',resize);resize();
+/* تحكم لمسي: سحب للتدوير، قرص/عجلة للتكبير */
+var pointers={},pinchD=0;
+canvas.addEventListener('pointerdown',function(e){pointers[e.pointerId]={x:e.clientX,y:e.clientY,moved:0};
+  canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',function(e){
+  var p=pointers[e.pointerId];if(!p)return;
+  var dx=e.clientX-p.x,dy=e.clientY-p.y;p.moved+=Math.abs(dx)+Math.abs(dy);
+  var ids=Object.keys(pointers);
+  if(ids.length===1){cam.tTheta-=dx*0.008;cam.tPhi=Math.max(0.15,Math.min(2.9,cam.tPhi-dy*0.008));}
+  p.x=e.clientX;p.y=e.clientY;
+  if(ids.length===2){
+    var a=pointers[ids[0]],b=pointers[ids[1]];
+    var d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(pinchD>0)cam.tDist=Math.max(1.6,Math.min(30,cam.tDist*pinchD/d));
+    pinchD=d;}
+});
+function endPointer(e){
+  var p=pointers[e.pointerId];delete pointers[e.pointerId];pinchD=0;
+  if(p&&p.moved<6)pick(e);}
+canvas.addEventListener('pointerup',endPointer);
+canvas.addEventListener('pointercancel',function(e){delete pointers[e.pointerId];pinchD=0;});
+canvas.addEventListener('wheel',function(e){e.preventDefault();
+  cam.tDist=Math.max(1.6,Math.min(30,cam.tDist*(e.deltaY>0?1.12:0.89)));},{passive:false});
+var ray=new THREE.Raycaster();
+function pick(e){
+  if(!model)return;
+  var r=canvas.getBoundingClientRect();
+  var nd=new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(nd,camera);
+  var hits=ray.intersectObject(model,true).filter(function(x){return x.object.isMesh;});
+  if(!hits.length)return;
+  var base=baseName(hits[0].object.name);
+  var organ=(data&&data.organs||[]).filter(function(o){return o.mesh===base;})[0];
+  if(organ)selectOrgan(organ);
+}
+function baseName(n){return String(n||'').replace(/__\d+$/,'').replace(/_\d+$/,'');}
+/* حالة العارض */
+var model=null,data=null,currentAnimal=null,selectedMesh=null,loadSeq=0,scriptsReady=null;
+function setProgress(pct){
+  if(pct==null){progEl.style.display='none';barEl.style.width='0';return;}
+  progEl.style.display='block';barEl.style.width=Math.round(pct)+'%';}
+function disposeModel(){
+  if(!model)return;
+  scene.remove(model);
+  model.traverse(function(m){
+    if(m.geometry)m.geometry.dispose();
+    var mats=Array.isArray(m.material)?m.material:(m.material?[m.material]:[]);
+    mats.forEach(function(mt){
+      for(var k in mt){var v=mt[k];if(v&&v.isTexture)v.dispose();}
+      mt.dispose();});
+  });
+  model=null;selectedMesh=null;
+}
+function loadScripts(){
+  if(scriptsReady)return scriptsReady;
+  function one(src){return new Promise(function(res,rej){
+    var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;
+    document.head.appendChild(s);});}
+  scriptsReady=one('../js/vendor/GLTFLoader.js')
+    .then(function(){return one('../js/vendor/DRACOLoader.js');});
+  return scriptsReady;
+}
+function buildOrganList(){
+  organsEl.innerHTML='';
+  if(!data||!data.organs)return;
+  var groups={},order=[];
+  data.organs.forEach(function(o){
+    if(!groups[o.system]){groups[o.system]=[];order.push(o.system);}
+    groups[o.system].push(o);});
+  order.forEach(function(sys){
+    var h4=document.createElement('h4');h4.textContent=sys;organsEl.appendChild(h4);
+    groups[sys].forEach(function(o){
+      var b=document.createElement('button');b.textContent=o.ar;b.title=o.latin;
+      b.dataset.mesh=o.mesh;
+      b.onclick=function(){selectOrgan(o);};
+      organsEl.appendChild(b);});
+  });
+}
+function markButtons(){
+  organsEl.querySelectorAll('button').forEach(function(b){
+    b.classList.toggle('on',b.dataset.mesh===selectedMesh);
+    var has=!!meshesFor(b.dataset.mesh).length;
+    b.classList.toggle('na',!has);
+    if(!has&&b.textContent.indexOf('غير متوفر')<0)b.textContent+=' · غير متوفر بعد';
+  });
+}
+function meshesFor(mesh){
+  var out=[];if(!model)return out;
+  model.traverse(function(m){if(m.isMesh&&baseName(m.name)===mesh)out.push(m);});
+  return out;
+}
+function showInfo(o,available){
+  var html='<h3>'+o.ar+'</h3><div class="lat">'+o.latin+(o.en?' · '+o.en:'')+'</div>';
+  if(!available)html+='<p><b>غير متوفر بعد</b> — لا توجد قطعة لهذا العضو في النموذج الحالي، ولا نرسم شكلًا بديلًا.</p>';
+  if(o.desc)html+='<p>'+o.desc+'</p>';
+  if(o.position)html+='<div class="fld"><b>📍 الموضع التشريحي:</b> '+o.position+'</div>';
+  if(o.function)html+='<div class="fld"><b>⚙️ الوظيفة:</b> '+o.function+'</div>';
+  if(o.clinical)html+='<div class="fld"><b>🩺 ملاحظة سريرية:</b> '+o.clinical+'</div>';
+  html+='<div class="fld"><b>الجهاز:</b> '+o.system+' · <span dir="ltr">'+o.mesh+'</span></div>';
+  infoEl.innerHTML=html;
+}
+function resetView(){
+  selectedMesh=null;
+  if(model)model.traverse(function(m){
+    if(m.isMesh&&m.userData._origMat){m.material=m.userData._origMat;}});
+  cam.tTarget.set(0,1.8,0);cam.tDist=15;cam.tTheta=0.7;cam.tPhi=1.12;
+  markButtons();
+}
+document.getElementById('glbReset').onclick=resetView;
+function selectOrgan(o){
+  var meshes=meshesFor(o.mesh);
+  selectedMesh=o.mesh;
+  showInfo(o,meshes.length>0);
+  markButtons();
+  if(!meshes.length||!model)return false;
+  /* الباقي شفاف شبحي، والمحدد معتم */
+  model.traverse(function(m){
+    if(!m.isMesh)return;
+    if(!m.userData._origMat)m.userData._origMat=m.material;
+    if(baseName(m.name)===o.mesh){m.material=m.userData._origMat;}
+    else{
+      if(!m.userData._ghostMat){
+        var g=m.userData._origMat.clone();
+        g.transparent=true;g.opacity=0.1;g.depthWrite=false;
+        m.userData._ghostMat=g;}
+      m.material=m.userData._ghostMat;}
+  });
+  var box=new THREE.Box3(),tmp=new THREE.Box3();
+  meshes.forEach(function(m){tmp.setFromObject(m);box.union(tmp);});
+  var center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
+  var extent=Math.max(size.x,size.y,size.z,0.5);
+  cam.tTarget.copy(center);
+  cam.tDist=Math.max(2.2,Math.min(14,extent*2.8+1.6));
+  return true;
+}
+function selectAnimal(animal){
+  var seq=++loadSeq;
+  currentAnimal=animal.key;selectedMesh=null;
+  document.querySelectorAll('#glbAnimals button').forEach(function(b){
+    b.classList.toggle('on',b.dataset.key===animal.key);});
+  disposeModel();data=null;organsEl.innerHTML='';
+  document.getElementById('glbCredit').textContent='';
+  document.getElementById('glbSketchfab').innerHTML='';
+  statusEl.textContent='جارٍ تحميل بيانات '+animal.ar+'…';setProgress(5);
+  return fetch('data/'+animal.key+'.json').then(function(r){
+    if(!r.ok)throw new Error('no-data');return r.json();
+  }).then(function(d){
+    if(seq!==loadSeq)return;
+    data=d;buildOrganList();
+    var credit=[];
+    if(d.designer)credit.push('مصمم النموذج: '+d.designer);
+    if(d.license)credit.push('الرخصة: '+d.license);
+    document.getElementById('glbCredit').textContent=credit.join(' · ');
+    if(d.sketchfabUrl&&/^https:\/\/sketchfab\.com\//.test(d.sketchfabUrl)){
+      /* تضمين Sketchfab من رابط حدده المالك في بيانات الحيوان */
+      setProgress(null);
+      statusEl.textContent='نموذج '+animal.ar+' عبر Sketchfab (رابط حدده المالك):';
+      var ifr=document.createElement('iframe');
+      ifr.src=d.sketchfabUrl;ifr.title='Sketchfab — '+animal.ar;
+      ifr.style.cssText='width:100%;height:480px;border:1px solid var(--bd);border-radius:18px;margin:8px 0';
+      ifr.setAttribute('allowfullscreen','');ifr.setAttribute('allow','autoplay; fullscreen; xr-spatial-tracking');
+      document.getElementById('glbSketchfab').appendChild(ifr);
+      return;
+    }
+    statusEl.textContent='جارٍ تحميل نموذج '+animal.ar+' (GLB)…';
+    return loadScripts().then(function(){
+      if(seq!==loadSeq)return;
+      var loader=new THREE.GLTFLoader();
+      try{
+        var draco=new THREE.DRACOLoader();
+        draco.setDecoderPath('../js/vendor/draco/');
+        loader.setDRACOLoader(draco);
+      }catch(e){}
+      return new Promise(function(resolve){
+        loader.load('models/'+animal.key+'.glb',function(gltf){
+          if(seq!==loadSeq){resolve();return;}
+          model=gltf.scene;
+          model.traverse(function(m){
+            if(m.isMesh){m.castShadow=true;m.receiveShadow=true;
+            var ms=Array.isArray(m.material)?m.material:[m.material];
+            ms.forEach(function(mt){if(mt&&'envMapIntensity' in mt)mt.envMapIntensity=0.55;});}});
+          scene.add(model);
+          setProgress(null);resetView();
+          var n=0;model.traverse(function(m){if(m.isMesh)n++;});
+          statusEl.innerHTML='✅ نموذج '+animal.ar+' جاهز — '+n+' قطعة مسماة. '+(d.modelNote||'');
+          markButtons();resolve();
+        },function(ev){
+          if(ev.total>0)setProgress(5+95*ev.loaded/ev.total);
+          else setProgress(50);
+        },function(){
+          if(seq!==loadSeq){resolve();return;}
+          setProgress(null);
+          statusEl.innerHTML='🕐 نموذج '+animal.ar+': <b>قريباً</b> — لا يوجد ملف GLB لهذا الحيوان بعد، ولا نرسم شكلًا بديلًا.';
+          markButtons();resolve();
+        });
+      });
+    });
+  }).catch(function(){
+    if(seq!==loadSeq)return;
+    setProgress(null);data=null;organsEl.innerHTML='';
+    statusEl.innerHTML='🕐 '+animal.ar+': <b>قريباً</b> — لا نموذج لهذا الحيوان بعد، ولا نرسم شكلًا بديلًا ولا نخترع تشريحًا.';
+    infoEl.innerHTML='<p><b>قريباً</b> — سيظهر '+animal.ar+' هنا فور توفر نموذجه الحقيقي، أو من رابط Sketchfab يحدده المالك في ملف بياناته.</p>';
+  });
+}
+var nav=document.getElementById('glbAnimals');
+ANIMALS.forEach(function(a){
+  var b=document.createElement('button');b.dataset.key=a.key;
+  b.innerHTML=a.icon+' '+a.ar;
+  b.onclick=function(){selectAnimal(a);};
+  nav.appendChild(b);
+});
+/* تحميل كسول: الكلب عند أول ظهور للقسم على الشاشة */
+var started=false;
+function start(){if(started)return;started=true;loadHDRI();selectAnimal(ANIMALS[0]);}
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){
+    if(es.some(function(e){return e.isIntersecting;})){io.disconnect();start();}
+  },{rootMargin:'200px'});
+  io.observe(stageEl);
+}else start();
+var clock=new THREE.Clock();
+(function animate(){
+  requestAnimationFrame(animate);
+  var dt=Math.min(clock.getDelta(),0.05),k=1-Math.pow(0.0018,dt);
+  cam.theta+=(cam.tTheta-cam.theta)*k;cam.phi+=(cam.tPhi-cam.phi)*k;
+  cam.dist+=(cam.tDist-cam.dist)*k;cam.target.lerp(cam.tTarget,k);
+  camera.position.set(
+    cam.target.x+cam.dist*Math.sin(cam.phi)*Math.sin(cam.theta),
+    cam.target.y+cam.dist*Math.cos(cam.phi),
+    cam.target.z+cam.dist*Math.sin(cam.phi)*Math.cos(cam.theta));
+  camera.lookAt(cam.target);
+  renderer.render(scene,camera);
+})();
+window.__glb={selectAnimal:function(key){
+    var a=ANIMALS.filter(function(x){return x.key===key;})[0];
+    return a?selectAnimal(a):Promise.resolve();},
+  selectOrgan:function(mesh){
+    var o=(data&&data.organs||[]).filter(function(x){return x.mesh===mesh;})[0];
+    return o?selectOrgan(o):false;},
+  resetView:resetView,
+  get animal(){return currentAnimal;},
+  get selected(){return selectedMesh;},
+  get hasModel(){return !!model;},
+  get organCount(){return data&&data.organs?data.organs.length:0;},
+  get meshCount(){var n=0;if(model)model.traverse(function(m){if(m.isMesh)n++;});return n;},
+  get camDist(){return cam.tDist;},
+  get memory(){return {geometries:renderer.info.memory.geometries,
+    textures:renderer.info.memory.textures};},
+  get status(){return statusEl.textContent;}};
 })();
 </script>
 </body>
