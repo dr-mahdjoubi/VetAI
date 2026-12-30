@@ -1,0 +1,12 @@
+{
+ "animal": "cat",
+ "ar": "القط",
+ "latin": "Felis catus",
+ "en": "Cat",
+ "model": "models/cat.glb",
+ "modelNote": "قريباً — لا نموذج GLB لهذا الحيوان بعد.",
+ "designer": "",
+ "license": "",
+ "sketchfabUrl": "",
+ "organs": []
+}

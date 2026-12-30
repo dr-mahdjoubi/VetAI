@@ -1,0 +1,12 @@
+{
+ "animal": "cow",
+ "ar": "البقرة",
+ "latin": "Bos taurus",
+ "en": "Cow",
+ "model": "models/cow.glb",
+ "modelNote": "قريباً — لا نموذج GLB لهذا الحيوان بعد.",
+ "designer": "",
+ "license": "",
+ "sketchfabUrl": "",
+ "organs": []
+}

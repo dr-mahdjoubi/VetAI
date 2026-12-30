@@ -1,0 +1,12 @@
+{
+ "animal": "sheep",
+ "ar": "الخروف",
+ "latin": "Ovis aries",
+ "en": "Sheep",
+ "model": "models/sheep.glb",
+ "modelNote": "قريباً — لا نموذج GLB لهذا الحيوان بعد.",
+ "designer": "",
+ "license": "",
+ "sketchfabUrl": "",
+ "organs": []
+}

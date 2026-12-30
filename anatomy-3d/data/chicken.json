@@ -1,0 +1,12 @@
+{
+ "animal": "chicken",
+ "ar": "الدجاجة",
+ "latin": "Gallus gallus domesticus",
+ "en": "Chicken",
+ "model": "models/chicken.glb",
+ "modelNote": "قريباً — لا نموذج GLB لهذا الحيوان بعد.",
+ "designer": "",
+ "license": "",
+ "sketchfabUrl": "",
+ "organs": []
+}
