@@ -111,6 +111,8 @@ footer{padding:0 18px 26px;color:var(--mut);font-size:12.5px;line-height:1.9}
         <button id="btnIsolate">🎯 عزل العضو 360°</button>
         <button id="btnClip">✂️ مقطع عرضي</button>
         <button id="btnResetView">↺ إعادة العرض</button>
+        <button id="btnSuspension" class="on" aria-pressed="true">🪶 تعليق</button>
+        <button id="btnReflection" class="on" aria-pressed="true">🪞 انعكاس المنصة</button>
       </div>
       <div id="clipRow" hidden>
         <label style="font-size:12.5px;color:var(--mut)">موضع مستوى القطع</label>
@@ -162,6 +164,8 @@ footer{padding:0 18px 26px;color:var(--mut);font-size:12.5px;line-height:1.9}
           <h2>العضو المحدد</h2>
           <div id="glbInfoBody"><p>اختر عضوًا من القائمة أو انقره في النموذج: تقترب الكاميرا إليه ويصبح الباقي شفافًا شبحيًا، مع تدوير حر بالسحب والتكبير بالقرص أو العجلة.</p></div>
           <button id="glbReset" style="border:1px solid var(--bd);background:var(--card2);color:var(--fg);border-radius:10px;padding:7px 12px;cursor:pointer;margin-top:8px">↺ إعادة العرض الكامل</button>
+          <button id="glbBtnSuspension" aria-pressed="true" style="border:1px solid var(--a2);color:var(--a2);background:var(--card2);border-radius:10px;padding:7px 12px;cursor:pointer;margin-top:8px">🪶 تعليق</button>
+          <button id="glbBtnReflection" aria-pressed="true" style="border:1px solid var(--a2);color:var(--a2);background:var(--card2);border-radius:10px;padding:7px 12px;cursor:pointer;margin-top:8px">🪞 انعكاس المنصة</button>
         </section>
         <section class="panel"><h2>قائمة الأعضاء</h2><div id="glbOrgans"></div></section>
       </aside>
@@ -171,6 +175,207 @@ footer{padding:0 18px 26px;color:var(--mut);font-size:12.5px;line-height:1.9}
 </section>
 <footer>المصطلحات وفق التسمية التشريحية البيطرية المعتمدة (Nomina Anatomica Veterinaria). النماذج تخطيطية تعليمية: المواضع والأسماء والعلاقات دقيقة نسبيًا، والأشكال مبسّطة. إشراف: د. محجوبي عبدالناصر — VetAI Global.</footer>
 <script src="../js/vendor/three.min.js"></script>
+
+<script>
+/* ===== VetAI FX: planar reflections, suspended dust, contact shadow,
+   camera collision — free, self-hosted, no external assets ===== */
+window.__vetFx=(function(){
+'use strict';
+function makeReflector(radius,texSize,element){
+  var shader={
+    uniforms:{tDiffuse:{value:null},textureMatrix:{value:new THREE.Matrix4()},
+      tint:{value:new THREE.Color(0.62,0.78,0.86)},strength:{value:0.52}},
+    vertexShader:'uniform mat4 textureMatrix;varying vec4 vUvP;varying vec2 vUv;'+
+      'void main(){vUv=uv;vUvP=textureMatrix*vec4(position,1.0);'+
+      'gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader:'uniform sampler2D tDiffuse;uniform vec3 tint;uniform float strength;'+
+      'varying vec4 vUvP;varying vec2 vUv;'+
+      'void main(){vec4 refl=texture2DProj(tDiffuse,vUvP);'+
+      'float r=distance(vUv,vec2(0.5))*2.0;float fade=smoothstep(1.0,0.30,r);'+
+      'vec3 floorCol=vec3(0.010,0.032,0.052);'+
+      'vec3 col=mix(floorCol,refl.rgb*tint,strength*fade);'+
+      'gl_FragColor=vec4(col,1.0);}'};
+  var material=new THREE.ShaderMaterial({uniforms:THREE.UniformsUtils.clone(shader.uniforms),
+    vertexShader:shader.vertexShader,fragmentShader:shader.fragmentShader});
+  var mesh=new THREE.Mesh(new THREE.CircleGeometry(radius,64),material);
+  mesh.rotation.x=-Math.PI/2;mesh.position.y=0.001;mesh.receiveShadow=true;
+  mesh.name='planar-reflector';mesh.raycast=function(){};
+  var reflectorPlane=new THREE.Plane(),normal=new THREE.Vector3(),
+      reflectorWorldPosition=new THREE.Vector3(),cameraWorldPosition=new THREE.Vector3(),
+      rotationMatrix=new THREE.Matrix4(),lookAtPosition=new THREE.Vector3(),
+      clipPlane=new THREE.Vector4(),view=new THREE.Vector3(),target=new THREE.Vector3(),
+      q=new THREE.Vector4(),textureMatrix=material.uniforms.textureMatrix.value,
+      virtualCamera=new THREE.PerspectiveCamera(),renderTarget=null,enabled=true,frame=0;
+  function setSize(size){
+    if(renderTarget)renderTarget.dispose();
+    renderTarget=new THREE.WebGLRenderTarget(size,size,{minFilter:THREE.LinearFilter,
+      magFilter:THREE.LinearFilter,format:THREE.RGBAFormat});
+    renderTarget.texture.encoding=THREE.sRGBEncoding;
+    material.uniforms.tDiffuse.value=renderTarget.texture;
+    mesh.userData.textureSize=size;
+  }
+  setSize(texSize||512);
+  mesh.userData.setSize=setSize;
+  mesh.userData.setEnabled=function(on){enabled=!!on;mesh.visible=enabled;};
+  mesh.userData.isEnabled=function(){return enabled;};
+  mesh.userData.frameSkip=2;
+  mesh.onBeforeRender=function(renderer,scene,camera){
+    if(!enabled)return;
+    if(element){var r=element.getBoundingClientRect();
+      if(r.bottom<0||r.top>window.innerHeight)return;}
+    frame++;if(mesh.userData.frameSkip>1&&(frame%mesh.userData.frameSkip)!==0)return;
+    reflectorWorldPosition.setFromMatrixPosition(mesh.matrixWorld);
+    cameraWorldPosition.setFromMatrixPosition(camera.matrixWorld);
+    rotationMatrix.extractRotation(mesh.matrixWorld);
+    normal.set(0,0,1);normal.applyMatrix4(rotationMatrix);
+    view.subVectors(reflectorWorldPosition,cameraWorldPosition);
+    if(view.dot(normal)>0)return;
+    view.reflect(normal).negate();view.add(reflectorWorldPosition);
+    rotationMatrix.extractRotation(camera.matrixWorld);
+    lookAtPosition.set(0,0,-1);lookAtPosition.applyMatrix4(rotationMatrix);
+    lookAtPosition.add(cameraWorldPosition);
+    target.subVectors(reflectorWorldPosition,lookAtPosition);
+    target.reflect(normal).negate();target.add(reflectorWorldPosition);
+    virtualCamera.position.copy(view);
+    virtualCamera.up.set(0,1,0);virtualCamera.up.applyMatrix4(rotationMatrix);
+    virtualCamera.up.reflect(normal);
+    virtualCamera.lookAt(target);
+    virtualCamera.far=camera.far;virtualCamera.updateMatrixWorld();
+    virtualCamera.projectionMatrix.copy(camera.projectionMatrix);
+    textureMatrix.set(0.5,0,0,0.5,0,0.5,0,0.5,0,0,0.5,0.5,0,0,0,1);
+    textureMatrix.multiply(virtualCamera.projectionMatrix);
+    textureMatrix.multiply(virtualCamera.matrixWorldInverse);
+    textureMatrix.multiply(mesh.matrixWorld);
+    reflectorPlane.setFromNormalAndCoplanarPoint(normal,reflectorWorldPosition);
+    reflectorPlane.applyMatrix4(virtualCamera.matrixWorldInverse);
+    clipPlane.set(reflectorPlane.normal.x,reflectorPlane.normal.y,
+      reflectorPlane.normal.z,reflectorPlane.constant);
+    var projectionMatrix=virtualCamera.projectionMatrix;
+    q.x=(Math.sign(clipPlane.x)+projectionMatrix.elements[8])/projectionMatrix.elements[0];
+    q.y=(Math.sign(clipPlane.y)+projectionMatrix.elements[9])/projectionMatrix.elements[5];
+    q.z=-1;
+    q.w=(1+projectionMatrix.elements[10])/projectionMatrix.elements[14];
+    clipPlane.multiplyScalar(2/clipPlane.dot(q));
+    projectionMatrix.elements[2]=clipPlane.x;
+    projectionMatrix.elements[6]=clipPlane.y;
+    projectionMatrix.elements[10]=clipPlane.z+1-0.003;
+    projectionMatrix.elements[14]=clipPlane.w;
+    mesh.visible=false;
+    var currentRenderTarget=renderer.getRenderTarget();
+    var currentXrEnabled=renderer.xr.enabled;
+    var currentShadowAutoUpdate=renderer.shadowMap.autoUpdate;
+    renderer.xr.enabled=false;renderer.shadowMap.autoUpdate=false;
+    renderer.setRenderTarget(renderTarget);
+    renderer.state.buffers.depth.setMask(true);
+    if(renderer.autoClear===false)renderer.clear();
+    renderer.render(scene,virtualCamera);
+    renderer.xr.enabled=currentXrEnabled;
+    renderer.shadowMap.autoUpdate=currentShadowAutoUpdate;
+    renderer.setRenderTarget(currentRenderTarget);
+    mesh.visible=enabled;
+  };
+  return mesh;
+}
+function makeDust(count,radius,height){
+  var geo=new THREE.SphereGeometry(0.028,6,5);
+  var material=new THREE.MeshBasicMaterial({color:0xbfe9f5,transparent:true,
+    opacity:0.34,depthWrite:false});
+  var mesh=new THREE.InstancedMesh(geo,material,count);
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  mesh.frustumCulled=false;mesh.raycast=function(){};mesh.name='suspended-dust';
+  var seeds=[],seed=987654;
+  function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;}
+  for(var i=0;i<count;i++)seeds.push({a:rnd()*Math.PI*2,r:1.2+rnd()*radius,
+    y:0.25+rnd()*height,sp:0.02+rnd()*0.05,ph:rnd()*Math.PI*2,s:0.6+rnd()*1.5});
+  var dummy=new THREE.Object3D();
+  mesh.userData.full=count;
+  mesh.userData.animate=function(t){
+    var n=mesh.count;
+    for(var i=0;i<n;i++){var s=seeds[i],a=s.a+t*s.sp;
+      dummy.position.set(Math.cos(a)*s.r,s.y+Math.sin(t*0.45+s.ph)*0.16,Math.sin(a)*s.r*0.82);
+      dummy.scale.set(s.s,s.s,s.s);dummy.rotation.set(0,0,0);dummy.updateMatrix();
+      mesh.setMatrixAt(i,dummy.matrix);}
+    mesh.instanceMatrix.needsUpdate=true;
+  };
+  mesh.userData.setQuality=function(q){
+    mesh.count=Math.floor(count*(q===2?1:(q===1?0.6:0.3)));};
+  mesh.userData.animate(0);
+  return mesh;
+}
+function makeContactShadow(){
+  var cv=document.createElement('canvas');cv.width=cv.height=256;
+  var cx=cv.getContext('2d');
+  var grad=cx.createRadialGradient(128,128,8,128,128,126);
+  grad.addColorStop(0,'rgba(0,0,0,0.62)');
+  grad.addColorStop(0.55,'rgba(0,0,0,0.34)');
+  grad.addColorStop(1,'rgba(0,0,0,0)');
+  cx.fillStyle=grad;cx.fillRect(0,0,256,256);
+  var tex=new THREE.CanvasTexture(cv);
+  var mesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),
+    new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));
+  mesh.rotation.x=-Math.PI/2;mesh.position.y=0.012;mesh.renderOrder=2;
+  mesh.raycast=function(){};mesh.name='contact-shadow';
+  return mesh;
+}
+function collideCamera(camera,center,radii,floorY){
+  var pushed=false;
+  if(camera.position.y<floorY){camera.position.y=floorY;pushed=true;}
+  if(center&&radii){
+    var dx=(camera.position.x-center.x)/radii.x,
+        dy=(camera.position.y-center.y)/radii.y,
+        dz=(camera.position.z-center.z)/radii.z;
+    var d=Math.sqrt(dx*dx+dy*dy+dz*dz);
+    if(d<1){
+      if(d<0.0001){camera.position.z=center.z+radii.z;}
+      else{
+        camera.position.x=center.x+dx/d*radii.x;
+        camera.position.y=center.y+dy/d*radii.y;
+        camera.position.z=center.z+dz/d*radii.z;
+      }
+      if(camera.position.y<floorY)camera.position.y=floorY;
+      pushed=true;
+    }
+  }
+  return pushed;
+}
+function visibleChain(obj){
+  var o=obj;
+  while(o){if(o.visible===false)return false;o=o.parent;}
+  return true;
+}
+function materialOpacity(m){
+  var mats=Array.isArray(m.material)?m.material:[m.material],o=1;
+  mats.forEach(function(mt){if(mt&&mt.opacity!=null)o=Math.min(o,mt.opacity);});
+  return o;
+}
+function clampLabel(el,stage,canvas,avoid){
+  var w=stage.clientWidth,h=canvas.clientHeight;
+  var x=parseFloat(el.style.left)||w/2,y=parseFloat(el.style.top)||h/2;
+  x=Math.max(78,Math.min(w-78,x));y=Math.max(58,Math.min(h-54,y));
+  if(avoid){
+    var sr=stage.getBoundingClientRect();
+    avoid.forEach(function(node){
+      if(!node||node.offsetParent===null)return;
+      var r=node.getBoundingClientRect();
+      var ax=r.left-sr.left,ay=r.top-sr.top;
+      if(x>ax-70&&x<ax+r.width+70&&y>ay-18&&y<ay+r.height+42)
+        y=Math.min(h-54,ay+r.height+48);
+    });
+  }
+  el.style.left=x+'px';el.style.top=y+'px';
+}
+function instancedStats(scene){
+  var meshes=0,instances=0;
+  scene.traverse(function(m){
+    if(m.isInstancedMesh){meshes++;instances+=m.count;}});
+  return {instancedMeshes:meshes,instances:instances};
+}
+return {makeReflector:makeReflector,makeDust:makeDust,
+  makeContactShadow:makeContactShadow,collideCamera:collideCamera,
+  visibleChain:visibleChain,materialOpacity:materialOpacity,
+  clampLabel:clampLabel,instancedStats:instancedStats};
+})();
+</script>
 <script>
 (function(){
 'use strict';
@@ -195,8 +400,9 @@ var stage=document.getElementById('stage'),canvas=document.getElementById('cv');
 var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true,powerPreference:'high-performance',stencil:false});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 renderer.outputEncoding=THREE.sRGBEncoding;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 renderer.localClippingEnabled=true;
 var scene=new THREE.Scene();scene.fog=new THREE.Fog(0x07141d,34,80);
 var camera=new THREE.PerspectiveCamera(45,1,0.1,200);
@@ -215,6 +421,32 @@ ground.rotation.x=-Math.PI/2;ground.position.y=-0.02;ground.receiveShadow=true;s
 var grid=new THREE.PolarGridHelper(8.6,12,6,48,0x1d435c,0x14324a);grid.position.y=0.01;scene.add(grid);
 var medGrid=new THREE.GridHelper(18,36,0x1d435c,0x10293c);medGrid.position.y=0.005;
 medGrid.material.transparent=true;medGrid.material.opacity=0.16;scene.add(medGrid);
+/* Planar reflection floor + soft contact shadow + suspended dust.
+   The animal floats (Suspension) above the reflective platform. */
+var fx={suspension:true,reflection:true,quality:2,qualityLocked:false,suspY:0.24};
+var reflector=window.__vetFx.makeReflector(8.6,1024,stage);scene.add(reflector);
+var contactShadow=window.__vetFx.makeContactShadow();
+contactShadow.scale.set(8.5,4.6,1);scene.add(contactShadow);
+var dust=window.__vetFx.makeDust(240,6.8,5.6);scene.add(dust);
+var suspensionGroup=new THREE.Group();suspensionGroup.name='suspension';
+suspensionGroup.position.y=fx.suspY;scene.add(suspensionGroup);
+sun.target.position.set(0,1.8,0);scene.add(sun.target);
+sun.shadow.normalBias=0.025;
+/* procedural HDR-like studio environment for PBR reflections */
+(function(){
+  try{
+    var envScene=new THREE.Scene();envScene.background=new THREE.Color(0x0a1c2a);
+    function panel(color,inten,x,y,z,sx,sy){
+      var m=new THREE.Mesh(new THREE.PlaneGeometry(sx,sy),
+        new THREE.MeshBasicMaterial({color:new THREE.Color(color).multiplyScalar(inten),
+          side:THREE.DoubleSide}));
+      m.position.set(x,y,z);m.lookAt(0,0,0);envScene.add(m);}
+    panel(0xfff2dd,6,5,8,4,7,4);panel(0xbfe3ff,3,-8,4,-5,6,3);
+    panel(0xffe3c2,1.6,-5,2,8,5,3);panel(0x2dd4bf,0.7,0,-6,0,10,10);
+    var pmrem=new THREE.PMREMGenerator(renderer);
+    scene.environment=pmrem.fromScene(envScene,0.04).texture;pmrem.dispose();
+  }catch(e){}
+})();
 
 /* Procedural canvas textures (no external files): short fur, striated
    muscle fibers, porous bone, fine skin grain — color + bump maps. */
@@ -257,9 +489,64 @@ var TEX={
      cx.beginPath();cx.arc(x+((y/16)%2)*11,y+16,13,Math.PI,0);cx.stroke();}},4,3)
 };
 var _noiseTex=TEX.skin;
+/* PBR: procedural roughness + normal maps per tissue kind (linear data) */
+function makeDataTex(size,draw,rx,ry){
+  try{var cv=document.createElement('canvas');cv.width=cv.height=size;
+  var cx=cv.getContext('2d');draw(cx,size);
+  var tx=new THREE.CanvasTexture(cv);
+  tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(rx||4,ry||4);
+  tx.anisotropy=8;return tx;}catch(e){return null;}
+}
+function roughDraw(base,spread,seed,streak){
+  return function(cx,s){var r=rng(seed);
+    cx.fillStyle='rgb('+base+','+base+','+base+')';cx.fillRect(0,0,s,s);
+    for(var i=0;i<2600;i++){var g=base+Math.floor((r()-0.5)*spread);
+      cx.fillStyle='rgba('+g+','+g+','+g+',.65)';
+      if(streak)cx.fillRect(r()*s,r()*s,1.6,5+r()*9);
+      else cx.fillRect(r()*s,r()*s,2,2);}
+    if(streak)for(var x=0;x<s;x+=3){var g2=base+Math.floor(Math.sin(x*0.55)*26);
+      cx.fillStyle='rgba('+g2+','+g2+','+g2+',.5)';cx.fillRect(x,0,2,s);}};
+}
+function normalDraw(seed,streak){
+  return function(cx,s){var r=rng(seed);
+    cx.fillStyle='rgb(128,128,255)';cx.fillRect(0,0,s,s);
+    for(var i=0;i<2200;i++){var dx=Math.floor((r()-0.5)*70),dy=Math.floor((r()-0.5)*70);
+      cx.fillStyle='rgba('+(128+dx)+','+(128+dy)+',255,.55)';
+      if(streak)cx.fillRect(r()*s,r()*s,1.5,6+r()*8);
+      else cx.fillRect(r()*s,r()*s,2,2);}};
+}
+var ROUGH={
+  fur:makeDataTex(256,roughDraw(232,34,111,true),5,3),
+  wool:makeDataTex(256,roughDraw(240,26,112,false),4,3),
+  feather:makeDataTex(256,roughDraw(205,44,113,true),4,3),
+  muscle:makeDataTex(256,roughDraw(150,52,114,true),3,2),
+  bone:makeDataTex(256,roughDraw(168,46,115,false),3,3),
+  skin:makeDataTex(256,roughDraw(178,44,116,false),4,4)};
+var NORM={
+  fur:makeDataTex(256,normalDraw(211,true),5,3),
+  wool:makeDataTex(256,normalDraw(212,false),4,3),
+  feather:makeDataTex(256,normalDraw(213,true),4,3),
+  muscle:makeDataTex(256,normalDraw(214,true),3,2),
+  bone:makeDataTex(256,normalDraw(215,false),3,3),
+  skin:makeDataTex(256,normalDraw(216,false),4,4)};
+var PBR_KIND={fur:{rough:0.94,env:0.18},wool:{rough:0.97,env:0.14},
+  feather:{rough:0.82,env:0.28},muscle:{rough:0.52,env:0.5,clear:0.32},
+  bone:{rough:0.62,env:0.36},skin:{rough:0.66,env:0.42,clear:0.18}};
 function mat(color,rough,extra){var kind=extra&&extra.tex;var tx=kind?TEX[kind]:_noiseTex;
-  var m=new THREE.MeshStandardMaterial({color:color,roughness:rough==null?0.75:rough,metalness:0.02,map:tx||null,bumpMap:tx||null,bumpScale:kind==='fur'||kind==='wool'?0.014:(kind==='muscle'?0.02:0.012)});
-  if(extra)for(var k in extra){if(k==='tex')continue;if(k==='emissive')m.emissive.setHex(extra[k]);else m[k]=extra[k];}return m;}
+  var pk=PBR_KIND[kind]||{rough:0.6,env:0.45,clear:0.22};
+  var MatCtor=pk.clear?THREE.MeshPhysicalMaterial:THREE.MeshStandardMaterial;
+  var m=new MatCtor({color:color,
+    roughness:rough==null?pk.rough:rough,metalness:0,
+    map:tx||null,bumpMap:tx||null,
+    bumpScale:kind==='fur'||kind==='wool'?0.014:(kind==='muscle'?0.02:0.012),
+    roughnessMap:ROUGH[kind]||ROUGH.skin,
+    normalMap:NORM[kind]||NORM.skin,
+    normalScale:new THREE.Vector2(0.55,0.55),
+    envMapIntensity:pk.env,
+    clearcoat:pk.clear||0,clearcoatRoughness:0.55});
+  if(extra)for(var k in extra){if(k==='tex')continue;
+    if(k==='emissive')m.emissive.setHex(extra[k]);else m[k]=extra[k];}
+  return m;}
 function mesh(geo,material,x,y,z,parent,id){
   var m=new THREE.Mesh(geo,material);m.position.set(x||0,y||0,z||0);
   m.castShadow=true;m.receiveShadow=true;if(id)m.userData.id=id;
@@ -399,8 +686,15 @@ function buildAnimal(key){
   mesh(torsoGeo(bx*0.84,by*0.74,bz*0.9,!!c.beak),belly,0.08,cy-by*0.4,0,G.skin,'skin');
   if(c.patch){ell(1.15,0.95,0.25,mat(c.patch,0.95),-0.9,cy+0.55,bz*0.86,G.skin,'skin');
     ell(0.85,0.7,0.25,mat(c.patch,0.95),1.15,cy+0.25,-bz*0.88,G.skin,'skin');}
-  if(c.wool){for(var i=0;i<46;i++){var a=Math.random()*Math.PI*2,e=(Math.random()-0.5)*1.5;
-    ell(0.34,0.3,0.3,fur,Math.cos(a)*bx*0.92,cy+Math.sin(e)*by*0.95,Math.sin(a)*bz*0.95,G.skin,'wool');}}
+  if(c.wool){var woolMesh=new THREE.InstancedMesh(
+      new THREE.SphereGeometry(1,20,14),fur,46);
+    woolMesh.castShadow=true;woolMesh.receiveShadow=true;woolMesh.userData.id='wool';
+    var wd=new THREE.Object3D();
+    for(var i=0;i<46;i++){var a=Math.random()*Math.PI*2,e=(Math.random()-0.5)*1.5;
+      wd.position.set(Math.cos(a)*bx*0.92,cy+Math.sin(e)*by*0.95,Math.sin(a)*bz*0.95);
+      wd.scale.set(0.34,0.3,0.3);wd.rotation.set(0,a,0);wd.updateMatrix();
+      woolMesh.setMatrixAt(i,wd.matrix);}
+    woolMesh.instanceMatrix.needsUpdate=true;G.skin.add(woolMesh);}
   var neck=tube([[bx*0.55,cy+by*0.25,0],c.neck,[c.head[0]-0.25,c.head[1]-0.15,0]],
     c.headR*0.62,fur,G.skin,'skin');
   mesh(headGeo(c.headR,!!c.beak),fur,c.head[0],c.head[1],0,G.skin,'skin');
@@ -579,13 +873,30 @@ function buildInner(key,G,c){
 function buildHistology(){
   var g=new THREE.Group();g.position.set(0,2.2,0);g.visible=false;
   var block=ell(2.6,1.7,1.7,mat(0xe8b4b8,0.7,{transparent:true,opacity:0.35}),0,0,0,g,'tissue');
+  var hd=new THREE.Object3D();
+  var fibers=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.13,0.13,4.4,10),
+    mat(0xb84545,0.55,{tex:'muscle'}),26);
+  fibers.userData.id='muscle-fibers';fibers.castShadow=true;
+  var sarcs=new THREE.InstancedMesh(new THREE.TorusGeometry(0.135,0.02,6,16),
+    mat(0x7f1d1d,0.55,{tex:'muscle'}),26*7);
+  sarcs.userData.id='sarcomere';
+  var si=0;
   for(var i=0;i<26;i++){var y=-1.25+(i%6)*0.5,z=-1.1+Math.floor(i/6)*0.55;
-    var fib=mesh(new THREE.CylinderGeometry(0.13,0.13,4.4,10),
-      mat(i%3?0xc0504a:0xa63a3a,0.6),0,y,z,g,'muscle-fibers');fib.rotation.z=Math.PI/2;
-    for(var s2=-3;s2<=3;s2++){var st=mesh(new THREE.TorusGeometry(0.135,0.02,6,16),
-      mat(0x7f1d1d,0.6),s2*0.6,y,z,g,'sarcomere');st.rotation.y=Math.PI/2;}}
-  for(var a=0;a<16;a++){ell(0.34,0.34,0.34,mat(0xfbcfe8,0.5,{transparent:true,opacity:0.75}),
-    -2+Math.random()*4,1.15+Math.random()*0.7,-1+Math.random()*2,g,'alveoli');}
+    hd.position.set(0,y,z);hd.rotation.set(0,0,Math.PI/2);hd.scale.set(1,1,1);
+    hd.updateMatrix();fibers.setMatrixAt(i,hd.matrix);
+    for(var s2=-3;s2<=3;s2++){
+      hd.position.set(s2*0.6,y,z);hd.rotation.set(0,Math.PI/2,0);hd.updateMatrix();
+      sarcs.setMatrixAt(si++,hd.matrix);}}
+  fibers.instanceMatrix.needsUpdate=true;sarcs.instanceMatrix.needsUpdate=true;
+  g.add(fibers);g.add(sarcs);
+  var alveoli=new THREE.InstancedMesh(new THREE.SphereGeometry(0.34,20,14),
+    mat(0xfbcfe8,0.5,{transparent:true,opacity:0.75}),16);
+  alveoli.userData.id='alveoli';
+  for(var a=0;a<16;a++){
+    hd.position.set(-2+Math.random()*4,1.15+Math.random()*0.7,-1+Math.random()*2);
+    hd.rotation.set(0,0,0);hd.scale.set(1,1,1);hd.updateMatrix();
+    alveoli.setMatrixAt(a,hd.matrix);}
+  alveoli.instanceMatrix.needsUpdate=true;g.add(alveoli);
   tube([[-2.6,1.5,0.9],[-0.8,1.1,0.7],[0.9,1.35,0.85],[2.6,1.0,0.6]],0.09,mat(0xdc2626,0.45),g,'capillaries');
   tube([[-2.6,-1.6,-0.8],[0,-1.25,-0.6],[2.6,-1.55,-0.9]],0.09,mat(0x2563eb,0.45),g,'capillaries');
   tube([[-2.6,0.2,-1.3],[0,0.45,-1.15],[2.6,0.15,-1.3]],0.06,mat(0xfacc15,0.45),g,'nerve-fibers');
@@ -836,10 +1147,11 @@ function buildCell(){
     {c:0xfbbf24,n:24,ch:[7,11],dir:1,sp:0.2}        /* Ca2+ in */
   ];
   var exSystems=EX.map(function(cfg){
-    var geo=new THREE.BufferGeometry();
-    geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(cfg.n*3),3));
-    var pts=new THREE.Points(geo,new THREE.PointsMaterial({color:cfg.c,size:0.15,
-      transparent:true,opacity:0.98,depthWrite:false}));
+    var pts=new THREE.InstancedMesh(new THREE.SphereGeometry(0.062,8,6),
+      new THREE.MeshStandardMaterial({color:cfg.c,roughness:0.35,
+        emissive:cfg.c,emissiveIntensity:0.35,transparent:true,opacity:0.98}),
+      cfg.n);
+    pts.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     pts.frustumCulled=false;pts.raycast=function(){};g.add(pts);
     var seeds=[];for(var i2=0;i2<cfg.n;i2++)seeds.push({u:rnd(),
       ch:cfg.ch[i2%cfg.ch.length],sw:(rnd()-0.5)*0.5,off:(rnd()-0.5)*0.22});
@@ -858,24 +1170,26 @@ function buildCell(){
     if(pump){var ps=1+Math.sin(t*4.2)*0.09;pump.scale.set(ps,1,ps);
       pump.rotation.y=Math.sin(t*4.2)*0.35;}
     exSystems.forEach(function(sys){
-      var pos=sys.pts.geometry.attributes.position;
       sys.seeds.forEach(function(s,i3){
+        if(i3>=sys.pts.count)return;
         var u=(s.u+t*sys.cfg.sp)%1;
         var f=sys.cfg.dir>0?(1.34-u*0.72):(0.62+u*0.72);
         var ch=channels[s.ch],p=surf(ch.dir,f);
         p.x+=Math.sin(u*12+s.sw*9)*0.05+s.off*0.3;
         p.y+=Math.cos(u*10+s.sw*7)*0.05;
         p.z+=s.off;
-        pos.setXYZ(i3,p.x,p.y,p.z);
+        dummy.position.copy(p);dummy.quaternion.identity();
+        dummy.scale.set(1,1,1);dummy.updateMatrix();
+        sys.pts.setMatrixAt(i3,dummy.matrix);
       });
-      pos.needsUpdate=true;
+      sys.pts.instanceMatrix.needsUpdate=true;
     });
   };
   g.userData.setQuality=function(q){
     var frac=q===2?1:(q===1?0.62:0.36);
     instanced.forEach(function(m){m.count=Math.max(8,Math.floor(m.userData.full*frac));});
     exSystems.forEach(function(sys){
-      sys.pts.geometry.setDrawRange(0,Math.floor(sys.cfg.n*(q===2?1:(q===1?0.7:0.45))));});
+      sys.pts.count=Math.max(4,Math.floor(sys.cfg.n*(q===2?1:(q===1?0.7:0.45))));});
   };
   scene.add(g);return g;
 }
@@ -883,13 +1197,21 @@ var histoGroup=buildHistology(),cellGroup=buildCell();
 
 /* ---------- particles: blood flow + ions ---------- */
 function makePoints(n,color,size){
-  var geo=new THREE.BufferGeometry();
-  geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));
-  var pts=new THREE.Points(geo,new THREE.PointsMaterial({color:color,size:size,transparent:true,opacity:0.95,depthWrite:false}));
-  pts.frustumCulled=false;return pts;
+  var pts=new THREE.InstancedMesh(new THREE.SphereGeometry(size*0.46,8,6),
+    new THREE.MeshStandardMaterial({color:color,roughness:0.32,
+      emissive:color,emissiveIntensity:0.32,transparent:true,opacity:0.97}),
+    n);
+  pts.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  pts.frustumCulled=false;pts.raycast=function(){};return pts;
+}
+var particleDummy=new THREE.Object3D();
+function setParticle(pts,i,x,y,z,s){
+  particleDummy.position.set(x,y,z);particleDummy.rotation.set(0,0,0);
+  particleDummy.scale.set(s||1,s||1,s||1);particleDummy.updateMatrix();
+  pts.setMatrixAt(i,particleDummy.matrix);
 }
 var bloodGroup=new THREE.Group(),ionGroup=new THREE.Group();ionGroup.visible=false;
-scene.add(bloodGroup);scene.add(ionGroup);
+suspensionGroup.add(bloodGroup);suspensionGroup.add(ionGroup);
 var bloodSystems=[],ionSystems=[];
 function setupBlood(G){
   bloodGroup.clear();bloodSystems=[];
@@ -921,26 +1243,19 @@ setupIons();
 var tmpV=new THREE.Vector3();
 function updateParticles(t,dt){
   if(bloodGroup.visible)bloodSystems.forEach(function(sys){
-    var pos=sys.pts.geometry.attributes.position;
     for(var i=0;i<sys.seeds.length;i++){
       var u=(sys.seeds[i]+t*sys.speed)%1;
       sys.curve.getPointAt(u,tmpV);
-      pos.setXYZ(i,tmpV.x,tmpV.y,tmpV.z);
+      setParticle(sys.pts,i,tmpV.x,tmpV.y,tmpV.z,1);
     }
-    pos.needsUpdate=true;
+    sys.pts.instanceMatrix.needsUpdate=true;
   });
   if(ionGroup.visible&&level!==4)ionSystems.forEach(function(sys){
-    var pos=sys.pts.geometry.attributes.position;
     for(var i=0;i<sys.seeds.length;i++){var s=sys.seeds[i];
-      if(level===4){ /* exchange across membrane channels */
-        var rr=1.1+((t*s.s+s.ph)%1)*2.5;
-        pos.setXYZ(i,Math.cos(s.a)*rr*1.2,2.4+Math.sin(s.a)*rr*0.85,Math.sin(s.ph)*1.4);
-      }else{
-        pos.setXYZ(i,Math.cos(s.a+t*s.s*0.35)*s.r*1.25,
-          s.h+Math.sin(t*1.6+s.ph)*0.22,Math.sin(s.a+t*s.s*0.35)*s.r*0.72);
-      }
+      setParticle(sys.pts,i,Math.cos(s.a+t*s.s*0.35)*s.r*1.25,
+        s.h+Math.sin(t*1.6+s.ph)*0.22,Math.sin(s.a+t*s.s*0.35)*s.r*0.72,1);
     }
-    pos.needsUpdate=true;
+    sys.pts.instanceMatrix.needsUpdate=true;
   });
 }
 /* ---------- state, UI, interaction ---------- */
@@ -992,7 +1307,7 @@ var EXTRA_INFO={
  chromatin:{ar:'الكروماتين',latin:'Chromatinum',en:'Chromatin',desc:'DNA ملتف حول بروتينات الهستون؛ يتكثف إلى كروموسومات عند انقسام الخلية.'}
 };
 var current=null,currentKey='dog',speciesData=null,level=1,highlighted=null;
-var peel=0,xray=false,isolatedId=null,selectedId=null,pinTarget=null,clipOn=false;
+var peel=0,xray=false,isolatedId=null,selectedId=null,pinTarget=null,pinRadius=1,clipOn=false;
 var clipPlane=new THREE.Plane(new THREE.Vector3(-1,0,0),0.6);
 var PEEL_STAGES=['الجلد والفراء — الجسم كاملًا من الخارج','العضلات السطحية والعميقة — الجهاز العضلي',
  'الهيكل العظمي — العظام والمفاصل','الأحشاء والأعضاء الداخلية — القلب والرئتان والجهاز الهضمي',
@@ -1081,13 +1396,15 @@ function focusStructure(id){
   if(!found)return false;
   var center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
   var extent=Math.max(size.x,size.y,size.z,0.6);
-  selectedId=ALIAS[id]||id;pinTarget=center.clone();
+  selectedId=ALIAS[id]||id;pinTarget=center.clone();pinRadius=Math.max(0.45,extent*0.62);
   level=2;
   document.querySelectorAll('#lod button').forEach(function(b){
     b.classList.toggle('on',+b.dataset.n===2);});
   histoGroup.visible=false;cellGroup.visible=false;
   ground.visible=grid.visible=medGrid.visible=true;current.root.visible=true;
-  cam.tTarget.copy(center);
+  reflector.userData.setEnabled(fx.reflection&&quality>0);
+  contactShadow.visible=true;dust.visible=true;
+  cam.tTarget.copy(center).y+=fx.suspY;
   cam.tDist=Math.max(3.4,Math.min(10,extent*2.6+2.2));
   var s=infoFor(id),pin=document.getElementById('pin');
   if(s)pin.querySelector('.pinLbl').innerHTML=s.ar+' · <i>'+s.latin+'</i>';
@@ -1126,16 +1443,28 @@ function renderStructs(){
     structsEl.appendChild(b);
   });
 }
+function fitShadow(c){
+  var radius=Math.max(c.body[0]+1.7,4.6);
+  sun.position.set(7,12,6).normalize().multiplyScalar(19);
+  sun.position.y+=1.8;
+  sun.target.position.set(0,1.8,0);sun.target.updateMatrixWorld();
+  sun.shadow.camera.left=-radius;sun.shadow.camera.right=radius;
+  sun.shadow.camera.top=radius;sun.shadow.camera.bottom=-radius;
+  sun.shadow.camera.near=4;sun.shadow.camera.far=38;
+  sun.shadow.camera.updateProjectionMatrix();
+  contactShadow.scale.set(c.body[0]*2.55,c.body[2]*3.1,1);
+}
 function loadSpecies(key){
   currentKey=key;
   document.querySelectorAll('.sp').forEach(function(b){
     b.classList.toggle('on',b.dataset.key===key);});
-  if(current){scene.remove(current.root);}
+  if(current){suspensionGroup.remove(current.root);}
   isolatedId=null;selectedId=null;pinTarget=null;
   document.getElementById('pin').style.display='none';
   document.getElementById('btnIsolate').classList.remove('on');
   speciesData=null;structsEl.innerHTML='';
-  current=buildAnimal(key);scene.add(current.root);
+  current=buildAnimal(key);suspensionGroup.add(current.root);
+  fitShadow(current.c);
   setupBlood(current.G);applyLayers();
   var sp=SPECIES.filter(function(x){return x.key===key;})[0];
   hud.innerHTML='<b>'+sp.icon+' '+sp.ar+'</b> · <i>'+sp.latin+'</i><br>المستوى '+level+' — انقر عضوًا لمعرفته';
@@ -1194,6 +1523,15 @@ document.getElementById('btnResetView').onclick=function(){
   document.getElementById('btnXray').classList.remove('on');
   selectedId=null;pinTarget=null;document.getElementById('pin').style.display='none';
   setPeel(0);goLevel(1);};
+function setFx(name,on){
+  fx[name]=!!on;
+  var btn=document.getElementById(name==='suspension'?'btnSuspension':'btnReflection');
+  if(btn){btn.classList.toggle('on',fx[name]);
+    btn.setAttribute('aria-pressed',fx[name]?'true':'false');}
+  if(name==='reflection')reflector.userData.setEnabled(fx.reflection&&quality>0&&level<=2);
+}
+document.getElementById('btnSuspension').onclick=function(){setFx('suspension',!fx.suspension);};
+document.getElementById('btnReflection').onclick=function(){setFx('reflection',!fx.reflection);};
 document.getElementById('tglIons').onchange=function(e){
   ionGroup.visible=e.target.checked;
   document.getElementById('legend').hidden=!e.target.checked;};
@@ -1211,6 +1549,8 @@ function goLevel(n,point){
     b.classList.toggle('on',+b.dataset.n===level);});
   histoGroup.visible=(level===3);cellGroup.visible=(level===4);
   ground.visible=grid.visible=medGrid.visible=(level<=2);
+  reflector.userData.setEnabled(fx.reflection&&quality>0&&level<=2);
+  contactShadow.visible=(level<=2);dust.visible=(level<=2);
   if(level>2)document.getElementById('pin').style.display='none';
   else if(pinTarget)document.getElementById('pin').style.display='block';
   if(current)current.root.visible=(level<=2);
@@ -1244,7 +1584,7 @@ canvas.addEventListener('pointermove',function(e){
     pinchD=d;dragDist+=10;return;
   }
   dragDist+=Math.abs(dx)+Math.abs(dy);
-  cam.tTheta-=dx*0.008;cam.tPhi=Math.max(0.25,Math.min(2.6,cam.tPhi-dy*0.006));
+  cam.tTheta-=dx*0.008;cam.tPhi=Math.max(0.18,Math.min(1.48,cam.tPhi-dy*0.006));
 });
 function pick(e){
   var r=canvas.getBoundingClientRect();
@@ -1256,7 +1596,12 @@ function pick(e){
   if(level===3)targets.push(histoGroup);
   if(level===4)targets.push(cellGroup);
   var hits=ray.intersectObjects(targets,true).filter(function(h){
-    return h.object.visible&&h.object.userData.id;});
+    return h.object.userData.id&&window.__vetFx.visibleChain(h.object)&&
+      window.__vetFx.materialOpacity(h.object)>0.04;});
+  hits.sort(function(a,b){
+    var ao=window.__vetFx.materialOpacity(a.object)>0.5?0:1;
+    var bo=window.__vetFx.materialOpacity(b.object)>0.5?0:1;
+    return ao!==bo?ao-bo:a.distance-b.distance;});
   return hits[0]||null;
 }
 canvas.addEventListener('pointerup',function(e){
@@ -1285,16 +1630,20 @@ function resize(){
 }
 window.addEventListener('resize',resize);
 var quality=2; /* 2 high,1 medium,0 low */
-function setQuality(q){
-  quality=q;
+function setQuality(q,lock){
+  quality=q;fx.quality=q;if(lock)fx.qualityLocked=true;
   renderer.setPixelRatio(q===2?Math.min(devicePixelRatio||1,2):(q===1?Math.min(devicePixelRatio||1,1.5):1));
   if(sun.shadow.mapSize.x!==(q===2?2048:1024)){sun.shadow.mapSize.set(q===2?2048:1024,q===2?2048:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}
-  renderer.shadowMap.enabled=q>0;sun.castShadow=q>0;
-  bloodSystems.forEach(function(s){s.pts.visible=q>0||Math.random()<0.5;});
+  renderer.shadowMap.enabled=true;sun.castShadow=true;
+  reflector.userData.setSize(q===2?1024:512);
+  reflector.userData.setEnabled(fx.reflection&&q>0&&level<=2);
+  dust.userData.setQuality(q);
+  bloodSystems.forEach(function(s){s.pts.count=q===2?s.seeds.length:
+    Math.max(8,Math.floor(s.seeds.length*(q===1?0.7:0.45)));});
   if(cellGroup.userData.setQuality)cellGroup.userData.setQuality(q);
   resize();
 }
-setQuality(2);resize();
+setQuality((window.innerWidth<620||(navigator.hardwareConcurrency||8)<=4)?1:2);resize();
 loadSpecies('dog');goLevel(1);
 /* animate */
 var clock=new THREE.Clock(),frames=0,fpsT=0,fpsEl=document.getElementById('fps');
@@ -1305,18 +1654,51 @@ function animate(){
   var k=1-Math.pow(0.0018,dt);
   cam.theta+=(cam.tTheta-cam.theta)*k;cam.phi+=(cam.tPhi-cam.phi)*k;
   cam.dist+=(cam.tDist-cam.dist)*k;cam.target.lerp(cam.tTarget,k);
+  /* Suspension: gentle hover + breathing above the reflective platform */
+  var suspTarget=(fx.suspension&&level<=2)?0.24+Math.sin(t*1.08)*0.055:0;
+  fx.suspY+=(suspTarget-fx.suspY)*Math.min(1,dt*4);
+  suspensionGroup.position.y=fx.suspY;
+  var breathe=fx.suspension&&level<=2?1+Math.sin(t*1.7)*0.004:1;
+  suspensionGroup.scale.set(breathe,1,breathe);
+  dust.userData.animate(t);
+  contactShadow.material.opacity=0.9-fx.suspY*0.55;
+  var cs=1+fx.suspY*0.22;
+  contactShadow.scale.x=(current?current.c.body[0]*2.55:8.5)*cs;
+  contactShadow.scale.y=(current?current.c.body[2]*3.1:4.6)*cs;
   camera.position.set(
     cam.target.x+cam.dist*Math.sin(cam.phi)*Math.sin(cam.theta),
     cam.target.y+cam.dist*Math.cos(cam.phi),
     cam.target.z+cam.dist*Math.sin(cam.phi)*Math.cos(cam.theta));
+  /* Collision: camera never penetrates platform or body/organ shell */
+  if(level<=2&&current){
+    if(selectedId&&pinTarget&&level===2){
+      window.__vetFx.collideCamera(camera,
+        pinTarget.clone().add(new THREE.Vector3(0,fx.suspY,0)),
+        new THREE.Vector3(pinRadius,pinRadius,pinRadius),0.34);
+    }else{
+      window.__vetFx.collideCamera(camera,
+        new THREE.Vector3(0,current.c.bodyY+fx.suspY,0),
+        new THREE.Vector3(current.c.body[0]*0.94,current.c.body[1]*1.08,
+          current.c.body[2]*1.18),0.34);
+    }
+  }else if(level===3){
+    window.__vetFx.collideCamera(camera,new THREE.Vector3(0,2.2,0),
+      new THREE.Vector3(2.2,1.45,1.45),0.34);
+  }else if(level===4){
+    window.__vetFx.collideCamera(camera,new THREE.Vector3(0,2.4,0),
+      new THREE.Vector3(2.7,2.15,2.15),0.34);
+  }
   camera.lookAt(cam.target);
   if(pinTarget&&level<=2){
     var pv=pinTarget.clone().project(camera),pinEl=document.getElementById('pin');
     if(pv.z<1){pinEl.style.display='block';
       pinEl.style.left=((pv.x*0.5+0.5)*stage.clientWidth)+'px';
-      pinEl.style.top=((-pv.y*0.5+0.5)*canvas.clientHeight)+'px';}
+      pinEl.style.top=((-pv.y*0.5+0.5)*canvas.clientHeight)+'px';
+      window.__vetFx.clampLabel(pinEl,stage,canvas,
+        [hud,fpsEl,document.getElementById('lod')]);}
     else pinEl.style.display='none';
   }
+  if((frames%3)===0)renderer.shadowMap.needsUpdate=true;
   updateParticles(t,dt);
   if(level===4&&cellGroup.userData.animate)cellGroup.userData.animate(t);
   renderer.render(scene,camera);
@@ -1324,7 +1706,7 @@ function animate(){
   if(fpsT>=1){
     var fps=Math.round(frames/fpsT);frames=0;fpsT=0;
     fpsEl.textContent=fps+' FPS · Q'+quality;
-    if(fps<28&&quality>0)setQuality(quality-1);
+    if(fps<28&&quality>0&&!fx.qualityLocked)setQuality(quality-1);
   }
 }
 animate();
@@ -1333,7 +1715,15 @@ window.__anatomy={loadSpecies:loadSpecies,goLevel:goLevel,setPeel:setPeel,
   get level(){return level;},get species(){return currentKey;},
   get peel(){return peel;},get isolated(){return isolatedId;},
   get selected(){return selectedId;},get clip(){return clipOn;},
-  get camDist(){return cam.tDist;},cellGroup:cellGroup};
+  get camDist(){return cam.tDist;},
+  get cameraPos(){return camera.position.toArray();},
+  get suspensionY(){return fx.suspY;},
+  get fxStats(){var s=window.__vetFx.instancedStats(scene);
+    s.quality=quality;s.shadowMap=sun.shadow.mapSize.x;
+    s.reflection=reflector.userData.isEnabled();
+    s.reflectionSize=reflector.userData.textureSize;
+    s.suspension=fx.suspension;return s;},
+  setFx:setFx,setQuality:setQuality,cellGroup:cellGroup};
 })();
 </script>
 <script>
@@ -1388,6 +1778,7 @@ if(!stageEl||!canvas||typeof THREE==='undefined')return;
 var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 var scene=new THREE.Scene();scene.fog=new THREE.Fog(0x07141d,36,90);
@@ -1405,6 +1796,42 @@ var ground=new THREE.Mesh(new THREE.CircleGeometry(9,48),
   new THREE.MeshStandardMaterial({color:0x050d16,roughness:1,envMapIntensity:0.02}));
 ground.rotation.x=-Math.PI/2;ground.position.y=-0.02;ground.receiveShadow=true;scene.add(ground);
 var grid=new THREE.PolarGridHelper(8.6,12,6,48,0x1d435c,0x14324a);grid.position.y=0.01;scene.add(grid);
+var fx={suspension:true,reflection:true,
+  quality:(window.innerWidth<620||(navigator.hardwareConcurrency||8)<=4)?1:2,
+  qualityLocked:false,suspY:0.24};
+var reflector=window.__vetFx.makeReflector(8.6,fx.quality===2?1024:512,stageEl);
+scene.add(reflector);
+var contactShadow=window.__vetFx.makeContactShadow();
+contactShadow.scale.set(8.5,4.6,1);scene.add(contactShadow);
+var dust=window.__vetFx.makeDust(220,6.8,5.6);scene.add(dust);
+var suspensionGroup=new THREE.Group();suspensionGroup.name='suspension';
+suspensionGroup.position.y=fx.suspY;scene.add(suspensionGroup);
+key.target.position.set(0,1.8,0);scene.add(key.target);
+key.shadow.normalBias=0.025;key.shadow.bias=-0.0004;
+function setQuality(q,lock){
+  fx.quality=q;if(lock)fx.qualityLocked=true;
+  renderer.setPixelRatio(q===2?Math.min(window.devicePixelRatio||1,2):
+    (q===1?Math.min(window.devicePixelRatio||1,1.5):1));
+  var shadowSize=q===2?2048:1024;
+  if(key.shadow.mapSize.x!==shadowSize){
+    key.shadow.mapSize.set(shadowSize,shadowSize);
+    if(key.shadow.map){key.shadow.map.dispose();key.shadow.map=null;}}
+  renderer.shadowMap.enabled=true;key.castShadow=true;
+  reflector.userData.setSize(q===2?1024:512);
+  reflector.userData.setEnabled(fx.reflection&&q>0);
+  dust.userData.setQuality(q);
+  resize();
+}
+function setFx(name,on){
+  fx[name]=!!on;
+  var btn=document.getElementById(name==='suspension'?'glbBtnSuspension':'glbBtnReflection');
+  if(btn){btn.style.borderColor=fx[name]?'var(--a2)':'var(--bd)';
+    btn.style.color=fx[name]?'var(--a2)':'var(--fg)';
+    btn.setAttribute('aria-pressed',fx[name]?'true':'false');}
+  if(name==='reflection')reflector.userData.setEnabled(fx.reflection&&fx.quality>0);
+}
+document.getElementById('glbBtnSuspension').onclick=function(){setFx('suspension',!fx.suspension);};
+document.getElementById('glbBtnReflection').onclick=function(){setFx('reflection',!fx.reflection);};
 /* بيئة HDR إجرائية: مشهد إضاءة مولّد يُحوَّل PMREM لانعكاسات PBR واقعية */
 function proceduralEnv(){
 try{
@@ -1454,7 +1881,7 @@ canvas.addEventListener('pointermove',function(e){
   var p=pointers[e.pointerId];if(!p)return;
   var dx=e.clientX-p.x,dy=e.clientY-p.y;p.moved+=Math.abs(dx)+Math.abs(dy);
   var ids=Object.keys(pointers);
-  if(ids.length===1){cam.tTheta-=dx*0.008;cam.tPhi=Math.max(0.15,Math.min(2.9,cam.tPhi-dy*0.008));}
+  if(ids.length===1){cam.tTheta-=dx*0.008;cam.tPhi=Math.max(0.18,Math.min(1.48,cam.tPhi-dy*0.008));}
   p.x=e.clientX;p.y=e.clientY;
   if(ids.length===2){
     var a=pointers[ids[0]],b=pointers[ids[1]];
@@ -1475,7 +1902,13 @@ function pick(e){
   var r=canvas.getBoundingClientRect();
   var nd=new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
   ray.setFromCamera(nd,camera);
-  var hits=ray.intersectObject(model,true).filter(function(x){return x.object.isMesh;});
+  var hits=ray.intersectObject(model,true).filter(function(x){
+    return x.object.isMesh&&window.__vetFx.visibleChain(x.object)&&
+      window.__vetFx.materialOpacity(x.object)>0.04;});
+  hits.sort(function(a,b){
+    var ao=window.__vetFx.materialOpacity(a.object)>0.5?0:1;
+    var bo=window.__vetFx.materialOpacity(b.object)>0.5?0:1;
+    return ao!==bo?ao-bo:a.distance-b.distance;});
   if(!hits.length)return;
   var base=baseName(hits[0].object.name);
   var organ=(data&&data.organs||[]).filter(function(o){return o.mesh===base;})[0];
@@ -1484,12 +1917,14 @@ function pick(e){
 function baseName(n){return String(n||'').replace(/__\d+$/,'').replace(/_\d+$/,'');}
 /* حالة العارض */
 var model=null,data=null,currentAnimal=null,selectedMesh=null,loadSeq=0,scriptsReady=null;
+var modelBox=null,selectedCenter=null,selectedRadius=1;
 function setProgress(pct){
   if(pct==null){progEl.style.display='none';barEl.style.width='0';return;}
   progEl.style.display='block';barEl.style.width=Math.round(pct)+'%';}
 function disposeModel(){
   if(!model)return;
-  scene.remove(model);
+  if(model.parent)model.parent.remove(model);
+  modelBox=null;selectedCenter=null;
   model.traverse(function(m){
     if(m.geometry)m.geometry.dispose();
     var mats=Array.isArray(m.material)?m.material:(m.material?[m.material]:[]);
@@ -1551,7 +1986,7 @@ function resetView(){
   selectedMesh=null;
   if(model)model.traverse(function(m){
     if(m.isMesh&&m.userData._origMat){m.material=m.userData._origMat;}});
-  cam.tTarget.set(0,1.8,0);cam.tDist=15;cam.tTheta=0.7;cam.tPhi=1.12;
+  selectedCenter=null;cam.tTarget.set(0,1.8+fx.suspY,0);cam.tDist=15;cam.tTheta=0.7;cam.tPhi=1.12;
   markButtons();
 }
 document.getElementById('glbReset').onclick=resetView;
@@ -1577,6 +2012,7 @@ function selectOrgan(o){
   meshes.forEach(function(m){tmp.setFromObject(m);box.union(tmp);});
   var center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
   var extent=Math.max(size.x,size.y,size.z,0.5);
+  selectedCenter=center.clone();selectedRadius=Math.max(0.45,extent*0.62);
   cam.tTarget.copy(center);
   cam.tDist=Math.max(2.2,Math.min(14,extent*2.8+1.6));
   return true;
@@ -1626,8 +2062,43 @@ function selectAnimal(animal){
           model.traverse(function(m){
             if(m.isMesh){m.castShadow=true;m.receiveShadow=true;
             var ms=Array.isArray(m.material)?m.material:[m.material];
-            ms.forEach(function(mt){if(mt&&'envMapIntensity' in mt)mt.envMapIntensity=0.55;});}});
-          scene.add(model);
+            ms.forEach(function(mt){
+              if(!mt||!mt.isMeshStandardMaterial)return;
+              /* PBR tuning by tissue: organic matter is dielectric (metalness 0),
+                 wet viscera/muscle smoother than fur/bone */
+              var nm=(baseName(m.name)+' '+(mt.name||'')).toLowerCase();
+              mt.metalness=0;
+              if(/heart|cor|liver|hepar|lung|pulmo|kidney|ren|stomach|gaster|rumen|intest|bladder|spleen|blood|aorta|vena/.test(nm)){
+                mt.roughness=Math.min(mt.roughness==null?0.42:mt.roughness,0.46);
+                mt.envMapIntensity=0.85;}
+              else if(/muscle|musculus|masseter|pectoralis|diaphragma/.test(nm)){
+                mt.roughness=Math.min(mt.roughness==null?0.52:mt.roughness,0.56);
+                mt.envMapIntensity=0.72;}
+              else if(/bone|femur|tibia|scapula|skull|cranium|rib|vertebr|mandibula|pelvis|keel|carina/.test(nm)){
+                mt.roughness=Math.max(0.55,Math.min(mt.roughness==null?0.62:mt.roughness,0.7));
+                mt.envMapIntensity=0.55;}
+              else if(/skin|cutis|fur|wool|lana|feather|plumae|hair|ear|tail|paw/.test(nm)){
+                mt.roughness=Math.max(0.82,mt.roughness==null?0.9:mt.roughness);
+                mt.envMapIntensity=0.34;}
+              else mt.envMapIntensity=0.62;
+              if(mt.normalMap&&mt.normalScale)mt.normalScale.set(0.65,0.65);
+              mt.needsUpdate=true;
+            });}});
+          suspensionGroup.add(model);
+          modelBox=new THREE.Box3().setFromObject(model);
+          (function fitShadow(){
+            var center=modelBox.getCenter(new THREE.Vector3());
+            var size=modelBox.getSize(new THREE.Vector3());
+            var radius=Math.max(size.x,size.z)*0.72+1.2;
+            key.position.copy(center).add(new THREE.Vector3(7,12,6).normalize().multiplyScalar(19));
+            key.target.position.copy(center);key.target.updateMatrixWorld();
+            key.shadow.camera.left=-radius;key.shadow.camera.right=radius;
+            key.shadow.camera.top=radius;key.shadow.camera.bottom=-radius;
+            key.shadow.camera.near=4;key.shadow.camera.far=40;
+            key.shadow.camera.updateProjectionMatrix();
+            contactShadow.scale.set(Math.max(4,size.x*1.35),Math.max(2.4,size.z*2.2),1);
+            contactShadow.position.x=center.x;contactShadow.position.z=center.z;
+          })();
           setProgress(null);resetView();
           var n=0;model.traverse(function(m){if(m.isMesh)n++;});
           statusEl.innerHTML='✅ نموذج '+animal.ar+' جاهز — '+n+' قطعة مسماة. '+(d.modelNote||'');
@@ -1666,18 +2137,45 @@ if('IntersectionObserver' in window){
   },{rootMargin:'200px'});
   io.observe(stageEl);
 }else start();
-var clock=new THREE.Clock();
+var clock=new THREE.Clock(),frames=0,fpsT=0;
+setQuality(fx.quality);
 (function animate(){
   requestAnimationFrame(animate);
-  var dt=Math.min(clock.getDelta(),0.05),k=1-Math.pow(0.0018,dt);
+  var dt=Math.min(clock.getDelta(),0.05),t=clock.elapsedTime;
+  var k=1-Math.pow(0.0018,dt);
   cam.theta+=(cam.tTheta-cam.theta)*k;cam.phi+=(cam.tPhi-cam.phi)*k;
   cam.dist+=(cam.tDist-cam.dist)*k;cam.target.lerp(cam.tTarget,k);
+  var suspTarget=fx.suspension?0.24+Math.sin(t*1.08)*0.055:0;
+  fx.suspY+=(suspTarget-fx.suspY)*Math.min(1,dt*4);
+  suspensionGroup.position.y=fx.suspY;
+  var breathe=fx.suspension?1+Math.sin(t*1.7)*0.004:1;
+  suspensionGroup.scale.set(breathe,1,breathe);
+  dust.userData.animate(t);
+  if((frames%3)===0)renderer.shadowMap.needsUpdate=true;
+  contactShadow.material.opacity=0.9-fx.suspY*0.55;
   camera.position.set(
     cam.target.x+cam.dist*Math.sin(cam.phi)*Math.sin(cam.theta),
     cam.target.y+cam.dist*Math.cos(cam.phi),
     cam.target.z+cam.dist*Math.sin(cam.phi)*Math.cos(cam.theta));
+  if(model&&selectedCenter){
+    window.__vetFx.collideCamera(camera,selectedCenter,
+      new THREE.Vector3(selectedRadius,selectedRadius,selectedRadius),0.34);
+  }else if(model&&modelBox){
+    var bc=modelBox.getCenter(new THREE.Vector3());
+    var bs=modelBox.getSize(new THREE.Vector3());
+    bc.y+=fx.suspY-0.24;
+    window.__vetFx.collideCamera(camera,bc,
+      new THREE.Vector3(bs.x*0.52,bs.y*0.54,bs.z*0.62),0.34);
+  }else{
+    window.__vetFx.collideCamera(camera,null,null,0.34);
+  }
   camera.lookAt(cam.target);
   renderer.render(scene,camera);
+  frames++;fpsT+=dt;
+  if(fpsT>=1.5){
+    var fps=frames/fpsT;frames=0;fpsT=0;
+    if(fps<26&&fx.quality>0&&!fx.qualityLocked)setQuality(fx.quality-1);
+  }
 })();
 window.__glb={selectAnimal:function(key){
     var a=ANIMALS.filter(function(x){return x.key===key;})[0];
@@ -1694,7 +2192,15 @@ window.__glb={selectAnimal:function(key){
   get camDist(){return cam.tDist;},
   get memory(){return {geometries:renderer.info.memory.geometries,
     textures:renderer.info.memory.textures};},
-  get status(){return statusEl.textContent;}};
+  get status(){return statusEl.textContent;},
+  get cameraPos(){return camera.position.toArray();},
+  get suspensionY(){return fx.suspY;},
+  get fxStats(){var s=window.__vetFx.instancedStats(scene);
+    s.quality=fx.quality;s.shadowMap=key.shadow.mapSize.x;
+    s.reflection=reflector.userData.isEnabled();
+    s.reflectionSize=reflector.userData.textureSize;
+    s.suspension=fx.suspension;return s;},
+  setFx:setFx,setQuality:setQuality};
 })();
 </script>
 </body>
