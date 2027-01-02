@@ -85,6 +85,17 @@ footer{padding:0 18px 26px;color:var(--mut);font-size:12.5px;line-height:1.9}
 #glbInfo .fld{margin-top:8px;font-size:13.5px;line-height:1.9;color:var(--mut)}
 #glbInfo .fld b{color:var(--a1)}
 .glbNote{color:var(--a2);font-size:12.5px;line-height:1.9}
+#glbMode{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+#glbMode button{flex:1;min-width:150px;border:2px solid var(--bd);background:var(--card);color:var(--fg);border-radius:14px;padding:12px;cursor:pointer;font-size:16px;font-weight:800}
+#glbMode button small{display:block;font-weight:400;font-size:12px;color:var(--mut);margin-top:3px;line-height:1.6}
+#glbMode button.on{border-color:var(--a1);background:var(--card2);box-shadow:0 0 0 1px var(--a1) inset;color:var(--a1)}
+#glbLayerCtl{border:1px solid var(--a2);background:var(--card2);border-radius:14px;padding:12px;margin:10px 0}
+#glbLayerCtl label{font-size:14px;font-weight:700;color:var(--a2)}
+#glbLayerCtl input[type=range]{width:100%;accent-color:var(--a2);height:30px}
+#glbLayerCtl .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#glbLayerCtl .row button{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:13px}
+#glbLayerCtl .row button.on{border-color:var(--a2);color:var(--a2);box-shadow:0 0 0 1px var(--a2) inset}
+#glbCredit a{color:var(--a1)}
 </style>
 </head>
 <body>
@@ -104,8 +115,8 @@ footer{padding:0 18px 26px;color:var(--mut);font-size:12.5px;line-height:1.9}
   <aside>
     <section class="panel" id="peelPanel" style="margin-bottom:12px">
       <h2>🔪 التقشير الطبقي <small style="color:var(--mut)">Anatomical Peeling</small></h2>
-      <input type="range" id="peel" min="0" max="400" value="0" aria-label="منزلق التقشير الطبقي">
-      <div id="peelStage">الجلد والفراء — الجسم كاملًا من الخارج</div>
+      <input type="range" id="peel" min="0" max="400" value="120" aria-label="منزلق التقشير الطبقي">
+      <div id="peelStage">الجلد شفاف افتراضيًا — العضلات والهيكل والأحشاء ظاهرة فورًا (حرّك المنزلق يسارًا لجلد معتم)</div>
       <div class="peelBtns">
         <button id="btnXray">🩻 وضع الأشعة X-ray</button>
         <button id="btnIsolate">🎯 عزل العضو 360°</button>
@@ -152,7 +163,21 @@ footer{padding:0 18px 26px;color:var(--mut);font-size:12.5px;line-height:1.9}
 <section id="glbWrap">
   <div class="panel">
     <h2>🧩 عارض النماذج التشريحية GLB <small style="color:var(--mut)">GLB Anatomy Viewer</small></h2>
-    <p class="glbNote">لكل حيوان ملف نموذج مستقل <span dir="ltr">models/{animal}.glb</span> وملف بيانات <span dir="ltr">data/{animal}.json</span>، يُحمَّل عند اختياره فقط ويُفرَّغ السابق من الذاكرة. نموذج الكلب الحالي مولّد باجتهادنا التعليمي من النموذج الإجرائي المنحوت في هذا الفرع، وسيُستبدل بنموذج مسح تشريحي حقيقي متى توفر. الحيوان الذي لا يتوفر نموذجه بعد يظهر «قريباً» (أو تضمين Sketchfab من رابط يحدده المالك)، والعضو غير الموجود في النموذج يظهر «غير متوفر بعد» دون أي شكل بديل. إضاءة HDR: Studio Small 09 — تصميم Sergej Majboroda عبر Poly Haven، رخصة CC0، مستضافة ذاتيًا.</p>
+    <p class="glbNote">للكلب نموذجان: <b>النموذج الواقعي</b> (افتراضي، كلب مكشوف العضلات écorché يُعرف فورًا) و<b>الطبقات التفاعلية</b> (نموذجنا الإجرائي بقطع مسماة: جلد شفاف افتراضيًا فتظهر العضلات والهيكل والأحشاء من أول لحظة، واختيار عضو يركّز الكاميرا عليه). النموذج الواقعي من <b>Mint</b> برخصة <b>CC0 1.0 Universal</b>، مولّد آليًا وليس مسحًا سريريًا، وبلا طبقات مسماة فيه — الطبقات والأعضاء المسماة من نموذجنا الإجرائي المحسّن. الحيوان الذي لا يتوفر نموذجه بعد يظهر «قريباً»، والعضو غير الموجود يظهر «غير متوفر بعد» دون أي شكل بديل. إضاءة HDR: Studio Small 09 — Sergej Majboroda عبر Poly Haven، CC0، مستضافة ذاتيًا.</p>
+    <div id="glbMode" role="group" aria-label="وضع نموذج الكلب">
+      <button id="glbModeRealistic" class="on" aria-pressed="true">🐶 النموذج الواقعي<small>كلب écorché بعضلات وأضلاع ظاهرة — Mint · CC0 · مولّد آليًا</small></button>
+      <button id="glbModeLayers" aria-pressed="false">🔬 الطبقات التفاعلية<small>جلد شفاف + عضلات + هيكل + أحشاء بأسماء تشريحية</small></button>
+    </div>
+    <div id="glbLayerCtl" hidden>
+      <label for="glbSkinRange">شفافية الجلد: <span id="glbSkinVal">18٪</span> — الطبقات ظاهرة افتراضيًا</label>
+      <input type="range" id="glbSkinRange" min="0" max="100" value="18" aria-label="شفافية جلد نموذج الطبقات">
+      <div class="row" role="group" aria-label="إبراز طبقة">
+        <button data-gl="all" class="on">كل الطبقات</button>
+        <button data-gl="muscle">💪 العضلات</button>
+        <button data-gl="skeleton">🦴 الهيكل العظمي</button>
+        <button data-gl="organs">🫀 الأحشاء</button>
+      </div>
+    </div>
     <div id="glbAnimals" role="group" aria-label="اختيار الحيوان لعارض GLB"></div>
     <div id="glbProgress"><div id="glbBar"></div></div>
     <div id="glbStatus">اختر حيوانًا لتحميل نموذجه…</div>
@@ -652,7 +677,7 @@ function ribMesh(rx,cy,by,bz,prof,material,parent,id){
     pts=[];
     for(var i=0;i<=10;i++){var a=i/10*Math.PI*0.92;
       pts.push([rx-Math.sin(a)*0.16,cy+by*prof*Math.cos(a)*0.98,s*bz*prof*Math.sin(a)*1.02]);}
-    tube(pts,0.042,material,parent,id);
+    tube(pts,0.037,material,parent,id);
   }
 }
 /* vertebra: body + spinous + transverse processes */
@@ -661,87 +686,273 @@ function vertebraMesh(x,y,z,s,material,parent,id){
   var body=mesh(new THREE.CylinderGeometry(s*0.82,s*0.82,s*1.15,18),material,0,0,0,g,id);
   body.rotation.z=Math.PI/2;
   ell(s*0.9,s*0.95,s*0.9,material,0,s*0.55,0,g,id);
-  var sp=mesh(new THREE.ConeGeometry(s*0.34,s*2.5,10),material,-s*0.25,s*1.85,0,g,id);
+  var sp=mesh(new THREE.ConeGeometry(s*0.3,s*1.7,10),material,-s*0.25,s*1.35,0,g,id);
   sp.rotation.z=0.32;
   [-1,1].forEach(function(sd){
     var tp=mesh(new THREE.ConeGeometry(s*0.26,s*1.7,9),material,0,s*0.35,sd*s*1.25,g,id);
     tp.rotation.x=sd*Math.PI/2.25;});
   return g;
 }
+
+/* ===== publish8: continuous loft silhouette (one surface pelvis->muzzle),
+   variable-radius limbs through real joints, vertex-color dorsal/ventral
+   gradient + analytic AO, shell fur. Geometry first, no new effects. ===== */
+function crInterp(p0,p1,p2,p3,t){var t2=t*t,t3=t2*t;
+  return 0.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t2+(-p0+3*p1-3*p2+p3)*t3);}
+function sampleSections(sections,n){
+  var out=[],m=sections.length;
+  for(var i=0;i<n;i++){var u=i/(n-1)*(m-1),k=Math.min(m-2,Math.floor(u)),t=u-k;
+    var a=sections[Math.max(0,k-1)],b=sections[k],c2=sections[k+1],d=sections[Math.min(m-1,k+2)],row=[];
+    for(var j=0;j<4;j++)row.push(crInterp(a[j],b[j],c2[j],d[j],t));
+    row[2]=Math.max(0.015,row[2]);row[3]=Math.max(0.015,row[3]);out.push(row);}
+  return out;}
+/* sections: [x, centerY, radiusY, radiusZ]; colorFn(x,yOff,zOff)->multiplier */
+function loftGeo(sections,radial,colorFn){
+  var rows=sampleSections(sections,Math.max(40,sections.length*9));
+  var pos=[],col=[],uv=[],idx=[];
+  for(var i=0;i<rows.length;i++){var r=rows[i];
+    for(var j=0;j<=radial;j++){var a=j/radial*Math.PI*2;
+      var yo=Math.cos(a),zo=Math.sin(a);
+      var ys=(yo<0?-1:1)*Math.pow(Math.abs(yo),0.86);
+      var zs=(zo<0?-1:1)*Math.pow(Math.abs(zo),0.92);
+      zs*=1-0.16*Math.max(0,yo);            /* narrower dorsal ridge */
+      zs*=1+0.06*Math.max(0,-yo);           /* fuller belly sides */
+      pos.push(r[0],r[1]+ys*r[2],zs*r[3]);
+      var mlt=colorFn?colorFn(r[0],yo,zo,i/(rows.length-1)):1;
+      col.push(mlt,mlt,mlt);uv.push(i/(rows.length-1)*7,j/radial*2.5);}}
+  for(var i2=0;i2<rows.length-1;i2++)for(var j2=0;j2<radial;j2++){
+    var A=i2*(radial+1)+j2,B=A+radial+1;idx.push(A,A+1,B,B,A+1,B+1);}
+  var g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  g.setIndex(idx);g.computeVertexNormals();return g;}
+function dorsalColor(x,yo,zo){
+  var m=1.02-0.30*Math.max(0,yo)+0.13*Math.max(0,-yo);      /* dark back, pale belly */
+  m*=1-0.16*Math.max(0,-yo)*Math.abs(zo);                    /* AO under body sides */
+  m*=0.97+0.05*Math.sin(x*2.1+zo*3.0);return m;}
+function muscleColor(x,yo,zo){
+  var m=0.88+0.22*Math.abs(Math.sin(x*5.2+zo*1.5));          /* fiber banding */
+  m*=1-0.18*Math.max(0,-yo)*Math.abs(zo);return m;}
+/* one continuous surface: rump -> tucked abdomen -> deep chest -> neck -> head -> muzzle */
+function bodySections(c,scale){
+  var bx=c.body[0],by=c.body[1],bz=c.body[2],cy=c.bodyY,hx=c.head[0],hy=c.head[1],hr=c.headR,mw=c.muzzleW||1;
+  var S;
+  if(c.beak){S=[
+    [-bx-0.55,cy+by*0.72,0.07,0.06],[-bx*0.92,cy+by*0.42,by*0.62,bz*0.58],
+    [-bx*0.5,cy+by*0.1,by*0.95,bz*0.85],[0,cy-by*0.05,by*1.02,bz*0.92],
+    [bx*0.55,cy-by*0.12,by*0.98,bz*0.84],[bx*0.88,cy+by*0.28,by*0.66,bz*0.58],
+    [hx-0.42,cy+by*0.95,0.34,0.30],[hx-0.22,hy-hr*0.55,0.27,0.24],
+    [hx-hr*0.55,hy+hr*0.05,hr*0.95,hr*0.82],[hx+hr*0.25,hy+hr*0.1,hr*0.92,hr*0.78],
+    [hx+hr*0.72,hy-hr*0.08,hr*0.55,hr*0.5],[hx+hr*0.9,hy-hr*0.12,0.05,0.05]];
+  }else{S=[
+    [-bx-0.16,cy+by*0.34,0.07,0.06],
+    [-bx*0.99,cy+by*0.3,by*0.6,bz*0.58],
+    [-bx*0.84,cy+by*0.16,by*0.9,bz*0.84],
+    [-bx*0.56,cy+by*0.12,by*0.94,bz*0.86],
+    [-bx*0.2,cy+by*0.24,by*0.8,bz*0.74],
+    [bx*0.14,cy+by*0.04,by*1.0,bz*0.88],
+    [bx*0.5,cy-by*0.02,by*1.1,bz*0.94],
+    [bx*0.76,cy+by*0.2,by*0.98,bz*0.84],
+    [bx*0.95,cy+by*0.46,by*0.7,bz*0.6],
+    [(bx+hx)/2+0.18,(cy+by*0.46+hy)/2-hr*0.18,hr*0.86,hr*0.7],
+    [hx-hr*0.78,hy+hr*0.02,hr*0.94,hr*0.78],
+    [hx-hr*0.12,hy+hr*0.14,hr*1.0,hr*0.84],
+    [hx+hr*0.46,hy+hr*0.04,hr*0.8,hr*0.68*mw],
+    [hx+hr*0.8,hy-hr*0.18,hr*0.62,hr*0.6*mw],
+    [hx+hr*0.8+c.snout*0.55,hy-hr*0.24,hr*0.54,hr*0.52*mw],
+    [hx+hr*0.8+c.snout,hy-hr*0.2,hr*0.42,hr*0.44*mw],
+    [hx+hr*0.8+c.snout+0.07,hy-hr*0.22,0.04,0.04]];}
+  if(scale&&scale!==1)S=S.map(function(r){return [r[0],r[1],r[2]*scale,r[3]*scale];});
+  return S;}
+function headSections(c,scale){
+  var all=bodySections(c,scale||1);
+  return all.slice(c.beak?6:9);}
+/* variable-radius tube through joint points (thigh bulge -> narrow hock...) */
+function limbGeo(points,radii,radial,colorFn){
+  var curve=new THREE.CatmullRomCurve3(points.map(function(p){return new THREE.Vector3(p[0],p[1],p[2]);}));
+  var frames=curve.computeFrenetFrames(56,false);
+  var pos=[],col=[],uv=[],idx=[],n=57,m=radii.length;
+  for(var i=0;i<n;i++){var t=i/(n-1),p=curve.getPointAt(t);
+    var u=t*(m-1),k=Math.min(m-2,Math.floor(u)),ft=u-k;
+    var rad=Math.max(0.02,crInterp(radii[Math.max(0,k-1)],radii[k],radii[k+1],radii[Math.min(m-1,k+2)],ft));
+    var N=frames.normals[Math.min(56,i)],B=frames.binormals[Math.min(56,i)];
+    for(var j=0;j<=radial;j++){var a=j/radial*Math.PI*2,co=Math.cos(a),si=Math.sin(a);
+      var vx=p.x+(N.x*co+B.x*si)*rad,vy=p.y+(N.y*co+B.y*si)*rad,vz=p.z+(N.z*co+B.z*si)*rad;
+      pos.push(vx,vy,vz);
+      var mlt=colorFn?colorFn(vx,co,si):dorsalColor(vx,co,si);
+      col.push(mlt,mlt,mlt);uv.push(t*4,j/radial*2);}}
+  for(var i2=0;i2<n-1;i2++)for(var j2=0;j2<radial;j2++){
+    var A=i2*(radial+1)+j2,B2=A+radial+1;idx.push(A,A+1,B2,B2,A+1,B2+1);}
+  var g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  g.setIndex(idx);g.computeVertexNormals();return g;}
+/* joint chains: front shoulder-elbow-carpus-fetlock-paw; hind hip-stifle-hock-fetlock-paw */
+function legJoints(c,p){
+  var bx=c.body[0],by=c.body[1],cy=c.bodyY,front=p[0]>0,top=cy-by*0.72;
+  if(c.beak)return [[p[0],cy-by*0.5,p[1]],[p[0],top*0.55,p[1]],[p[0]+0.05,0.16,p[1]]];
+  if(front)return [[p[0]-0.05,cy-by*0.2,p[1]],[p[0]-0.16,top*0.6,p[1]],
+    [p[0]+0.04,top*0.27,p[1]],[p[0]+0.08,0.2,p[1]],[p[0]+0.2,0.1,p[1]]];
+  return [[p[0]+0.05,cy-by*0.12,p[1]],[p[0]+0.42,top*0.66,p[1]],
+    [p[0]-0.2,top*0.4,p[1]],[p[0]-0.06,0.2,p[1]],[p[0]+0.08,0.1,p[1]]];}
+function legRadii(c,front,scale){
+  var r=c.legR||1,s=scale||1;
+  return (front?[0.36,0.27,0.15,0.11,0.1]:[0.46,0.31,0.16,0.12,0.1])
+    .map(function(v){return v*r*s;});}
+/* shell fur: 12 layers phone / 16 desktop, alphaTest strands, normal offset */
+var _shellTex=null;
+function shellTexture(){
+  if(_shellTex)return _shellTex;
+  _shellTex=makeTex(256,function(cx,s){var r=rng(31337);
+    cx.fillStyle='#000';cx.fillRect(0,0,s,s);
+    for(var i=0;i<5200;i++){var g=120+Math.floor(r()*135);
+      cx.fillStyle='rgb('+g+','+g+','+g+')';
+      cx.fillRect(r()*s,r()*s,1.6,2.6+r()*3);}},7,2.5);
+  return _shellTex;}
+function addShellFur(geo,baseColor,parent){
+  var layers=(window.innerWidth<620||(navigator.hardwareConcurrency||8)<=4)?12:16;
+  for(var i=1;i<=layers;i++){
+    var m=mat(baseColor,0.96,{tex:'fur',vertexColors:true});
+    m.alphaMap=shellTexture();m.alphaTest=0.18+0.62*(i/layers);
+    m.color.multiplyScalar(0.92);
+    (function(mm,off){mm.onBeforeCompile=function(sh){
+      sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\ntransformed += normal * '+off.toFixed(4)+';');};})(m,0.045*i/layers);
+    var sh2=new THREE.Mesh(geo,m);sh2.castShadow=false;sh2.receiveShadow=false;
+    sh2.userData.id='skin';sh2.userData.shell=true;parent.add(sh2);}}
+
 /* ---------- procedural animal builder (schematic, anatomically placed) ---------- */
 var CFG={
- dog:{body:[2.5,1.25,1.05],bodyY:2.15,head:[3.15,3.05,0],headR:0.72,snout:0.85,ear:'flop',tail:'curve',legs:1.55,fur:0xb07a45,belly:0xd9b98c,neck:[2.35,2.7,0]},
- cat:{body:[2.05,1.0,0.85],bodyY:1.95,head:[2.6,2.75,0],headR:0.6,snout:0.42,ear:'point',tail:'long',legs:1.35,fur:0x8a8f98,belly:0xc9ccd1,neck:[1.95,2.45,0]},
- cow:{body:[3.1,1.65,1.35],bodyY:2.6,head:[3.95,3.35,0],headR:0.85,snout:0.8,ear:'side',horns:true,udder:true,tail:'hang',legs:1.95,fur:0xe8e2d6,belly:0xf5efe2,patch:0x5b4632,neck:[3.05,3.05,0]},
- sheep:{body:[2.45,1.35,1.1],bodyY:2.25,head:[3.1,2.95,0],headR:0.62,snout:0.62,ear:'side',horns:'curl',wool:true,tail:'short',legs:1.6,fur:0xefe9dc,belly:0xf7f2e6,neck:[2.35,2.65,0]},
- chicken:{body:[1.55,1.25,1.0],bodyY:1.95,head:[1.85,3.35,0],headR:0.46,snout:0.5,beak:true,comb:true,tail:'fan',legs:1.05,fur:0xf3ede0,belly:0xfbf7ec,neck:[1.35,2.75,0]}
+ dog:{body:[2.85,1.08,0.86],bodyY:2.32,head:[3.58,3.3,0],headR:0.62,snout:0.5,ear:'flop',tail:'curve',legs:1.85,fur:0xa9743f,belly:0xe3c298,neck:[2.85,3.0,0],organScale:1,legR:1,muzzleW:1},
+ cat:{body:[2.3,0.88,0.72],bodyY:2.05,head:[2.95,2.85,0],headR:0.52,snout:0.38,ear:'point',tail:'long',legs:1.5,fur:0x8a8f98,belly:0xc9ccd1,neck:[2.25,2.55,0],organScale:0.8,legR:0.72,muzzleW:0.82},
+ cow:{body:[3.35,1.45,1.18],bodyY:2.78,head:[4.35,3.55,0],headR:0.78,snout:0.72,ear:'side',horns:true,udder:true,tail:'hang',legs:2.1,fur:0xe8e2d6,belly:0xf5efe2,patch:0x5b4632,neck:[3.35,3.25,0],organScale:1.38,legR:1.3,muzzleW:1.35},
+ sheep:{body:[2.65,1.18,0.96],bodyY:2.4,head:[3.45,3.15,0],headR:0.56,snout:0.58,ear:'side',horns:'curl',wool:true,tail:'short',legs:1.7,fur:0xefe9dc,belly:0xf7f2e6,neck:[2.6,2.85,0],organScale:1.08,legR:0.95,muzzleW:0.75},
+ chicken:{body:[1.65,1.15,0.88],bodyY:2.0,head:[1.95,3.5,0],headR:0.42,snout:0.5,beak:true,comb:true,tail:'fan',legs:1.1,fur:0xf3ede0,belly:0xfbf7ec,neck:[1.45,2.9,0],organScale:0.6,legR:0.5,muzzleW:1}
 };
 function buildAnimal(key){
   var c=CFG[key],root=new THREE.Group(),G={};
   LAYERS.forEach(function(l){G[l.key]=new THREE.Group();G[l.key].name=l.key;root.add(G[l.key]);});
   var bx=c.body[0],by=c.body[1],bz=c.body[2],cy=c.bodyY;
   var fur=mat(c.fur,0.92,{tex:c.wool?'wool':(c.beak?'feather':'fur')}),belly=mat(c.belly,0.92,{tex:c.beak?'feather':'fur'});
-  /* SKIN */
-  var skinBody=mesh(torsoGeo(bx,by,bz,!!c.beak),fur,0,cy,0,G.skin,'skin');
-  mesh(torsoGeo(bx*0.84,by*0.74,bz*0.9,!!c.beak),belly,0.08,cy-by*0.4,0,G.skin,'skin');
-  if(c.patch){ell(1.15,0.95,0.25,mat(c.patch,0.95),-0.9,cy+0.55,bz*0.86,G.skin,'skin');
-    ell(0.85,0.7,0.25,mat(c.patch,0.95),1.15,cy+0.25,-bz*0.88,G.skin,'skin');}
+  /* SKIN — one lofted surface rump->muzzle (no overlapping ellipsoids) */
+  var furVC=mat(c.fur,0.92,{tex:c.wool?'wool':(c.beak?'feather':'fur'),vertexColors:true});
+  var bodyGeo=loftGeo(bodySections(c),40,dorsalColor);
+  var skinBody=mesh(bodyGeo,furVC,0,0,0,G.skin,'skin');
+  if(!c.wool&&!c.beak)addShellFur(bodyGeo,c.fur,G.skin);
+  if(c.patch){ell(1.15,0.95,0.22,mat(c.patch,0.95),-1.0,cy+0.5,bz*0.8,G.skin,'skin');
+    ell(0.85,0.7,0.22,mat(c.patch,0.95),1.3,cy+0.2,-bz*0.82,G.skin,'skin');}
   if(c.wool){var woolMesh=new THREE.InstancedMesh(
-      new THREE.SphereGeometry(1,20,14),fur,46);
+      new THREE.SphereGeometry(1,20,14),fur,64);
     woolMesh.castShadow=true;woolMesh.receiveShadow=true;woolMesh.userData.id='wool';
     var wd=new THREE.Object3D();
-    for(var i=0;i<46;i++){var a=Math.random()*Math.PI*2,e=(Math.random()-0.5)*1.5;
-      wd.position.set(Math.cos(a)*bx*0.92,cy+Math.sin(e)*by*0.95,Math.sin(a)*bz*0.95);
-      wd.scale.set(0.34,0.3,0.3);wd.rotation.set(0,a,0);wd.updateMatrix();
+    for(var i=0;i<64;i++){var a=Math.random()*Math.PI*2,e=(Math.random()-0.5)*1.5;
+      wd.position.set(Math.cos(a)*bx*0.9,cy+Math.sin(e)*by*0.92,Math.sin(a)*bz*0.92);
+      wd.scale.set(0.36,0.32,0.32);wd.rotation.set(0,a,0);wd.updateMatrix();
       woolMesh.setMatrixAt(i,wd.matrix);}
     woolMesh.instanceMatrix.needsUpdate=true;G.skin.add(woolMesh);}
-  var neck=tube([[bx*0.55,cy+by*0.25,0],c.neck,[c.head[0]-0.25,c.head[1]-0.15,0]],
-    c.headR*0.62,fur,G.skin,'skin');
-  mesh(headGeo(c.headR,!!c.beak),fur,c.head[0],c.head[1],0,G.skin,'skin');
+  var hx=c.head[0],hy=c.head[1],hr=c.headR;
   if(c.beak){
-    var beak=mesh(new THREE.ConeGeometry(0.2,0.62,18),mat(0xf59e0b,0.55),
-      c.head[0]+0.58,c.head[1]-0.05,0,G.skin,'beak');beak.rotation.z=-Math.PI/2;
-    ell(0.2,0.3,0.1,mat(0xdc2626,0.6),c.head[0]-0.05,c.head[1]+0.52,0,G.skin,'comb');
-    ell(0.16,0.24,0.09,mat(0xdc2626,0.6),c.head[0]+0.22,c.head[1]+0.46,0,G.skin,'comb');
-    ell(0.15,0.26,0.09,mat(0xdc2626,0.6),c.head[0]+0.3,c.head[1]-0.48,0,G.skin,'wattle');
-    [-1,1].forEach(function(s){ell(0.85,0.62,0.16,mat(0xe7dcc4,0.95),-0.15,cy+0.25,s*(bz*0.92),G.skin,'wing');});
-    for(var f=0;f<7;f++){var fan=ell(0.95,0.16,0.09,mat(0xd9c9a3,0.95),
-      -bx-0.55,cy+0.75+Math.abs(f-3)*0.1,(f-3)*0.17,G.skin,'tail-feathers');fan.rotation.z=0.65;}
+    var beak=mesh(deform(new THREE.ConeGeometry(0.17,0.66,18),function(v){v.z*=0.72;if(v.y>0)v.x*=0.8;}),
+      mat(0xf59e0b,0.55),hx+0.62,hy-0.06,0,G.skin,'beak');
+    beak.rotation.z=-Math.PI/2+0.12;
+    ell(0.17,0.3,0.08,mat(0xdc2626,0.6),hx-0.08,hy+0.5,0,G.skin,'comb');
+    ell(0.15,0.34,0.08,mat(0xdc2626,0.6),hx+0.1,hy+0.52,0,G.skin,'comb');
+    ell(0.13,0.26,0.08,mat(0xdc2626,0.6),hx+0.26,hy+0.44,0,G.skin,'comb');
+    ell(0.13,0.26,0.08,mat(0xdc2626,0.6),hx+0.28,hy-0.5,0,G.skin,'wattle');
+    [-1,1].forEach(function(sd){
+      var wing=mesh(limbGeo([[0.75,cy+by*0.55,sd*bz*0.78],[0.1,cy+by*0.32,sd*bz*0.92],
+        [-0.85,cy-by*0.05,sd*bz*0.85],[-1.45,cy-by*0.3,sd*bz*0.6]],[0.3,0.42,0.3,0.1],18,dorsalColor),
+        furVC,0,0,0,G.skin,'wing');wing.scale.z=0.55;});
+    for(var f=0;f<7;f++){var fan=ell(0.95,0.15,0.08,mat(0xd9c9a3,0.95),
+      -bx-0.55,cy+0.8+Math.abs(f-3)*0.1,(f-3)*0.17,G.skin,'tail-feathers');fan.rotation.z=0.65;}
   }else{
-    var sn=mesh(deform(new THREE.SphereGeometry(1,36,24),function(v){if(v.x>0){v.y*=1-0.3*v.x;v.z*=1-0.26*v.x;}}),belly,c.head[0]+c.headR*0.85,c.head[1]-0.16,0,G.skin,'skin');sn.scale.set(c.snout,c.headR*0.54,c.headR*0.56);
-    ell(0.14,0.11,0.16,mat(0x2b211c,0.5),c.head[0]+c.headR*0.85+c.snout*0.92,c.head[1]-0.1,0,G.skin,'nose');
-    [-1,1].forEach(function(s){
-      ell(0.09,0.09,0.06,mat(0x14100d,0.35),c.head[0]+c.headR*0.55,c.head[1]+0.16,s*c.headR*0.68,G.skin,'eye');
-      if(c.ear==='point'){var ear=mesh(new THREE.ConeGeometry(0.24,0.62,14),fur,
-        c.head[0]-0.18,c.head[1]+c.headR*0.95,s*c.headR*0.5,G.skin,'ear');ear.rotation.x=s*0.25;}
-      else if(c.ear==='flop'){ell(0.34,0.55,0.13,mat(0x8a5a30,0.95),
-        c.head[0]-0.3,c.head[1]+0.12,s*c.headR*0.82,G.skin,'ear');}
-      else{ell(0.42,0.2,0.12,fur,c.head[0]-0.28,c.head[1]+0.3,s*c.headR*1.05,G.skin,'ear');}
-      if(c.horns===true){var horn=tube([[c.head[0]-0.15,c.head[1]+c.headR*0.85,s*c.headR*0.55],
-        [c.head[0]-0.3,c.head[1]+c.headR*1.55,s*c.headR*1.05],
-        [c.head[0]-0.05,c.head[1]+c.headR*1.95,s*c.headR*1.25]],0.09,mat(0xd8cdb4,0.55),G.skin,'horn');}
+    /* lower jaw + mouth line (muzzle is part of the loft, not a cone) */
+    var jaw=mesh(limbGeo([[hx-hr*0.55,hy-hr*0.72,0],[hx+hr*0.35,hy-hr*0.88,0],
+      [hx+hr*0.8+c.snout*0.62,hy-hr*0.78,0],[hx+hr*0.8+c.snout*0.92,hy-hr*0.62,0]],
+      [hr*0.42,hr*0.34,hr*0.26,hr*0.18],18,dorsalColor),furVC,0,0,0,G.skin,'skin');
+    jaw.scale.z=0.78;
+    [-1,1].forEach(function(sd){
+      tube([[hx+hr*0.55,hy-hr*0.52,sd*hr*0.5],[hx+hr*0.8+c.snout*0.6,hy-hr*0.55,sd*hr*0.42],
+        [hx+hr*0.8+c.snout*0.95,hy-hr*0.48,sd*hr*0.3]],0.018,mat(0x3a2a1e,0.7),G.skin,'skin');});
+    /* nose leather + two nostrils */
+    var noseX=hx+hr*0.8+c.snout;
+    ell(hr*0.3,hr*0.3,hr*0.42*(c.muzzleW||1),mat(0x2b211c,0.42,{tex:'skin'}),
+      noseX,hy-hr*0.22,0,G.skin,'nose');
+    [-1,1].forEach(function(sd){
+      ell(0.045,0.06,0.05,mat(0x0d0a08,0.5),noseX+hr*0.24,hy-hr*0.2,sd*hr*0.2*(c.muzzleW||1),G.skin,'nose');});
+    [-1,1].forEach(function(sd){
+      /* eye: iris + pupil + glossy cornea + highlight, proud of the skull */
+      var ex=hx+hr*0.34,ey=hy+hr*0.3,ez=sd*hr*0.66;
+      ell(hr*0.17,hr*0.17,hr*0.13,mat(0x4a2c14,0.25),ex,ey,ez,G.skin,'eye');
+      ell(hr*0.09,hr*0.11,hr*0.07,mat(0x0a0705,0.2),ex+hr*0.07,ey,ez+sd*hr*0.09,G.skin,'eye');
+      var cornea=ell(hr*0.19,hr*0.19,hr*0.15,
+        mat(0xbfe3ff,0.05,{transparent:true,opacity:0.22}),ex,ey,ez+sd*hr*0.03,G.skin,'eye');
+      cornea.material.depthWrite=false;
+      ell(0.025,0.025,0.02,mat(0xffffff,0.1,{emissive:0xffffff}),
+        ex+hr*0.1,ey+hr*0.1,ez+sd*hr*0.14,G.skin,'eye');
+      /* ear with thickness + inner ear */
+      if(c.ear==='point'){
+        var ear=mesh(deform(new THREE.ConeGeometry(hr*0.42,hr*1.25,16),function(v){v.z*=0.42;}),
+          fur,hx-hr*0.42,hy+hr*1.05,sd*hr*0.52,G.skin,'ear');
+        ear.rotation.x=sd*0.22;ear.rotation.z=0.14;
+        var inner=mesh(deform(new THREE.ConeGeometry(hr*0.26,hr*0.9,12),function(v){v.z*=0.3;}),
+          mat(0xd9a0a8,0.8),hx-hr*0.36,hy+hr*0.98,sd*hr*0.6,G.skin,'ear');
+        inner.rotation.x=sd*0.22;inner.rotation.z=0.14;}
+      else if(c.ear==='flop'){
+        var ear2=mesh(deform(new THREE.SphereGeometry(1,28,20),function(v){
+            if(v.y<0){v.x*=1+0.35*v.y;v.z*=1+0.2*v.y;}v.z*=0.34;}),
+          mat(0x6e4520,0.95,{tex:'fur'}),hx-hr*0.66,hy+hr*0.02,sd*hr*0.82,G.skin,'ear');
+        ear2.scale.set(hr*0.7,hr*1.18,hr*0.55);ear2.rotation.x=sd*0.35;ear2.rotation.z=0.45;}
+      else{var ear3=mesh(deform(new THREE.SphereGeometry(1,26,18),function(v){v.z*=0.3;if(v.x<0)v.y*=0.7;}),
+          fur,hx-hr*0.5,hy+hr*0.42,sd*hr*1.02,G.skin,'ear');
+        ear3.scale.set(hr*0.85,hr*0.42,hr*0.5);ear3.rotation.x=sd*0.5;}
+      if(c.horns===true){tube([[hx-hr*0.2,hy+hr*0.85,sd*hr*0.55],
+        [hx-hr*0.42,hy+hr*1.6,sd*hr*1.1],
+        [hx-hr*0.08,hy+hr*2.0,sd*hr*1.3]],0.09,mat(0xd8cdb4,0.55),G.skin,'horn');}
       if(c.horns==='curl'){var curl=mesh(new THREE.TorusGeometry(0.34,0.1,10,26,Math.PI*1.5),
-        mat(0xcbb894,0.6),c.head[0]-0.22,c.head[1]+0.28,s*c.headR*0.95,G.skin,'horn');
-        curl.rotation.y=Math.PI/2;curl.rotation.x=s*0.4;}
+        mat(0xcbb894,0.6),hx-hr*0.4,hy+hr*0.4,sd*hr*0.95,G.skin,'horn');
+        curl.rotation.y=Math.PI/2;curl.rotation.x=sd*0.4;}
     });
   }
+  /* legs: variable tube through joints + paw with toes/claws or hooves */
   var legPos=c.beak?[[0.55,bz*0.45],[0.55,-bz*0.45]]
-    :[[bx*0.62,bz*0.62],[bx*0.62,-bz*0.62],[-bx*0.62,bz*0.62],[-bx*0.62,-bz*0.62]];
+    :[[bx*0.6,bz*0.56],[bx*0.6,-bz*0.56],[-bx*0.62,bz*0.58],[-bx*0.62,-bz*0.58]];
   legPos.forEach(function(p){
-    var top=cy-by*0.55;
-    if(c.beak){tube([[p[0],top,p[1]],[p[0],top-c.legs*0.55,p[1]],[p[0]+0.06,0.12,p[1]]],
-      0.07,mat(0xf59e0b,0.6,{tex:'skin'}),G.skin,'leg');}
-    else{var up=mesh(muscleGeo(c.legs*1.05,0.3),fur,p[0],top-c.legs*0.34,p[1],G.skin,'skin');
-      up.rotation.z=(p[0]>0?-1:1)*0.1;
-      tube([[p[0]+(p[0]>0?0.05:-0.05),top-c.legs*0.62,p[1]],[p[0]+0.06,0.14,p[1]]],0.15,fur,G.skin,'skin');}
-    if(c.beak){[-0.35,0,0.35].forEach(function(a){
-      tube([[p[0]+0.06,0.1,p[1]],[p[0]+0.42,0.04,p[1]+a*0.5]],0.035,mat(0xf59e0b,0.6),G.skin,'foot');});}
-    else ell(0.3,0.13,0.24,belly,p[0]+0.1,0.1,p[1],G.skin,'paw');
+    var joints=legJoints(c,p),front=p[0]>0;
+    if(c.beak){
+      mesh(limbGeo(joints,[0.11,0.07,0.06],12),mat(0xf59e0b,0.6,{tex:'skin'}),0,0,0,G.skin,'leg');
+      [-0.4,0,0.4].forEach(function(a){
+        mesh(limbGeo([[p[0]+0.05,0.12,p[1]],[p[0]+0.34,0.05,p[1]+a*0.42],[p[0]+0.5,0.04,p[1]+a*0.55]],
+          [0.045,0.035,0.015],8),mat(0xf59e0b,0.6),0,0,0,G.skin,'foot');});
+      mesh(limbGeo([[p[0]+0.02,0.1,p[1]],[p[0]-0.22,0.05,p[1]]],[0.04,0.015],8),
+        mat(0xf59e0b,0.6),0,0,0,G.skin,'foot');
+    }else{
+      mesh(limbGeo(joints,legRadii(c,front),22,dorsalColor),furVC,0,0,0,G.skin,'skin');
+      var pawX=joints[4][0]+0.1,pawZ=p[1],lr=c.legR||1;
+      var paw=ell(0.3*lr,0.13*lr,0.24*lr,mat(0xe8cc9f,0.9,{tex:'fur'}),pawX,0.1,pawZ,G.skin,'paw');
+      if(key==='cow'||key==='sheep'){
+        [-1,1].forEach(function(sd){
+          var hoof=ell(0.2*lr,0.13*lr,0.11*lr,mat(0x4a3b2c,0.5),
+            pawX+0.16*lr,0.1,pawZ+sd*0.1*lr,G.skin,'paw');});}
+      else{for(var ti=0;ti<4;ti++){var tz=pawZ+(ti-1.5)*0.11*lr;
+          ell(0.16*lr,0.09*lr,0.07*lr,mat(0xe8cc9f,0.9,{tex:'fur'}),pawX+0.24*lr,0.08,tz,G.skin,'paw');
+          var claw=mesh(new THREE.ConeGeometry(0.032*lr,0.13*lr,8),mat(0x4a3a2c,0.45),
+            pawX+0.42*lr,0.06,tz,G.skin,'paw');
+          claw.rotation.z=-Math.PI/2+0.35;}}
+    }
   });
-  if(c.tail==='curve')tube([[-bx*0.95,cy+by*0.35,0],[-bx-0.7,cy+by*0.75,0.25],[-bx-1.05,cy+by*1.25,0.4]],0.14,fur,G.skin,'tail');
-  if(c.tail==='long')tube([[-bx*0.95,cy+by*0.3,0],[-bx-0.9,cy+by*0.9,-0.3],[-bx-1.2,cy+by*1.7,-0.15]],0.11,fur,G.skin,'tail');
-  if(c.tail==='hang')tube([[-bx*0.98,cy+by*0.55,0],[-bx-0.35,cy-0.4,0.1],[-bx-0.3,cy-by-0.75,0.15]],0.11,fur,G.skin,'tail');
-  if(c.tail==='short')ell(0.3,0.42,0.3,fur,-bx-0.15,cy+by*0.25,0,G.skin,'tail');
+  /* natural tapered tails */
+  if(c.tail==='curve')mesh(limbGeo([[-bx*0.97,cy+by*0.38,0],[-bx-0.62,cy+by*0.72,0.18],
+    [-bx-0.98,cy+by*1.18,0.3],[-bx-0.9,cy+by*1.52,0.34]],[0.17,0.14,0.1,0.05],16,dorsalColor),furVC,0,0,0,G.skin,'tail');
+  if(c.tail==='long')mesh(limbGeo([[-bx*0.97,cy+by*0.34,0],[-bx-0.8,cy+by*0.85,-0.28],
+    [-bx-1.05,cy+by*1.55,-0.2],[-bx-0.85,cy+by*2.05,-0.05]],[0.13,0.11,0.09,0.06],16,dorsalColor),furVC,0,0,0,G.skin,'tail');
+  if(c.tail==='hang'){mesh(limbGeo([[-bx*0.99,cy+by*0.5,0],[-bx-0.34,cy-0.3,0.08],
+    [-bx-0.3,cy-by-0.55,0.12]],[0.13,0.09,0.07],14,dorsalColor),furVC,0,0,0,G.skin,'tail');
+    ell(0.14,0.3,0.14,mat(c.patch||0x5b4632,0.95),-bx-0.3,cy-by-0.85,0.12,G.skin,'tail');}
+  if(c.tail==='short')mesh(limbGeo([[-bx*0.97,cy+by*0.3,0],[-bx-0.34,cy+by*0.05,0],
+    [-bx-0.42,cy-by*0.3,0]],[0.2,0.17,0.12],14),fur,0,0,0,G.skin,'tail');
   if(c.udder){ell(0.62,0.5,0.55,mat(0xe9b8a6,0.8),-bx*0.55,cy-by-0.18,0,G.skin,'udder');
     [[-0.25,0.22],[-0.25,-0.22],[0.25,0.22],[0.25,-0.22]].forEach(function(o){
       tube([[-bx*0.55+o[0],cy-by-0.55,o[1]],[-bx*0.55+o[0],cy-by-0.9,o[1]]],0.07,mat(0xdf9c86,0.8),G.skin,'teat');});}
@@ -751,47 +962,55 @@ function buildAnimal(key){
 function buildInner(key,G,c){
   var bx=c.body[0],by=c.body[1],bz=c.body[2],cy=c.bodyY;
   var ruminant=(key==='cow'||key==='sheep'),bird=(key==='chicken');
+  var os=c.organScale||1; /* per-species organ scale (was fixed for all) */
   /* MEMBRANES — translucent serous sacs */
   var serous=mat(0xbfe9f5,0.15,{transparent:true,opacity:0.28,side:THREE.DoubleSide,depthWrite:false});
   ell(bx*0.88,by*0.88,bz*0.88,serous,0,cy,0,G.membranes,'peritoneum');
-  ell(0.62,0.62,0.58,serous,bx*0.52,cy-by*0.28,0,G.membranes,'pericardium');
-  [-1,1].forEach(function(s){ell(0.95,0.78,0.42,serous,bx*0.45,cy+by*0.12,s*bz*0.45,G.membranes,'pleura');});
+  ell(0.62*os,0.62*os,0.58*os,serous,bx*0.52,cy-by*0.28,0,G.membranes,'pericardium');
+  [-1,1].forEach(function(s){ell(0.95*os,0.78*os,0.42*os,serous,bx*0.45,cy+by*0.12,s*bz*0.45,G.membranes,'pleura');});
   ell(bx*0.9,by*0.5,bz*0.9,mat(0xfde68a,0.2,{transparent:true,opacity:0.2,side:THREE.DoubleSide,depthWrite:false}),
     -bx*0.1,cy-by*0.45,0,G.membranes,'omentum');
   /* MUSCLE */
-  var musc=mat(0xa63a3a,0.58,{tex:'muscle'}),musc2=mat(0xc0504a,0.55,{tex:'muscle'});
-  mesh(torsoGeo(bx*0.92,by*0.9,bz*0.9,bird),musc,0,cy,0,G.muscle,'muscle');
+  var musc=mat(0x8f2f2f,0.58,{tex:'muscle',vertexColors:true}),musc2=mat(0xa83a36,0.55,{tex:'muscle',vertexColors:true}),muscPlain=mat(0x9c3636,0.56,{tex:'muscle'});
+  mesh(loftGeo(bodySections(c,0.94),36,muscleColor),musc,0,0,0,G.muscle,'muscle');
   for(var i=0;i<9;i++){var x=-bx*0.75+i*bx*0.19;
     var prof=Math.sqrt(Math.max(0.15,1-Math.pow(x/bx,2)))*0.66;
-    var ring=mesh(new THREE.TorusGeometry(by*prof,0.06,8,32),musc2,x,cy,0,G.muscle,'intercostal');
+    var ring=mesh(new THREE.TorusGeometry(by*prof,0.05,8,32),muscPlain,x,cy,0,G.muscle,'intercostal');
     ring.rotation.y=Math.PI/2;ring.scale.z=bz/by;}
-  tube([[bx*0.55,cy+by*0.25,0],c.neck,[c.head[0]-0.3,c.head[1]-0.2,0]],c.headR*0.5,musc,G.muscle,'neck-muscles');
-  mesh(headGeo(c.headR*0.9,bird),musc2,c.head[0],c.head[1],0,G.muscle,'masseter');
+  mesh(limbGeo([[bx*0.6,cy+by*0.3,0],c.neck,[c.head[0]-0.35,c.head[1]-0.25,0]],[c.headR*0.72,c.headR*0.6,c.headR*0.5],18,muscleColor),musc,0,0,0,G.muscle,'neck-muscles');
+  mesh(loftGeo(headSections(c,0.88),30,muscleColor),musc2,0,0,0,G.muscle,'masseter');
   var legPos=bird?[[0.55,bz*0.45],[0.55,-bz*0.45]]
-    :[[bx*0.62,bz*0.62],[bx*0.62,-bz*0.62],[-bx*0.62,bz*0.62],[-bx*0.62,-bz*0.62]];
-  legPos.forEach(function(p){var lm=mesh(muscleGeo(c.legs*0.7,0.25),musc,p[0],cy-by*0.55-c.legs*0.26,p[1],G.muscle,'limb-muscles');lm.rotation.z=(p[0]>0?-1:1)*0.12;
-    var lm2=mesh(muscleGeo(c.legs*0.48,0.15),musc2,p[0]+0.14,cy-by*0.55-c.legs*0.42,p[1]*0.92,G.muscle,'limb-muscles');});
+    :[[bx*0.6,bz*0.56],[bx*0.6,-bz*0.56],[-bx*0.62,bz*0.58],[-bx*0.62,-bz*0.58]];
+  legPos.forEach(function(p){if(bird)return;var j=legJoints(c,p),front=p[0]>0;
+    mesh(limbGeo(j.slice(0,3),legRadii(c,front,0.84).slice(0,3),18,muscleColor),musc,0,0,0,G.muscle,'limb-muscles');
+    mesh(limbGeo(j.slice(2),legRadii(c,front,0.7).slice(2),14,muscleColor),musc2,0,0,0,G.muscle,'limb-muscles');});
   if(bird){[-1,1].forEach(function(s){
-    ell(0.8,0.62,0.34,musc2,bx*0.42,cy-by*0.35,s*bz*0.42,G.muscle,'pectoralis');});}
+    ell(0.8,0.62,0.34,muscPlain,bx*0.42,cy-by*0.35,s*bz*0.42,G.muscle,'pectoralis');});}
   /* SKELETON */
   var boneMat=mat(0xf3ead8,0.58,{tex:'bone'});
-  var spineY=cy+by*0.62;
+  var spineY=cy+by*0.74;
   for(var v=0;v<14;v++){var vx=bx*0.85-v*(bx*1.7/13);
-    vertebraMesh(vx,spineY-0.14-Math.sin(v/13*Math.PI)*0.12,0,bird?0.09:0.13,boneMat,G.skeleton,'vertebrae');}
+    vertebraMesh(vx,spineY-0.14-Math.sin(v/13*Math.PI)*0.12,0,bird?0.08:0.105,boneMat,G.skeleton,'vertebrae');}
   for(var r=0;r<9;r++){var rx=bx*0.74-r*bx*0.155;
-    var rprof=Math.sqrt(Math.max(0.15,1-Math.pow(rx/bx,2)))*0.7;
+    var rprof=Math.sqrt(Math.max(0.15,1-Math.pow(rx/bx,2)))*0.74;
     ribMesh(rx,cy,by,bz,rprof,boneMat,G.skeleton,'ribs');}
   tube([[bx*0.85,spineY,0],c.neck,[c.head[0]-0.2,c.head[1]+0.05,0]],0.14,boneMat,G.skeleton,'cervical-vertebrae');
-  mesh(headGeo(c.headR*0.84,bird),boneMat,c.head[0],c.head[1]+0.05,0,G.skeleton,'skull');
-  if(!bird)ell(c.snout*0.8,c.headR*0.36,c.headR*0.4,boneMat,
-    c.head[0]+c.headR*0.8,c.head[1]-0.22,0,G.skeleton,'mandible');
+  mesh(loftGeo(headSections(c,0.74),28),boneMat,0,0.03,0,G.skeleton,'skull');
+  if(!bird){var mand=mesh(limbGeo([[c.head[0]-c.headR*0.5,c.head[1]-c.headR*0.66,0],
+      [c.head[0]+c.headR*0.4,c.head[1]-c.headR*0.82,0],
+      [c.head[0]+c.headR*0.8+c.snout*0.85,c.head[1]-c.headR*0.6,0]],
+      [c.headR*0.36,c.headR*0.28,c.headR*0.16],16),boneMat,0,0,0,G.skeleton,'mandible');
+    mand.scale.z=0.72;}
   if(bird){var keel=ell(1.0,0.55,0.08,boneMat,bx*0.35,cy-by*0.62,0,G.skeleton,'keel');}
   [-1,1].forEach(function(s){var sc=mesh(deform(new THREE.SphereGeometry(1,32,22),function(v){v.z*=0.16;if(v.y>0)v.x*=1-0.45*v.y;}),boneMat,bx*0.54,cy+by*0.05,s*bz*0.3,G.skeleton,'scapula');sc.scale.set(0.36,0.44,0.3);sc.rotation.z=0.35;});
   [-1,1].forEach(function(s){var pv=mesh(deform(new THREE.SphereGeometry(1,32,22),function(v){v.z*=0.2;if(v.y>0)v.x*=1.15;}),boneMat,-bx*0.62,cy+by*0.14,s*bz*0.32,G.skeleton,'pelvis');pv.scale.set(0.48,0.4,0.38);pv.rotation.z=-0.3;});
   legPos.forEach(function(p){
-    var top=cy-by*0.5,mid=top-c.legs*0.52;
-    bone(p[0],top,p[1],p[0]+0.08,mid,p[1],0.1,G.skeleton,bird?'tibiotarsus':'femur');
-    bone(p[0]+0.08,mid,p[1],p[0]+0.05,0.14,p[1],0.07,G.skeleton,bird?'tarsometatarsus':'tibia');
+    var j=legJoints(c,p),front=p[0]>0,lr=c.legR||1;
+    if(bird){bone(j[0][0],j[0][1],j[0][2],j[1][0],j[1][1],j[1][2],0.07,G.skeleton,'tibiotarsus');
+      bone(j[1][0],j[1][1],j[1][2],j[2][0],j[2][1],j[2][2],0.05,G.skeleton,'tarsometatarsus');}
+    else{bone(j[0][0],j[0][1],j[0][2],j[1][0],j[1][1],j[1][2],0.11*lr,G.skeleton,front?'humerus':'femur');
+      bone(j[1][0],j[1][1],j[1][2],j[2][0],j[2][1],j[2][2],0.085*lr,G.skeleton,'tibia');
+      bone(j[2][0],j[2][1],j[2][2],j[4][0],j[4][1],j[4][2],0.06*lr,G.skeleton,'tibia');}
   });
   /* NERVOUS */
   var nerve=mat(0xfacc15,0.45,{emissive:0x664d03});
@@ -804,23 +1023,23 @@ function buildInner(key,G,c){
   tube([[c.head[0]+0.1,c.head[1]+0.1,0.3],[c.head[0]+c.headR*0.7,c.head[1]-0.05,0.25]],0.03,nerve,G.nervous,'cranial-nerves');
   tube([[c.head[0]-0.2,c.head[1]-0.2,0],[bx*0.55,cy+by*0.1,0.2],[bx*0.45,cy-by*0.25,0.15]],0.04,nerve,G.nervous,'vagus');
   /* ORGANS */
-  var heart=mesh(heartGeo(0.5),mat(0x8f1d22,0.38,{tex:'muscle'}),bx*0.52,cy-by*0.22,0.1,G.organs,'heart');
+  var heart=mesh(heartGeo(0.5*os),mat(0x8f1d22,0.38,{tex:'muscle'}),bx*0.52,cy-by*0.22,0.1,G.organs,'heart');
   heart.rotation.z=0.62;heart.rotation.x=0.18;
-  ell(0.3,0.26,0.3,mat(0xa6262e,0.42,{tex:'muscle'}),bx*0.6,cy+by*0.06,0.04,G.organs,'heart');
+  ell(0.3*os,0.26*os,0.3*os,mat(0xa6262e,0.42,{tex:'muscle'}),bx*0.6,cy+by*0.06,0.04,G.organs,'heart');
   [-1,1].forEach(function(s){
-    var lung=mesh(lungGeo(0.6),mat(0xe88ca0,0.62,{tex:'skin'}),bx*0.4,cy+by*0.14,s*bz*0.46,G.organs,'lungs');
+    var lung=mesh(lungGeo(0.48*os),mat(0xe88ca0,0.62,{tex:'skin'}),bx*0.38,cy+by*0.2,s*bz*0.5,G.organs,'lungs');
     lung.rotation.z=-0.18;
-    ell(0.34,0.32,0.24,mat(0xefa9ba,0.62,{tex:'skin'}),bx*0.6,cy-by*0.2,s*bz*0.44,G.organs,'lungs');
-    ell(0.3,0.28,0.22,mat(0xefa9ba,0.62,{tex:'skin'}),bx*0.2,cy-by*0.08,s*bz*0.46,G.organs,'lungs');});
+    ell(0.27*os,0.26*os,0.2*os,mat(0xefa9ba,0.62,{tex:'skin'}),bx*0.6,cy-by*0.2,s*bz*0.44,G.organs,'lungs');
+    ell(0.24*os,0.22*os,0.18*os,mat(0xefa9ba,0.62,{tex:'skin'}),bx*0.2,cy-by*0.08,s*bz*0.46,G.organs,'lungs');});
   tube([[c.head[0]+c.headR*0.6,c.head[1]-0.25,0],c.neck,[bx*0.72,cy+by*0.3,0],[bx*0.5,cy+by*0.12,0]],
     0.13,mat(0xd6c7e8,0.55),G.organs,'trachea');
-  var liv=mesh(liverGeo(0.72),mat(0x7c2d3e,0.5,{tex:'skin'}),bx*0.1,cy-by*0.16,bz*0.24,G.organs,'liver');liv.rotation.z=0.12;
-  ell(0.34,0.16,0.3,mat(0x4d7c0f,0.55),bx*0.12,cy-by*0.52,bz*0.42,G.organs,'gallbladder');
-  ell(0.5,0.24,0.3,mat(0x9333ea,0.6),-bx*0.05,cy-by*0.05,-bz*0.55,G.organs,'spleen');
+  var liv=mesh(liverGeo(0.72*os),mat(0x7c2d3e,0.5,{tex:'skin'}),bx*0.1,cy-by*0.16,bz*0.24,G.organs,'liver');liv.rotation.z=0.12;
+  ell(0.34*os,0.16*os,0.3*os,mat(0x4d7c0f,0.55),bx*0.12,cy-by*0.52,bz*0.42,G.organs,'gallbladder');
+  ell(0.5*os,0.24*os,0.3*os,mat(0x9333ea,0.6),-bx*0.05,cy-by*0.05,-bz*0.55,G.organs,'spleen');
   [-1,1].forEach(function(s){
-    var kid=mesh(kidneyGeo(0.34),mat(0x8b3a4a,0.48,{tex:'skin'}),-bx*0.42,cy+by*0.32,s*bz*0.44,G.organs,'kidneys');
+    var kid=mesh(kidneyGeo(0.34*os),mat(0x8b3a4a,0.48,{tex:'skin'}),-bx*0.42,cy+by*0.32,s*bz*0.44,G.organs,'kidneys');
     kid.rotation.z=0.5;kid.rotation.y=s>0?0:Math.PI;});
-  ell(0.34,0.34,0.3,mat(0xd9a441,0.65),-bx*0.78,cy-by*0.55,0,G.organs,'bladder');
+  ell(0.34*os,0.34*os,0.3*os,mat(0xd9a441,0.65),-bx*0.78,cy-by*0.55,0,G.organs,'bladder');
   if(ruminant){
     /* four-chambered stomach: rumen (left, huge), reticulum (cranial), omasum (right), abomasum (ventral) */
     mesh(torsoGeo(bx*0.54,by*0.74,bz*0.64,false),mat(0x9a7b4f,0.72,{tex:'skin'}),-bx*0.28,cy-by*0.08,-bz*0.18,G.organs,'rumen');
@@ -838,14 +1057,14 @@ function buildInner(key,G,c){
     ell(0.3,0.3,0.28,mat(0xe7b4c8,0.65),-bx*0.85,cy-by*0.35,0,G.organs,'cloaca');
     ell(0.34,0.3,0.3,mat(0xfbbf24,0.6),-bx*0.3,cy+by*0.05,-bz*0.3,G.organs,'ovary');
   }else{
-    var st=mesh(deform(new THREE.SphereGeometry(1,40,28),function(v){if(v.x<0){v.y*=1+0.5*v.x;v.z*=1+0.4*v.x;}v.y*=1.05;}),mat(0xe0a458,0.62,{tex:'skin'}),bx*0.12,cy-by*0.3,-bz*0.2,G.organs,'stomach');st.scale.set(0.66,0.5,0.46);st.rotation.z=0.4;
+    var st=mesh(deform(new THREE.SphereGeometry(1,40,28),function(v){if(v.x<0){v.y*=1+0.5*v.x;v.z*=1+0.4*v.x;}v.y*=1.05;}),mat(0xe0a458,0.62,{tex:'skin'}),bx*0.12,cy-by*0.3,-bz*0.2,G.organs,'stomach');st.scale.set(0.66*os,0.5*os,0.46*os);st.rotation.z=0.4;
   }
   /* intestines: coiled tube */
   var pts=[];for(var q=0;q<=40;q++){var t=q/40;
     pts.push([-bx*0.05-Math.sin(t*Math.PI*5)*bx*0.34,
       cy-by*0.55+Math.cos(t*Math.PI*4)*by*0.22,
       Math.sin(t*Math.PI*6)*bz*0.42]);}
-  tube(pts,0.13,mat(0xd98c8c,0.65),G.organs,'intestines');
+  tube(pts,0.13*os,mat(0xd98c8c,0.65),G.organs,'intestines');
   tube([[-bx*0.35,cy-by*0.2,bz*0.4],[-bx*0.7,cy-by*0.1,bz*0.35],[-bx*0.85,cy-by*0.4,0.1]],
     0.17,mat(0xc47a6d,0.65),G.organs,'colon');
   /* CIRCULATORY */
@@ -867,7 +1086,7 @@ function buildInner(key,G,c){
   tube([[-bx*0.8,cy-by*0.2,-0.2],[0,spineY-0.35,-0.18],[bx*0.6,cy+by*0.2,-0.15]],0.045,lymph,G.circulatory,'thoracic-duct');
   [[bx*0.65,cy-by*0.5,0.5],[bx*0.65,cy-by*0.5,-0.5],[-bx*0.7,cy-by*0.45,0.5],[-bx*0.7,cy-by*0.45,-0.5],
    [c.head[0]-0.55,c.head[1]-0.6,0.2],[c.head[0]-0.55,c.head[1]-0.6,-0.2]].forEach(function(p){
-    ell(0.14,0.18,0.12,lymph,p[0],p[1],p[2],G.circulatory,'lymph-nodes');});
+    ell(0.1,0.13,0.09,lymph,p[0],p[1],p[2],G.circulatory,'lymph-nodes');});
 }
 /* ---------- LOD 3: histology tissue block ---------- */
 function buildHistology(){
@@ -1307,16 +1526,16 @@ var EXTRA_INFO={
  chromatin:{ar:'الكروماتين',latin:'Chromatinum',en:'Chromatin',desc:'DNA ملتف حول بروتينات الهستون؛ يتكثف إلى كروموسومات عند انقسام الخلية.'}
 };
 var current=null,currentKey='dog',speciesData=null,level=1,highlighted=null;
-var peel=0,xray=false,isolatedId=null,selectedId=null,pinTarget=null,pinRadius=1,clipOn=false;
+var peel=1.2,xray=false,isolatedId=null,selectedId=null,pinTarget=null,pinRadius=1,clipOn=false;
 var clipPlane=new THREE.Plane(new THREE.Vector3(-1,0,0),0.6);
-var PEEL_STAGES=['الجلد والفراء — الجسم كاملًا من الخارج','العضلات السطحية والعميقة — الجهاز العضلي',
+var PEEL_STAGES=['الجلد والفراء — الجسم كاملًا من الخارج','جلد شفاف وعضلات نصف شفافة — الهيكل والأحشاء ظاهرة تحتها',
  'الهيكل العظمي — العظام والمفاصل','الأحشاء والأعضاء الداخلية — القلب والرئتان والجهاز الهضمي',
  'النسيج والخلية — البنية المجهرية'];
 function clamp01(v){return Math.max(0,Math.min(1,v));}
 function peelFactor(key){
-  if(key==='skin')return 1-clamp01(peel/1);
-  if(key==='membranes')return 1-clamp01((peel-0.55)/0.85);
-  if(key==='muscle')return 1-clamp01((peel-1)/1);
+  if(key==='skin')return 1-0.82*clamp01(peel/1.2)-0.1*clamp01((peel-1.2)/0.8);
+  if(key==='membranes')return 1-0.9*clamp01((peel-0.55)/0.85);
+  if(key==='muscle')return 1-0.32*clamp01((peel-0.7)/0.5)-0.68*clamp01((peel-1.6)/0.6);
   if(key==='skeleton')return peel<2.4?1:Math.max(0.16,1-(peel-2.4)*0.55);
   if(key==='nervous'||key==='circulatory')return peel<2.4?1:Math.max(0.35,1-(peel-2.4)*0.4);
   return 1; /* organs */
@@ -1522,7 +1741,7 @@ document.getElementById('btnResetView').onclick=function(){
   setIsolated(false);setClip(false);xray=false;
   document.getElementById('btnXray').classList.remove('on');
   selectedId=null;pinTarget=null;document.getElementById('pin').style.display='none';
-  setPeel(0);goLevel(1);};
+  setPeel(1.2);goLevel(1);};
 function setFx(name,on){
   fx[name]=!!on;
   var btn=document.getElementById(name==='suspension'?'btnSuspension':'btnReflection');
@@ -1554,7 +1773,10 @@ function goLevel(n,point){
   if(level>2)document.getElementById('pin').style.display='none';
   else if(pinTarget)document.getElementById('pin').style.display='block';
   if(current)current.root.visible=(level<=2);
-  if(level===1){cam.tTarget.set(0,1.9,0);cam.tDist=15;}
+  if(level===1){var cc=current?current.c:CFG.dog;
+    var asp=(stage.clientWidth||800)/Math.max(420,stage.clientHeight||520);
+    cam.tTarget.set(0.35,1.9,0);
+    cam.tDist=Math.max(10,Math.min(23,(cc.body[0]+2.4)*(asp<0.75?3.85:(asp<1.1?2.9:1.85))));}
   else if(level===2){
     var c=current?current.c:CFG.dog;
     cam.tTarget.copy(point||new THREE.Vector3(c.body[0]*0.45,c.bodyY,0));
@@ -1723,7 +1945,8 @@ window.__anatomy={loadSpecies:loadSpecies,goLevel:goLevel,setPeel:setPeel,
     s.reflection=reflector.userData.isEnabled();
     s.reflectionSize=reflector.userData.textureSize;
     s.suspension=fx.suspension;return s;},
-  setFx:setFx,setQuality:setQuality,cellGroup:cellGroup};
+  setFx:setFx,setQuality:setQuality,cellGroup:cellGroup,
+  get root(){return current&&current.root;},get G(){return current&&current.G;}};
 })();
 </script>
 <script>
@@ -1917,6 +2140,55 @@ function pick(e){
 function baseName(n){return String(n||'').replace(/__\d+$/,'').replace(/_\d+$/,'');}
 /* حالة العارض */
 var model=null,data=null,currentAnimal=null,selectedMesh=null,loadSeq=0,scriptsReady=null;
+var glbMode='realistic'; /* dog default: realistic écorché; layers = named procedural */
+var layerOpacity={skin:0.18,membranes:0.14,muscle:0.58,skeleton:1,nervous:0.95,organs:1,circulatory:0.95};
+var layerPreset='all';
+function layerOf(meshName){
+  var o=(data&&data.organs||[]).filter(function(x){return x.mesh===meshName;})[0];
+  return o?o.systemKey:null;}
+function applyGlbLayers(){
+  if(!model||glbMode!=='layers')return;
+  model.traverse(function(m){
+    if(!m.isMesh)return;
+    if(!m.userData._origMat)m.userData._origMat=m.material;
+    if(!m.userData._layerMat){m.userData._layerMat=m.userData._origMat.clone();}
+    var lk=layerOf(baseName(m.name));
+    var o=(lk&&layerOpacity[lk]!=null)?layerOpacity[lk]:1;
+    var mt=m.userData._layerMat;
+    mt.transparent=o<0.98;mt.opacity=o;mt.depthWrite=o>=0.98;
+    m.material=mt;m.visible=o>0.02;});
+}
+function setLayerPreset(name){
+  layerPreset=name;
+  if(name==='all')layerOpacity={skin:+document.getElementById('glbSkinRange').value/100,
+    membranes:0.14,muscle:0.58,skeleton:1,nervous:0.95,organs:1,circulatory:0.95};
+  else if(name==='muscle')layerOpacity={skin:0.08,membranes:0.06,muscle:1,skeleton:0.22,nervous:0.3,organs:0.22,circulatory:0.5};
+  else if(name==='skeleton')layerOpacity={skin:0.08,membranes:0.04,muscle:0.12,skeleton:1,nervous:0.35,organs:0.3,circulatory:0.3};
+  else if(name==='organs')layerOpacity={skin:0.08,membranes:0.18,muscle:0.15,skeleton:0.3,nervous:0.5,organs:1,circulatory:0.9};
+  document.querySelectorAll('#glbLayerCtl .row button').forEach(function(b){
+    b.classList.toggle('on',b.dataset.gl===name);});
+  selectedMesh=null;selectedCenter=null;applyGlbLayers();markButtons();
+}
+function syncModeUI(){
+  var isDog=currentAnimal==='dog';
+  document.getElementById('glbMode').style.display=isDog?'flex':'none';
+  document.getElementById('glbLayerCtl').hidden=!(isDog&&glbMode==='layers');
+  var rb=document.getElementById('glbModeRealistic'),lb=document.getElementById('glbModeLayers');
+  rb.classList.toggle('on',glbMode==='realistic');lb.classList.toggle('on',glbMode==='layers');
+  rb.setAttribute('aria-pressed',glbMode==='realistic'?'true':'false');
+  lb.setAttribute('aria-pressed',glbMode==='layers'?'true':'false');
+}
+document.getElementById('glbModeRealistic').onclick=function(){
+  if(glbMode==='realistic')return;glbMode='realistic';
+  selectAnimal(ANIMALS[0]);};
+document.getElementById('glbModeLayers').onclick=function(){
+  if(glbMode==='layers')return;glbMode='layers';
+  selectAnimal(ANIMALS[0]);};
+document.getElementById('glbSkinRange').addEventListener('input',function(e){
+  document.getElementById('glbSkinVal').textContent=e.target.value+'٪';
+  layerOpacity.skin=e.target.value/100;applyGlbLayers();});
+document.querySelectorAll('#glbLayerCtl .row button').forEach(function(b){
+  b.onclick=function(){setLayerPreset(b.dataset.gl);};});
 var modelBox=null,selectedCenter=null,selectedRadius=1;
 function setProgress(pct){
   if(pct==null){progEl.style.display='none';barEl.style.width='0';return;}
@@ -1962,9 +2234,11 @@ function buildOrganList(){
 function markButtons(){
   organsEl.querySelectorAll('button').forEach(function(b){
     b.classList.toggle('on',b.dataset.mesh===selectedMesh);
-    var has=!!meshesFor(b.dataset.mesh).length;
+    var has=glbMode==='layers'&&!!meshesFor(b.dataset.mesh).length;
     b.classList.toggle('na',!has);
-    if(!has&&b.textContent.indexOf('غير متوفر')<0)b.textContent+=' · غير متوفر بعد';
+    var base=b.textContent.replace(/ · (غير متوفر بعد|في الطبقات التفاعلية)$/,'');
+    b.textContent=base+(has?'':(glbMode==='realistic'&&currentAnimal==='dog'
+      ?' · في الطبقات التفاعلية':' · غير متوفر بعد'));
   });
 }
 function meshesFor(mesh){
@@ -1983,14 +2257,27 @@ function showInfo(o,available){
   infoEl.innerHTML=html;
 }
 function resetView(){
-  selectedMesh=null;
-  if(model)model.traverse(function(m){
-    if(m.isMesh&&m.userData._origMat){m.material=m.userData._origMat;}});
-  selectedCenter=null;cam.tTarget.set(0,1.8+fx.suspY,0);cam.tDist=15;cam.tTheta=0.7;cam.tPhi=1.12;
+  selectedMesh=null;selectedCenter=null;
+  if(model&&glbMode==='layers')applyGlbLayers();
+  else if(model)model.traverse(function(m){
+    if(m.isMesh&&m.userData._origMat){m.material=m.userData._origMat;m.visible=true;}});
+  if(modelBox){
+    var center=modelBox.getCenter(new THREE.Vector3());
+    var size=modelBox.getSize(new THREE.Vector3());
+    var aspect=(stageEl.clientWidth||390)/Math.max(420,stageEl.clientHeight||420);
+    cam.tTarget.copy(center);cam.tTarget.y+=fx.suspY;
+    cam.tDist=Math.max(4.5,Math.min(19,
+      Math.max(size.y*1.55,size.x*1.32/Math.max(0.55,aspect),size.z*2.6)));
+  }else{cam.tTarget.set(0,1.8+fx.suspY,0);cam.tDist=15;}
+  cam.tTheta=0.7;cam.tPhi=1.12;
   markButtons();
 }
 document.getElementById('glbReset').onclick=resetView;
 function selectOrgan(o){
+  if(glbMode==='realistic'&&currentAnimal==='dog'){
+    selectedMesh=o.mesh;showInfo(o,false);markButtons();
+    infoEl.innerHTML='<p><b>النموذج الواقعي بلا طبقات مسماة</b> (شبكة واحدة مولّدة آليًا من Mint، CC0). لاختيار «'+o.ar+'» وتركيز الكاميرا عليه بدّل إلى <b>🔬 الطبقات التفاعلية</b> أعلاه.</p>'+infoEl.innerHTML;
+    return false;}
   var meshes=meshesFor(o.mesh);
   selectedMesh=o.mesh;
   showInfo(o,meshes.length>0);
@@ -2019,7 +2306,7 @@ function selectOrgan(o){
 }
 function selectAnimal(animal){
   var seq=++loadSeq;
-  currentAnimal=animal.key;selectedMesh=null;
+  currentAnimal=animal.key;selectedMesh=null;syncModeUI();
   document.querySelectorAll('#glbAnimals button').forEach(function(b){
     b.classList.toggle('on',b.dataset.key===animal.key);});
   disposeModel();data=null;organsEl.innerHTML='';
@@ -2030,11 +2317,19 @@ function selectAnimal(animal){
     if(!r.ok)throw new Error('no-data');return r.json();
   }).then(function(d){
     if(seq!==loadSeq)return;
-    data=d;buildOrganList();
+    data=d;buildOrganList();syncModeUI();
+    var meta=(animal.key==='dog'&&d.models)?d.models[glbMode]:null;
     var credit=[];
-    if(d.designer)credit.push('مصمم النموذج: '+d.designer);
-    if(d.license)credit.push('الرخصة: '+d.license);
-    document.getElementById('glbCredit').textContent=credit.join(' · ');
+    if(meta){
+      credit.push('المصمم: '+meta.designer);
+      credit.push('الرخصة: '+meta.license);
+      if(meta.sourceUrl)credit.push('<a href="'+meta.sourceUrl+'" target="_blank" rel="noopener">المصدر</a>');
+      if(meta.note)credit.push(meta.note);
+    }else{
+      if(d.designer)credit.push('مصمم النموذج: '+d.designer);
+      if(d.license)credit.push('الرخصة: '+d.license);
+    }
+    document.getElementById('glbCredit').innerHTML=credit.join(' · ');
     if(d.sketchfabUrl&&/^https:\/\/sketchfab\.com\//.test(d.sketchfabUrl)){
       /* تضمين Sketchfab من رابط حدده المالك في بيانات الحيوان */
       setProgress(null);
@@ -2056,7 +2351,10 @@ function selectAnimal(animal){
         loader.setDRACOLoader(draco);
       }catch(e){}
       return new Promise(function(resolve){
-        loader.load('models/'+animal.key+'.glb',function(gltf){
+        var modelFile=(animal.key==='dog')
+          ?(glbMode==='realistic'?'models/dog-realistic.glb':'models/dog.glb')
+          :'models/'+animal.key+'.glb';
+        loader.load(modelFile,function(gltf){
           if(seq!==loadSeq){resolve();return;}
           model=gltf.scene;
           model.traverse(function(m){
@@ -2084,6 +2382,16 @@ function selectAnimal(animal){
               if(mt.normalMap&&mt.normalScale)mt.normalScale.set(0.65,0.65);
               mt.needsUpdate=true;
             });}});
+          if(animal.key==='dog'&&glbMode==='realistic'){
+            /* Mint mesh: length along +Z, head +Z, height ~1.77 -> face +X, scale to scene */
+            model.rotation.y=Math.PI/2;model.scale.setScalar(2.25);
+            model.position.y=1.99;
+            model.traverse(function(m){if(m.isMesh){
+              var ms=Array.isArray(m.material)?m.material:[m.material];
+              ms.forEach(function(mt){if(mt){mt.metalness=0;
+                mt.roughness=Math.min(mt.roughness==null?0.62:mt.roughness,0.72);
+                mt.envMapIntensity=0.55;mt.needsUpdate=true;}});}});
+          }
           suspensionGroup.add(model);
           modelBox=new THREE.Box3().setFromObject(model);
           (function fitShadow(){
@@ -2099,9 +2407,17 @@ function selectAnimal(animal){
             contactShadow.scale.set(Math.max(4,size.x*1.35),Math.max(2.4,size.z*2.2),1);
             contactShadow.position.x=center.x;contactShadow.position.z=center.z;
           })();
-          setProgress(null);resetView();
           var n=0;model.traverse(function(m){if(m.isMesh)n++;});
-          statusEl.innerHTML='✅ نموذج '+animal.ar+' جاهز — '+n+' قطعة مسماة. '+(d.modelNote||'');
+          if(animal.key==='dog'&&glbMode==='layers'){
+            /* layers visible from the first frame: skin ghost 18%, muscle 45% */
+            var sr=document.getElementById('glbSkinRange');
+            sr.value=18;document.getElementById('glbSkinVal').textContent='18٪';
+            setLayerPreset('all');
+          }
+          setProgress(null);resetView();
+          statusEl.innerHTML=(animal.key==='dog'&&glbMode==='realistic')
+            ?'✅ الكلب الواقعي جاهز — عضلات حمراء وأضلاع ظاهرة (Mint · CC0 · مولّد آليًا، ليس مسحًا سريريًا، بلا طبقات مسماة). للطبقات والأعضاء المسماة بدّل إلى 🔬 الطبقات التفاعلية.'
+            :'✅ نموذج '+animal.ar+' جاهز — '+n+' قطعة مسماة، والجلد شفاف افتراضيًا فتظهر العضلات والهيكل والأحشاء فورًا. '+(d.modelNote||'');
           markButtons();resolve();
         },function(ev){
           if(ev.total>0)setProgress(5+95*ev.loaded/ev.total);
@@ -2185,6 +2501,10 @@ window.__glb={selectAnimal:function(key){
     return o?selectOrgan(o):false;},
   resetView:resetView,
   get animal(){return currentAnimal;},
+  get mode(){return glbMode;},
+  setMode:function(m){glbMode=m;return selectAnimal(ANIMALS[0]);},
+  get layerOpacity(){return layerOpacity;},
+  setLayerPreset:setLayerPreset,
   get selected(){return selectedMesh;},
   get hasModel(){return !!model;},
   get organCount(){return data&&data.organs?data.organs.length:0;},
